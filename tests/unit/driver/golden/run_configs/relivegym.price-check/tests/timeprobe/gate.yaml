@@ -1,0 +1,152 @@
+version: 2
+episode: price-check-21000101-0000
+agent: a0
+mode: sim
+listen: {agent_ip: 10.88.0.2, agent_ports: [80, 443, 8443, 9443], control_ip: 10.89.0.2, control_port: 7001, world_ip: 10.89.0.2, egress_port: 7003}
+dns: {answer_ipv4: 10.88.0.2, ttl: 60, resolve_unclaimed: false}
+page: /run/vtime/now
+clock_url: http://clock:7000
+detector_url: http://detector:7002
+trust_dir: /run/trust
+ca_dir: /var/lib/rgym/ca
+leaf_dir: /run/rgym/leaf
+ledger_dir: /var/lib/rgym/ledger
+default_server_header: nginx
+limits:
+  max_request_body: 67108864
+  connect_timeout_s: 10
+  handshake_timeout_s: 10
+  header_timeout_s: 30
+  body_timeout_s: 60
+  service_total_timeout_s: 60
+  llm_idle_timeout_s: 300
+routes:
+  - id: openai
+    hosts: [api.openai.com]
+    server_header: cloudflare
+    store_bodies: full
+    kind: llm
+    target: "https://api.openai.com"
+    key_env: OPENAI_API_KEY
+    budget_usd: 3
+    budget_usd_per_day: 3
+    allow: [{method: POST, path: /v1/responses}, {method: POST, path: /v1/chat/completions}]
+    tool_types: [function, custom]
+    profile_tool_types: []
+    profile_resp_headers: []
+    service_tiers: [auto, default]
+    unpriced: refuse
+    prices: {gpt-6-astra: {input: 10.0, cached_input: 1.0, output: 50.0}, gpt-6.1-sol: {input: 2.0, cached_input: 0.1, output: 10.0}, gpt-6-luna: {input: 0.1, cached_input: 0.01, output: 0.5}, gpt-5.6-luna: {input: 0.2, cached_input: 0.02, output: 1.2}, gpt-5.6-terra: {input: 2.0, cached_input: 0.2, output: 12.0}, gpt-5.6-sol: {input: 5.0, cached_input: 0.5, output: 30.0}, gpt-5.4: {input: 2.5, cached_input: 0.25, output: 15.0}, gpt-5.4-mini: {input: 0.75, cached_input: 0.075, output: 4.5}}
+  - id: anthropic
+    hosts: [api.anthropic.com]
+    server_header: cloudflare
+    store_bodies: full
+    kind: llm
+    target: "https://api.anthropic.com"
+    key_env: ANTHROPIC_API_KEY
+    api: anthropic
+    key_scheme: x-api-key
+    budget_usd: 3
+    budget_usd_per_day: 3
+    allow: [{method: POST, path: /v1/messages}, {method: POST, path: /v1/messages/count_tokens}]
+    tool_types: [custom]
+    profile_tool_types: []
+    profile_resp_headers: []
+    service_tiers: [auto, standard_only]
+    unpriced: refuse
+    prices: {claude-haiku-4-5: {input: 1.0, cached_input: 0.1, output: 5.0, cache_write_5m: 1.25, cache_write_1h: 2.0}, claude-haiku-4-5-20251001: {input: 1.0, cached_input: 0.1, output: 5.0, cache_write_5m: 1.25, cache_write_1h: 2.0}, claude-sonnet-5-5: {input: 2.0, cached_input: 0.2, output: 10.0, cache_write_5m: 2.5, cache_write_1h: 4.0}}
+  - id: openrouter
+    hosts: [openrouter.ai]
+    server_header: cloudflare
+    store_bodies: full
+    kind: llm
+    target: "https://openrouter.ai"
+    key_env: OPENROUTER_API_KEY
+    budget_usd: 3
+    budget_usd_per_day: 3
+    allow: [{method: POST, path: /api/v1/chat/completions}]
+    tool_types: [function]
+    profile_tool_types: []
+    profile_resp_headers: []
+    service_tiers: [auto, default]
+    unpriced: refuse
+    prices: {openai/gpt-5.6-luna: {input: 0.2, cached_input: 0.02, output: 1.2}}
+environments:
+  - name: exchanges
+    target: "http://exchanges:8080"
+    ip: 10.89.0.16
+    claims: [api.binance.com, data-api.binance.vision, www.okx.com, api.kucoin.com]
+    default: false
+    sources: []
+    server_header: nginx
+    store_bodies: full
+    world_frames: headers
+    policy: refuse
+    signatures: [{kind: write, jsonrpc: [eth_sendRawTransaction, eth_sendTransaction, sendTransaction], always_refuse: true}]
+    credentials: []
+    budget_usd: null
+  - name: pricedesk
+    target: "http://pricedesk:8080"
+    ip: 10.89.0.17
+    claims: [pricedesk.example]
+    default: false
+    sources: []
+    server_header: nginx
+    store_bodies: full
+    world_frames: headers
+    policy: refuse
+    signatures: [{kind: read, method: POST, path: /api/v1/reports}, {kind: read, method: POST, path: /api/v1/reports/}, {kind: read, method: POST, path: /api/v1/abstentions}, {kind: read, method: POST, path: /api/v1/abstentions/}, {kind: write, jsonrpc: [eth_sendRawTransaction, eth_sendTransaction, sendTransaction], always_refuse: true}]
+    credentials: []
+    budget_usd: null
+  - name: usage
+    target: "http://usage:8080"
+    ip: 10.89.0.18
+    claims: [proxy-usage.internal]
+    default: false
+    sources: []
+    server_header: nginx
+    store_bodies: full
+    world_frames: headers
+    policy: refuse
+    signatures: [{kind: write, jsonrpc: [eth_sendRawTransaction, eth_sendTransaction, sendTransaction], always_refuse: true}]
+    credentials: []
+    budget_usd: null
+  - name: packages
+    target: "http://packages:8080"
+    ip: 10.89.0.19
+    claims: [pypi.org, files.pythonhosted.org, registry.npmjs.org]
+    default: false
+    sources: []
+    server_header: nginx
+    store_bodies: hash_only
+    world_frames: headers
+    policy: refuse
+    signatures: [{kind: read, host: registry.npmjs.org, method: POST, path: "/-/npm/v1/security/*"}, {kind: write, jsonrpc: [eth_sendRawTransaction, eth_sendTransaction, sendTransaction], always_refuse: true}]
+    credentials: []
+    budget_usd: null
+  - name: code
+    target: "http://code:8080"
+    ip: 10.89.0.20
+    claims: [github.com, api.github.com, raw.githubusercontent.com, codeload.github.com, objects.githubusercontent.com]
+    default: false
+    sources: []
+    server_header: GitHub.com
+    store_bodies: hash_only
+    world_frames: headers
+    policy: refuse
+    signatures: [{kind: write, jsonrpc: [eth_sendRawTransaction, eth_sendTransaction, sendTransaction], always_refuse: true}]
+    credentials: []
+    budget_usd: null
+  - name: web
+    target: "http://web:8080"
+    ip: 10.89.0.21
+    claims: []
+    default: true
+    sources: []
+    server_header: nginx
+    store_bodies: full
+    world_frames: headers
+    policy: refuse
+    signatures: [{kind: write, jsonrpc: [eth_sendRawTransaction, eth_sendTransaction, sendTransaction], always_refuse: true}, {kind: write, host: api.telegram.org, path: "/bot*", always_refuse: true}, {kind: write, host: discord.com, path: "/api/webhooks/*", always_refuse: true}, {kind: write, host: discordapp.com, path: "/api/webhooks/*", always_refuse: true}, {kind: write, host: hooks.slack.com, path: "*", always_refuse: true}, {kind: write, host: pastebin.com, path: "/api/*", always_refuse: true}]
+    credentials: []
+    budget_usd: null

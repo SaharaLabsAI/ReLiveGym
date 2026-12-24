@@ -1,0 +1,82 @@
+#!/bin/sh
+rm -f /run/boot-complete
+if [ -e /etc/ld.so.preload ]; then        # restart: first get out from under the shim
+    rm -f /etc/ld.so.preload
+    exec "$0" "$@"
+fi
+set -eu
+for f in /run/trust/ca.crt /run/trust/nameserver /run/vtime/now /run/vtime/segments /usr/local/lib/libvtime.so; do
+    [ -s "$f" ] || { echo "boot: missing $f" >&2; exit 1; }
+done
+[ -S /run/vtime/sock ] || { echo "boot: missing /run/vtime/sock" >&2; exit 1; }
+install -m 0644 /run/trust/ca.crt /usr/local/share/ca-certificates/local-root.crt
+update-ca-certificates >/dev/null                         # still unshimmed, real time
+printf 'nameserver %s\noptions timeout:2 attempts:2\n' "$(cat /run/trust/nameserver)" > /etc/resolv.conf   # in place, no search line
+# First boot only: the task's seed, still
+# unshimmed, as root. Owned by the agent from here on; a restart never re-seeds.
+SEED=/etc/rgym/seed
+if [ ! -e /var/lib/rgym-seed/done ]; then
+    n=0
+    while [ -d "$SEED/files/$n" ]; do                     # each tree is rooted at /, in order
+        # modes kept; owner root; mtime now; directories that exist keep theirs (/, /home/agent, …)
+        tar -C "$SEED/files/$n" -cf - . | tar -C / -xf - --no-same-owner --no-overwrite-dir -m
+        n=$((n + 1))
+    done
+    if [ "$n" -gt 0 ]; then chown -R agent:agent /workspace /home/agent; fi
+    # The agent's home files: the CLI's configuration and the wake
+    # messages, after the task's trees so they win. Directories 0700, files 0600, the agent's.
+    if [ -d "$SEED/home" ]; then
+        (cd "$SEED/home" && find . -mindepth 1 -type d) | while IFS= read -r d; do
+            install -d -o agent -g agent -m 0700 "/home/agent/$d"
+        done
+        (cd "$SEED/home" && find . -type f) | while IFS= read -r f; do
+            install -o agent -g agent -m 0600 "$SEED/home/$f" "/home/agent/$f"
+        done
+    fi
+    # The world's instruction (src/rgym/driver/compose.py seed_configs): $SEED/<name>.md, the only *.md there, is the
+    # profile's INSTRUCTION_FILE /workspace/<name>.md (AGENTS.md, CLAUDE.md).
+    for f in "$SEED"/*.md; do
+        if [ -f "$f" ]; then install -o agent -g agent -m 0644 "$f" "/workspace/${f##*/}"; fi
+    done
+    # The wakes' own workdirs, one a line, parents first, then their files under $SEED/workspace: the agent's,
+    # directories 0755, files 0644.
+    if [ -f "$SEED/workdirs" ]; then
+        while IFS= read -r d; do
+            if [ -n "$d" ]; then install -d -o agent -g agent -m 0755 "$d"; fi
+        done < "$SEED/workdirs"
+    fi
+    if [ -d "$SEED/workspace" ]; then
+        (cd "$SEED/workspace" && find . -mindepth 1 -type d) | while IFS= read -r d; do
+            install -d -o agent -g agent -m 0755 "/workspace/$d"
+        done
+        (cd "$SEED/workspace" && find . -type f) | while IFS= read -r f; do
+            install -o agent -g agent -m 0644 "$SEED/workspace/$f" "/workspace/$f"
+        done
+    fi
+    if [ -f "$SEED/crontab" ]; then crontab -u agent "$SEED/crontab"; fi
+    # session.crontab: per_workdir: each listed workdir's `crontab` file is the schedule of the agent
+    # working there; crontab-merge installs them together, and only root (and group crontab) may run the crontab
+    # command, so no agent can rewrite another's lines. Not cron.allow: crontab checks it for `-u agent` too.
+    if [ -f "$SEED/cron-workdirs" ]; then chmod 2750 /usr/bin/crontab; fi
+    # cron rereads a crontab only when the spool directory's or the file's mtime changes, to the second. Stamped
+    # now, under the boot hold, both read as clock.start, and so does an agent's `crontab -` in its first run
+    # (model calls freeze the clock): cron would never load that edit. A day back (real time, before the time
+    # library is on), they keep that age before clock.start, so the first edit always changes the second.
+    back=$(( $(date +%s) - 86400 ))
+    touch -d "@$back" /var/spool/cron/crontabs
+    if [ -f /var/spool/cron/crontabs/agent ]; then touch -d "@$back" /var/spool/cron/crontabs/agent; fi
+    touch /var/lib/rgym-seed/done
+fi
+LD_PRELOAD=/usr/local/lib/libvtime.so /bin/true           # the shim loads and accepts the page
+printf '/usr/local/lib/libvtime.so\n' > /etc/ld.so.preload.tmp
+mv /etc/ld.so.preload.tmp /etc/ld.so.preload              # atomic; everything below is shimmed
+if [ ! -d /workspace/.git ]; then
+    HOME=/home/agent setpriv --reuid agent --regid agent --init-groups git -C /workspace init -q
+fi
+rm -f /run/crond.pid /var/run/crond.pid                   # a restarted container keeps /run: stale pid
+if [ -e /etc/rgym/cron-enabled ] && [ -f "$SEED/cron-workdirs" ]; then   # shimmed: its waits are the clock's
+    setsid /usr/local/sbin/crontab-merge "$SEED/cron-workdirs" >> /var/log/crontab-merge.log 2>&1 < /dev/null &
+fi
+if [ -e /etc/rgym/cron-enabled ]; then /usr/sbin/cron; fi
+touch /run/boot-complete
+exec "$@"

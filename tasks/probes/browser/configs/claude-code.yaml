@@ -1,0 +1,12 @@
+schema: rgym/run/v1
+variant: cli
+clock: {preset: instant-model-call, coalesce_short_ms: 5000}
+agent:
+  harness: claude-code
+  model: claude-haiku-4-5
+  effort: none
+  schedule:
+    first_run: bp_claude
+    wakes:
+      - {id: bp_claude, limit: window}
+budgets: {anthropic: {budget_usd: 2, budget_usd_per_day: 2}}

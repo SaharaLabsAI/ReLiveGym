@@ -1,0 +1,20 @@
+# The openrouter provider preset: how the gate reaches openrouter.ai, and what each model costs there.
+# The price is US dollars per million tokens, as entered on 2026-12-05. A provider changes its prices without
+# notice: compare them with its price page. A task, a file in your own providers folder or a run config adds or
+# replaces a row (rgym.config.providers).
+schema: rgym/provider/v1
+name: openrouter
+api: openai
+hosts: [openrouter.ai]
+target: https://openrouter.ai
+base_path: /api/v1
+allow:
+  - {method: POST, path: /api/v1/chat/completions}
+key: {env: OPENROUTER_API_KEY, scheme: bearer}
+tool_types: [function]
+service_tiers: [auto, default]
+server_header: cloudflare
+store_bodies: full
+unpriced: refuse
+prices:
+  openai/gpt-5.6-luna: {input: 0.20, cached_input: 0.02, output: 1.20}

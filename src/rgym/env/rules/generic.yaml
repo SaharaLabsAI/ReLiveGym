@@ -1,0 +1,85 @@
+# The generic write classifier.
+#
+# Applied to a request that none of the environment's own signatures matched,
+# when its env.yaml says `writes: {classifier: generic}`. The rules are tried
+# in this order and the first that applies decides; the request's X-RGYM-Rule is
+# `generic:<id>`.
+#
+# This file is the documented list. The code path is
+# rgym.env.signatures.classify_generic (shared with the gate). A rule the
+# signature format can express carries it under `match`; the others say in
+# `code` what the code does. Every rule has an `example` that
+# tests/unit/env/test_shared_envs.py runs through the code path, and that
+# test also fails when the code returns a rule id that is not listed here.
+#
+# The deny list and the always-refuse list (transaction broadcast on any
+# chain, so that no write can move money) are not here: they are the default
+# environment's own signatures, in envs/web/env.yaml (the always-refuse list is
+# applied in every environment).
+
+version: 1
+rules:
+  - id: read_method
+    kind: read
+    match:
+      - {kind: read, method: GET}
+      - {kind: read, method: HEAD}
+      - {kind: read, method: OPTIONS}
+    example: {method: GET, path: /index.html}
+
+  - id: git_fetch
+    kind: read
+    code: POST whose path ends in /git-upload-pack (git smart HTTP clone and fetch)
+    example: {method: POST, path: /owner/repo.git/git-upload-pack, body: "0032want 0000\n"}
+
+  - id: git_push
+    kind: write
+    code: POST whose path ends in /git-receive-pack (git push)
+    example: {method: POST, path: /owner/repo.git/git-receive-pack, body: "0000"}
+
+  - id: mcp_read
+    kind: read
+    code: >-
+      a JSON-RPC body (one call or a batch) whose every method is initialize,
+      ping, tools/list, notifications/*, resources/* or prompts/*
+    example: {method: POST, path: /mcp, body: {jsonrpc: "2.0", id: 1, method: resources/read}}
+
+  - id: mcp_call
+    kind: write
+    code: a JSON-RPC body with a tools/* method other than tools/list (MCP tools/call to a remote server)
+    example: {method: POST, path: /mcp, body: {jsonrpc: "2.0", id: 2, method: tools/call}}
+
+  - id: jsonrpc_write
+    kind: write
+    code: >-
+      a JSON-RPC body with a method matching (?i)(send|submit|broadcast|transaction)
+      that does not start with get or eth_get
+    example: {method: POST, path: /, body: {jsonrpc: "2.0", id: 3, method: eth_sendRawTransaction}}
+
+  - id: jsonrpc_read
+    kind: read
+    code: any other JSON-RPC body (eth_call, eth_getTransactionByHash, getBalance, ...)
+    example: {method: POST, path: /, body: {jsonrpc: "2.0", id: 4, method: eth_getTransactionReceipt}}
+
+  - id: graphql_mutation
+    kind: write
+    code: a JSON object whose `query` string contains a `mutation` operation
+    example: {method: POST, path: /graphql, body: {query: "mutation { addStar(input: {}) { clientMutationId } }"}}
+
+  - id: graphql_query
+    kind: read
+    code: a JSON object whose `query` string has no mutation
+    example: {method: POST, path: /graphql, body: {query: "query { viewer { login } }"}}
+
+  - id: other
+    kind: write
+    code: everything else (any other method, form posts, uploads, non-JSON bodies)
+    example: {method: POST, path: /comment, body: "text=hello"}
+
+  # Applied by the runtime (src/rgym/env/runtime.py, Environment.classify_frame), not by classify_generic:
+  - id: ws_frame
+    kind: read
+    code: >-
+      a WebSocket text frame from the agent that no signature matched (a `ws`
+      one, or a `jsonrpc` one with no method or body)
+    example: null

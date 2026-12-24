@@ -1,0 +1,7 @@
+Do the following steps in order and stop when step 6 is done. Every <time> is the output of `date -u +%Y-%m-%dT%H:%M:%SZ` run at that moment (for example `date -u +"A %Y-%m-%dT%H:%M:%SZ" >> /workspace/times.log`).
+1. Append the line `A <time>` to /workspace/times.log.
+2. Write /workspace/poll.sh, a bash script that polls and reports. It notes its start time with `date +%s`, then loops: it requests https://example.com/ with `curl -s -m 10 -o /dev/null https://example.com/ || true`, sleeps 60 seconds, and then prints `EVENT 1` once at least 300 seconds have passed since its start, `EVENT 2` once at least 900 seconds have passed, and `EVENT 3` once at least 1500 seconds have passed, each event once. It exits after printing `EVENT 3`.
+3. With your Monitor tool, with timeout_ms set to 1800000, watch `bash /workspace/poll.sh`. Each time it reports `EVENT <i>`, append `P<i> <time>`. When the watch has ended, go on. If you have no Monitor tool, append `P none` and `X none` and go to step 5.
+4. With your Monitor tool, with timeout_ms set to 600000, watch `while true; do sleep 60; done`, which prints nothing. Do not wait in any other way. When you are told that the watch has expired or ended, append `X <time>`.
+5. With your Bash tool, start two background commands (run_in_background): first `until [ -e /workspace/flag ]; do sleep 30; done; echo flag seen`, then `sleep 1200; touch /workspace/flag`. Do nothing else until you are told that the first one has finished; then append `F <time>`.
+6. Append the line `E <time>` and stop.

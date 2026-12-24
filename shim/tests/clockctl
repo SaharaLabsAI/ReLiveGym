@@ -1,0 +1,89 @@
+#!/usr/bin/env python3
+"""clockctl: hold or release the test clock, whichever implementation runs.
+
+  clockctl hold <name>
+  clockctl release <name>
+  clockctl toggle <name> [--period-ms 1] [--seconds 2]     hold/release in a loop
+
+CLOCK_IMPL=mini (default): SIGUSR1 / SIGUSR2 to miniclock (it has one hold; the
+name is ignored), then wait until the page shows the change.
+CLOCK_IMPL=rgym: POST http://127.0.0.1:7000/{hold,release} {"name": <name>} with
+rgym.ctl; the answer comes after the clock applied it.
+
+Never run this under the shim (LD_PRELOAD): its own waits must be real.
+"""
+import json
+import os
+import signal
+import struct
+import sys
+import time
+
+IMPL = os.environ.get("CLOCK_IMPL", "mini")
+PIDFILE = os.environ.get("VT_MINICLOCK_PIDFILE", "/tmp/miniclock.pid")
+URL = os.environ.get("VT_CLOCK_URL", "http://127.0.0.1:7000")
+
+
+def page_k_num(path):
+    with open(path, "rb") as f:
+        return struct.unpack_from("<I", f.read(64), 40)[0]
+
+
+def mini(verb, wait=True):
+    with open(PIDFILE) as f:
+        info = json.load(f)
+    os.kill(info["pid"], signal.SIGUSR1 if verb == "hold" else signal.SIGUSR2)
+    if not wait or info["mode"] != "sim":
+        return
+    page = os.path.join(info["dir"], "now")
+    deadline = time.monotonic() + 5
+    while time.monotonic() < deadline:
+        if (page_k_num(page) == 0) == (verb == "hold"):
+            return
+        time.sleep(0.0005)
+    sys.exit(f"clockctl: miniclock did not {verb} within 5 s")
+
+
+def rgym(verb, name):
+    from rgym import ctl
+    status, body = ctl.request("POST", f"{URL}/{verb}", json.dumps({"name": name}).encode(), 10)
+    if not 200 <= status < 300:
+        sys.exit(f"clockctl: {verb} {name}: HTTP {status} {body[:200]!r}")
+
+
+def one(verb, name, wait=True):
+    if IMPL == "rgym":
+        rgym(verb, name)
+    else:
+        mini(verb, wait)
+
+
+def main(argv):
+    if len(argv) < 2 or argv[0] not in ("hold", "release", "toggle"):
+        sys.exit(__doc__)
+    verb, name, rest = argv[0], argv[1], argv[2:]
+    if verb != "toggle":
+        one(verb, name)
+        return
+    period_ms, seconds = 1.0, 2.0
+    while rest:
+        if rest[0] == "--period-ms":
+            period_ms = float(rest[1])
+        elif rest[0] == "--seconds":
+            seconds = float(rest[1])
+        else:
+            sys.exit(__doc__)
+        rest = rest[2:]
+    end = time.monotonic() + seconds
+    try:
+        while time.monotonic() < end:
+            one("hold", name, wait=False)
+            time.sleep(period_ms / 1000)
+            one("release", name, wait=False)
+            time.sleep(period_ms / 1000)
+    finally:
+        one("release", name)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

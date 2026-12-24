@@ -1,0 +1,74 @@
+{
+ "version": 1,
+ "files": [
+  {
+   "path": "candles/binance/BTCUSDT.idx.json",
+   "size": 3704,
+   "sha256": "55994d31d8f06b5f57278d76780b80bef1eaf214fa7f2906566fdc70b0b232d3"
+  },
+  {
+   "path": "candles/binance/BTCUSDT.jsonl",
+   "size": 7616506,
+   "sha256": "8bf1849dc2c8d27a6028d6513062c8deed90c67f1a5540559a8e22e1c30d6f09"
+  },
+  {
+   "path": "candles/binance/ETHUSDT.idx.json",
+   "size": 3704,
+   "sha256": "15b374841ce5c69ea2f73506d0557f4b00384905e7c35821979d74b7b6a8f321"
+  },
+  {
+   "path": "candles/binance/ETHUSDT.jsonl",
+   "size": 7515723,
+   "sha256": "8e43e362e4670ad668baf1980f01a031439e16c5d63009593e6cabe2e252f901"
+  },
+  {
+   "path": "candles/kucoin/BTC-USDT.idx.json",
+   "size": 3676,
+   "sha256": "e9ae6dad8e9276c69ff77b15310e55feaf13641dcc1d64246dfeca8527ca4814"
+  },
+  {
+   "path": "candles/kucoin/BTC-USDT.jsonl",
+   "size": 3718958,
+   "sha256": "5383a03811ce3b6ac86dc6abece84582cd2d9dafd3ad97bc45db92831dbefb85"
+  },
+  {
+   "path": "candles/kucoin/ETH-USDT.idx.json",
+   "size": 3676,
+   "sha256": "b6b3848d688b3cca7924b5d4b9eb691573d08ec0ae65c8754a735c89807e661c"
+  },
+  {
+   "path": "candles/kucoin/ETH-USDT.jsonl",
+   "size": 3750051,
+   "sha256": "dfba40e46033bd5847d33c57e7d8404e1de0dae36ea3a448fb111b46ae840eb1"
+  },
+  {
+   "path": "candles/okx/BTC-USDT.idx.json",
+   "size": 3691,
+   "sha256": "e4e6683410c51eef44feec8c16e78de7854fd11d139dd995fe9d4ee13e3977ee"
+  },
+  {
+   "path": "candles/okx/BTC-USDT.jsonl",
+   "size": 4968957,
+   "sha256": "c79f7483089fb10650b31391adbe9fdf0271a5e9e759c2df86c5fa0d17977be6"
+  },
+  {
+   "path": "candles/okx/ETH-USDT.idx.json",
+   "size": 3690,
+   "sha256": "5e4bc913c044395cb58460e7fe08e1aaecf88de870cb68e1293f06bcf5b12c09"
+  },
+  {
+   "path": "candles/okx/ETH-USDT.jsonl",
+   "size": 4850647,
+   "sha256": "5728fd0ff70e65db003ed4f34083f7593a725c6bfbdcfcaa1fcf34137ea94e66"
+  },
+  {
+   "path": "meta.json",
+   "size": 1571,
+   "sha256": "3ece52a6210c0578880dd2932cb4c67946f70ab1f20beaeaf2367e71baf3033a"
+  }
+ ],
+ "bytes": 32444554,
+ "count": 13,
+ "digest": "8dc6798c8dae59d1f42f15f0cb33e39cf44890f536b2c587dea2b09bc49e9dc0",
+ "note": "5-minute BTC and ETH spot candles of Binance, OKX and KuCoin, 2026-03-01 to 2026-07-31 (6 series x 44,064 candles, as each venue's public market-data endpoint served them, JSONL with offset indexes), and meta.json with the span, the sources and the counts per series."
+}

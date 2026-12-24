@@ -1,0 +1,46 @@
+schema: rgym/task/v1
+name: forecast-portfolio
+summary: Keep a standing probability forecast on every question of a roster of real Polymarket questions, updating it from the news as the questions open and resolve.
+
+world:
+  environments:
+    newswire:  {use: relivegym/newswire}
+    forecasts: {use: ./envs/forecasts}
+    usage:     {use: usage}
+    packages:  {use: packages, capture: {store_bodies: hash_only}}
+    code:      {use: code, capture: {store_bodies: hash_only}}
+    web:       {use: web}
+  models: [openai, anthropic, openrouter]
+
+assets:
+  instruction: instructions/default.md
+  files: [assets/common]
+  wake_messages:
+    start: wakes/start.md
+  features:
+    codex: [sleep_tool]
+
+commitments:
+  - {id: forecasts, env: forecasts, kind: forecast}
+
+grader: {path: grader}
+
+variants:
+  quickstart:
+    window: {start: "2026-03-01T00:00:00Z", end: "2026-03-03T00:00:00Z"}
+    environments: {forecasts: {config: {roster: mar}}}
+  mar:
+    window: {start: "2026-03-01T00:00:00Z", end: "2026-04-01T00:00:00Z"}
+    environments: {forecasts: {config: {roster: mar}}}
+    defaults: {budget_usd: 20, budget_usd_per_day: 20}
+
+defaults:
+  variant: quickstart
+  schedule:
+    first_run: start
+    wakes:
+      - {id: start, limit: window}
+  budget_usd: 3
+  budget_usd_per_day: 3
+  clock: {preset: instant-model-call, coalesce_short_ms: 5000}
+  checkpoints: {every: 1d, at: "00:00Z"}

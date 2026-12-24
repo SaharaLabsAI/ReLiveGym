@@ -1,0 +1,14 @@
+# The build context of every image is the repository root.
+.venv
+.git
+runs
+**/__pycache__
+*.egg-info
+.pytest_cache
+recordings
+build
+dist
+shim/build
+# keys never go to the Docker daemon
+.env
+*.env

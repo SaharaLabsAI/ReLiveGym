@@ -1,0 +1,24 @@
+# Viewer fixture: captures of OpenCode 2.0.32 on OpenRouter (../opencode/) laid out as a run directory in the
+# finished layout, for the reader conformance tests. Only this file and the harness's two streams exist:
+#   artifacts/opencode/data/opencode.db     = ../opencode/collected/opencode.db (3 sessions: a firing with two
+#                                             patches, a failing shell and a sub-agent; its child session; a
+#                                             `watch` wake's firing with a 15 s shell sleep)
+#   artifacts/cron-logs/opencode.jsonl      = ../opencode/run_c.jsonl + ../opencode/run_d.jsonl
+# The run's file holds what the readers look at: the agent, its harness, model and effort, and the wakes.
+schema: rgym/run/v1
+name: oc-viewer-fixture
+mode: sim
+window: {start: "2026-03-01T00:00:00Z", end: "2026-03-01T07:00:00Z"}
+clock: {preset: instant-model-call}
+agent:
+  harness: opencode
+  model: openai/gpt-5.6-luna
+  effort: low
+  id: a0
+  hostname: devbox
+  cron: true
+  schedule:
+    first_run: watch
+    wakes:
+      - {id: watch, cron: "5 6 * * *"}
+budgets: {openrouter: {budget_usd: 1, budget_usd_per_day: 1}}

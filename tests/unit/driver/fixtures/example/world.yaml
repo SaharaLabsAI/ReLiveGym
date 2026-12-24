@@ -1,0 +1,4 @@
+schema: rgym/world/v1
+environments:
+  exchanges: {use: relivegym/exchanges, config: {trace: zero}}
+  web:       {use: web}

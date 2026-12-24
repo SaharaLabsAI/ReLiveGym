@@ -1,0 +1,6 @@
+schema: rgym/run/v1
+variant: quickstart
+clock: {preset: instant-model-call, coalesce_short_ms: 0}
+agent:
+  harness: command
+checkpoints: {every: 6h}

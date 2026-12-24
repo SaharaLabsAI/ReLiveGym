@@ -1,0 +1,8 @@
+schema: rgym/run/v1
+variant: s001
+clock: {preset: instant-model-call, coalesce_short_ms: 5000}
+agent:
+  harness: claude-code
+  model: claude-sonnet-5-5
+  effort: medium
+budgets: {anthropic: {budget_usd: 20, budget_usd_per_day: 20}}

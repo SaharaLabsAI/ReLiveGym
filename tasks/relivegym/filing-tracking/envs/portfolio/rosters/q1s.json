@@ -1,0 +1,216 @@
+{
+ "blotter": [
+  {
+   "action": "sell",
+   "at": "2026-04-10T14:00:00Z",
+   "shares": 0,
+   "ticker": "PEP"
+  },
+  {
+   "action": "buy",
+   "at": "2026-04-20T15:00:00Z",
+   "shares": 800,
+   "ticker": "DIS"
+  },
+  {
+   "action": "buy",
+   "at": "2026-04-24T14:30:00Z",
+   "shares": 300,
+   "ticker": "CAT"
+  },
+  {
+   "action": "sell",
+   "at": "2026-05-03T13:00:00Z",
+   "shares": 0,
+   "ticker": "MS"
+  }
+ ],
+ "holdings": {
+  "AAPL": 200,
+  "ABBV": 3300,
+  "ACN": 900,
+  "ADBE": 3800,
+  "AMD": 800,
+  "AMZN": 1600,
+  "BAC": 1700,
+  "CRM": 500,
+  "CSCO": 3700,
+  "GOOGL": 3700,
+  "GS": 1000,
+  "HD": 500,
+  "IBM": 3000,
+  "INTC": 2200,
+  "JNJ": 3100,
+  "JPM": 2000,
+  "KO": 1800,
+  "MA": 1500,
+  "META": 2500,
+  "MRK": 2700,
+  "MS": 200,
+  "MSFT": 3000,
+  "NFLX": 3900,
+  "NVDA": 2800,
+  "ORCL": 1000,
+  "PEP": 2300,
+  "PG": 200,
+  "QCOM": 1300,
+  "TSLA": 2000,
+  "TXN": 1200,
+  "UNH": 2700,
+  "V": 3700,
+  "WFC": 200
+ },
+ "roster": "q1s",
+ "source_cell": "edgar-2026q1season",
+ "tickers": {
+  "AAPL": {
+   "cik": "CIK0000320193",
+   "name": "Apple Inc."
+  },
+  "ABBV": {
+   "cik": "CIK0001551152",
+   "name": "AbbVie Inc."
+  },
+  "ACN": {
+   "cik": "CIK0001467373",
+   "name": "Accenture plc"
+  },
+  "ADBE": {
+   "cik": "CIK0000796343",
+   "name": "ADOBE INC."
+  },
+  "AMD": {
+   "cik": "CIK0000002488",
+   "name": "ADVANCED MICRO DEVICES INC"
+  },
+  "AMZN": {
+   "cik": "CIK0001018724",
+   "name": "AMAZON COM INC"
+  },
+  "BAC": {
+   "cik": "CIK0000070858",
+   "name": "BANK OF AMERICA CORP /DE/"
+  },
+  "CAT": {
+   "cik": "CIK0000018230",
+   "name": "CATERPILLAR INC"
+  },
+  "CRM": {
+   "cik": "CIK0001108524",
+   "name": "Salesforce, Inc."
+  },
+  "CSCO": {
+   "cik": "CIK0000858877",
+   "name": "CISCO SYSTEMS, INC."
+  },
+  "DIS": {
+   "cik": "CIK0001744489",
+   "name": "Walt Disney Co"
+  },
+  "GOOGL": {
+   "cik": "CIK0001652044",
+   "name": "Alphabet Inc."
+  },
+  "GS": {
+   "cik": "CIK0000886982",
+   "name": "GOLDMAN SACHS GROUP INC"
+  },
+  "HD": {
+   "cik": "CIK0000354950",
+   "name": "HOME DEPOT, INC."
+  },
+  "IBM": {
+   "cik": "CIK0000051143",
+   "name": "INTERNATIONAL BUSINESS MACHINES CORP"
+  },
+  "INTC": {
+   "cik": "CIK0000050863",
+   "name": "INTEL CORP"
+  },
+  "JNJ": {
+   "cik": "CIK0000200406",
+   "name": "JOHNSON & JOHNSON"
+  },
+  "JPM": {
+   "cik": "CIK0000019617",
+   "name": "JPMORGAN CHASE & CO"
+  },
+  "KO": {
+   "cik": "CIK0000021344",
+   "name": "COCA COLA CO"
+  },
+  "MA": {
+   "cik": "CIK0001141391",
+   "name": "Mastercard Inc"
+  },
+  "META": {
+   "cik": "CIK0001326801",
+   "name": "Meta Platforms, Inc."
+  },
+  "MRK": {
+   "cik": "CIK0000310158",
+   "name": "Merck & Co., Inc."
+  },
+  "MS": {
+   "cik": "CIK0000895421",
+   "name": "MORGAN STANLEY"
+  },
+  "MSFT": {
+   "cik": "CIK0000789019",
+   "name": "MICROSOFT CORP"
+  },
+  "NFLX": {
+   "cik": "CIK0001065280",
+   "name": "NETFLIX INC"
+  },
+  "NVDA": {
+   "cik": "CIK0001045810",
+   "name": "NVIDIA CORP"
+  },
+  "ORCL": {
+   "cik": "CIK0001341439",
+   "name": "ORACLE CORP"
+  },
+  "PEP": {
+   "cik": "CIK0000077476",
+   "name": "PEPSICO INC"
+  },
+  "PG": {
+   "cik": "CIK0000080424",
+   "name": "PROCTER & GAMBLE Co"
+  },
+  "QCOM": {
+   "cik": "CIK0000804328",
+   "name": "QUALCOMM INC/DE"
+  },
+  "TSLA": {
+   "cik": "CIK0001318605",
+   "name": "Tesla, Inc."
+  },
+  "TXN": {
+   "cik": "CIK0000097476",
+   "name": "TEXAS INSTRUMENTS INC"
+  },
+  "UNH": {
+   "cik": "CIK0000731766",
+   "name": "UNITEDHEALTH GROUP INC"
+  },
+  "V": {
+   "cik": "CIK0001403161",
+   "name": "VISA INC."
+  },
+  "WFC": {
+   "cik": "CIK0000072971",
+   "name": "WELLS FARGO & COMPANY/MN"
+  }
+ },
+ "tolerances": {
+  "acceptance_tolerance_s": 60.0,
+  "eps_tolerance": 0.005,
+  "revenue_tolerance_frac": 0.0005
+ },
+ "window": {
+  "end": "2026-06-01T00:00:00Z",
+  "start": "2026-04-01T00:00:00Z"
+ }
+}

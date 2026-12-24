@@ -1,0 +1,265 @@
+#!/usr/bin/python3
+"""crontab-merge: a crontab file per working directory, installed together as the agent's one crontab
+(`session.crontab: per_workdir`).
+
+    crontab-merge <list file>      # the directories, one a line (boot passes /etc/rgym/seed/cron-workdirs)
+
+Boot starts it as root, under the time library, when the run asks for per-workdir crontabs, and makes the crontab
+command root's (mode 2750, group crontab), so no agent can rewrite the shared table. Each listed directory may hold a file `crontab` of
+ordinary crontab lines, the file of the agent that works there. Whenever one is written, moved in or removed
+(inotify), every directory's valid lines are installed together as the agent's crontab (`crontab -u agent -`), each
+block under a comment naming its file, and `<dir>/crontab.status` tells that directory's agent what was installed
+and which lines were skipped, and why:
+- a line cron could not read (fields, ranges, names, too long);
+- a NAME=value line: in a shared table it would set the variable for every later directory's lines too.
+If cron still refuses the combined table, each changed directory is tried on its own; one that cron refuses keeps
+its last installed lines and its status says so. With no line anywhere, the agent's crontab is removed.
+
+cron rereads a crontab only when the spool's mtime changes to another second of the clock, so two installs never
+fall in one second: the second waits for the next. Between changes the process blocks in read(), with no timer.
+"""
+from __future__ import annotations
+
+import ctypes
+import datetime
+import os
+import re
+import struct
+import subprocess
+import sys
+import time
+
+AGENT = "agent"
+FILE = "crontab"
+STATUS = "crontab.status"
+SPOOL = "/var/spool/cron/crontabs"
+MAX_LINE = 900                      # Debian's crontab refuses a 1,200-character line; 900 installs
+IN_CLOSE_WRITE, IN_MOVED_FROM, IN_MOVED_TO, IN_DELETE, IN_IGNORED = 0x8, 0x40, 0x80, 0x200, 0x8000
+MASK = IN_CLOSE_WRITE | IN_MOVED_FROM | IN_MOVED_TO | IN_DELETE
+EVENT = struct.Struct("iIII")       # struct inotify_event: wd, mask, cookie, len; then the name
+
+MACROS = {"@reboot", "@yearly", "@annually", "@monthly", "@weekly", "@daily", "@midnight", "@hourly"}
+MONTHS = {m: i + 1 for i, m in enumerate("jan feb mar apr may jun jul aug sep oct nov dec".split())}
+DAYS = {d: i for i, d in enumerate("sun mon tue wed thu fri sat".split())}
+FIELDS = (("minute", 0, 59, {}), ("hour", 0, 23, {}), ("day of month", 1, 31, {}), ("month", 1, 12, MONTHS),
+          ("day of week", 0, 7, DAYS))
+ENV_LINE = re.compile(r"^\s*[A-Za-z_][A-Za-z0-9_]*\s*=")
+
+
+def _value(s: str, lo: int, hi: int, names: dict) -> int | None:
+    if s.isdigit():
+        v = int(s)
+    elif s.lower() in names:
+        v = names[s.lower()]
+    else:
+        return None
+    return v if lo <= v <= hi else None
+
+
+def _field(s: str, lo: int, hi: int, names: dict) -> bool:
+    for part in s.split(","):
+        base, slash, step = part.partition("/")
+        if slash and (not step.isdigit() or int(step) < 1):
+            return False
+        if base == "*":
+            continue
+        a, dash, b = base.partition("-")
+        va = _value(a, lo, hi, names)
+        if va is None:
+            return False
+        if dash:
+            vb = _value(b, lo, hi, names)
+            if vb is None or vb < va:
+                return False
+    return True
+
+
+def check_line(line: str) -> str | None:
+    """Why cron could not take `line` (a non-blank, non-comment line), or None when it can."""
+    if ENV_LINE.match(line):
+        return ("sets an environment variable, which would also apply to the other directories' lines; "
+                "set it inside the command instead")
+    if len(line) > MAX_LINE:
+        return f"longer than {MAX_LINE} characters"
+    words = line.split(None, 1)
+    if words[0].startswith("@"):
+        if words[0] not in MACROS:
+            return f"{words[0]} is not a schedule cron knows ({', '.join(sorted(MACROS))})"
+        return None if len(words) == 2 and words[1].strip() else "no command after the schedule"
+    words = line.split(None, 5)
+    if len(words) < 6 or not words[5].strip():
+        return "needs five time fields and a command"
+    for word, (name, lo, hi, names) in zip(words, FIELDS):
+        if not _field(word, lo, hi, names):
+            return f"bad {name} field {word!r} (allowed {lo}-{hi}" + (", or names" if names else "") + ")"
+    return None
+
+
+def parse(text: str) -> tuple[list[str], list[tuple[int, str, str]]]:
+    """(the lines to install, [(line number, line, why skipped)]) of one directory's file."""
+    good, skipped = [], []
+    for n, raw in enumerate(text.splitlines(), 1):
+        line = raw.rstrip()
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        why = check_line(line)
+        if why is None:
+            good.append(line)
+        else:
+            skipped.append((n, line, why))
+    return good, skipped
+
+
+def render(blocks: list[tuple[str, list[str]]]) -> str:
+    """The combined table: a block per file that has lines, each under a comment naming the file."""
+    out = ["# Installed from the crontab file of each directory below; edit those files."]
+    for path, lines in blocks:
+        if lines:
+            out += [f"# {path}", *lines]
+    return "\n".join(out) + "\n"
+
+
+def log(msg: str) -> None:
+    print(f"{datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds')} {msg}", file=sys.stderr,
+          flush=True)
+
+
+class Merger:
+    def __init__(self, dirs: list[str]):
+        self.dirs = dirs
+        self.installed: dict[str, list[str]] = {}       # the lines of each directory in the table now
+        self.last_sec: int | None = None                 # the clock second of the last install
+
+    def read(self, d: str) -> str | None:
+        try:
+            with open(os.path.join(d, FILE), encoding="utf-8", errors="replace") as f:
+                return f.read()
+        except (FileNotFoundError, IsADirectoryError, NotADirectoryError):
+            return None
+
+    def status(self, d: str, text: str) -> None:
+        path = os.path.join(d, STATUS)
+        tmp = os.path.join(d, f".{STATUS}.tmp")
+        try:
+            with open(tmp, "w", encoding="utf-8") as f:
+                f.write(text)
+            os.chown(tmp, *_agent_ids())
+            os.chmod(tmp, 0o644)
+            os.replace(tmp, path)
+        except OSError as e:
+            log(f"{path}: {e}")
+
+    def _next_second(self) -> None:
+        now = time.time()
+        if self.last_sec is not None and int(now) <= self.last_sec:
+            time.sleep(self.last_sec + 1 - now + 0.001)
+
+    def _install(self, blocks: list[tuple[str, list[str]]]) -> tuple[bool, str]:
+        self._next_second()
+        if not any(lines for _, lines in blocks):
+            r = subprocess.run(["crontab", "-u", AGENT, "-r"], capture_output=True, text=True)
+            ok, err = True, ""          # "no crontab for agent" is fine
+        else:
+            r = subprocess.run(["crontab", "-u", AGENT, "-"], input=render(blocks), capture_output=True, text=True)
+            ok, err = r.returncode == 0, (r.stderr or r.stdout).strip()
+        try:
+            self.last_sec = max(int(os.stat(SPOOL).st_mtime), int(time.time()))
+        except OSError:
+            self.last_sec = int(time.time())
+        return ok, err
+
+    def sync(self, changed: set[str]) -> None:
+        """Re-read the directories in `changed` (every directory at start) and install the table; the others keep
+        the lines they have in it. If cron refuses the table, each changed directory is tried on its own, and one
+        cron refuses keeps its earlier lines."""
+        stamp = datetime.datetime.fromtimestamp(time.time(), datetime.timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+        parsed = {d: (parse(t) if (t := self.read(d)) is not None else None) for d in changed}
+        new = {d: (p[0] if p else []) for d, p in parsed.items()}
+
+        def blocks(lines: dict[str, list[str]]) -> list[tuple[str, list[str]]]:
+            return [(os.path.join(d, FILE), lines.get(d, [])) for d in self.dirs]
+
+        refused: dict[str, str] = {}
+        ok, err = self._install(blocks({**self.installed, **new}))
+        if ok:
+            self.installed = {**self.installed, **new}
+        else:
+            log(f"cron refused the combined table: {err}")
+            for d in sorted(changed):
+                trial = {**self.installed, d: new[d]}
+                ok_d, err_d = self._install(blocks(trial))
+                if ok_d:
+                    self.installed = trial
+                else:
+                    refused[d] = err_d
+        for d in changed:
+            if parsed[d] is None:
+                self.status(d, f"{stamp}: no crontab file here; none of this directory's lines are installed.\n")
+                continue
+            good, skipped = parsed[d]
+            if d in refused:
+                msg = (f"{stamp}: cron refused the crontab with this file's lines ({refused[d]}); the lines installed "
+                       f"before stay: {len(self.installed.get(d, []))}.\n")
+            else:
+                msg = f"{stamp}: {len(good)} line(s) of this file installed.\n"
+            if skipped:
+                msg += "Skipped:\n" + "".join(f"  line {n}: {why}: {line}\n" for n, line, why in skipped)
+            self.status(d, msg)
+        log(f"installed: {sum(len(v) for v in self.installed.values())} line(s); changed: {sorted(changed)}"
+            + (f"; refused: {sorted(refused)}" if refused else ""))
+
+
+def _agent_ids() -> tuple[int, int]:
+    import pwd
+    p = pwd.getpwnam(AGENT)
+    return p.pw_uid, p.pw_gid
+
+
+def main(argv: list[str]) -> int:
+    if len(argv) != 1:
+        print(__doc__.split("\n\n")[1], file=sys.stderr)
+        return 2
+    with open(argv[0], encoding="utf-8") as f:
+        dirs = [line.strip() for line in f if line.strip()]
+    libc = ctypes.CDLL("libc.so.6", use_errno=True)
+    fd = libc.inotify_init1(os.O_CLOEXEC)
+    if fd < 0:
+        log(f"inotify_init1: {os.strerror(ctypes.get_errno())}")
+        return 1
+    watches: dict[int, str] = {}
+
+    def watch_missing() -> None:
+        for d in dirs:
+            if d not in watches.values() and os.path.isdir(d):
+                wd = libc.inotify_add_watch(fd, d.encode(), MASK)
+                if wd >= 0:
+                    watches[wd] = d
+                else:
+                    log(f"inotify_add_watch {d}: {os.strerror(ctypes.get_errno())}")
+
+    merger = Merger(dirs)
+    watch_missing()
+    present = {d for d in dirs if merger.read(d) is not None}
+    if present or os.path.exists(os.path.join(SPOOL, AGENT)):      # a restart, or files from before
+        merger.sync(present)
+    log(f"watching {len(watches)} of {len(dirs)} directories")
+    while True:
+        data = os.read(fd, 65536)
+        changed: set[str] = set()
+        i = 0
+        while i + EVENT.size <= len(data):
+            wd, mask, _cookie, length = EVENT.unpack_from(data, i)
+            name = data[i + EVENT.size:i + EVENT.size + length].split(b"\0", 1)[0].decode(errors="replace")
+            i += EVENT.size + length
+            if mask & IN_IGNORED:                 # the directory went away
+                watches.pop(wd, None)
+                continue
+            if name == FILE and wd in watches:
+                changed.add(watches[wd])
+        watch_missing()
+        if changed:
+            merger.sync(changed)
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

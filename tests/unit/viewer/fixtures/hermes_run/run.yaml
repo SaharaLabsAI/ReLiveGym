@@ -1,0 +1,31 @@
+# Viewer fixture (src/rgym/harness/hermes_trace.py): Hermes Agent probe runs (gpt-5.6-luna) laid out as a run
+# directory in the finished layout, for the reader conformance tests. Only this file and the Hermes home stream's two
+# databases exist:
+#   artifacts/hermes/home/state.db            = one probe run's (a one-shot CLI session, title w1, 16 model
+#                                               calls, 13 terminal commands, 2 skill_view calls; and the Hermes cron
+#                                               fire it scheduled, 13 calls), with a second probe run's session
+#                                               w2 added (a one-shot session resumed by name 3 h later: two turns),
+#                                               its message rows renumbered after the first's (ids 59-64), its admissions
+#                                               after the first's (seq 3-4). Trimmed to the reader's five tables (sessions,
+#                                               messages, session_admissions, session_model_usage, system_prompts),
+#                                               without triggers, FTS or the tool-schema prompts; page_size 1024,
+#                                               rollback journal (the conformance replay writes it again as WAL)
+#   artifacts/hermes/home/cron/executions.db  = the first probe run's (the fire's execution)
+# Stock Hermes: no post-turn review in any session. The model key is the image's placeholder.
+schema: rgym/run/v1
+name: hp-viewer-fixture
+mode: sim
+window: {start: "2026-03-01T00:00:00Z", end: "2026-03-01T04:00:00Z"}
+clock: {preset: instant-model-call, coalesce_short_ms: 5000}
+agent:
+  harness: hermes
+  model: gpt-5.6-luna
+  effort: medium
+  id: a0
+  hostname: devbox
+  cron: true
+  schedule:
+    first_run: [w1]
+    wakes:
+      - {id: w1, limit: 1h, message: p4, workdir: /workspace/w1}
+budgets: {openai: {budget_usd: 1, budget_usd_per_day: 1}}

@@ -1,0 +1,21 @@
+{
+  "schema": "rgym/schedule/v1",
+  "harness": "opencode",
+  "crontab": {
+    "installed": false,
+    "header": [
+      "SHELL=/bin/bash",
+      "PATH=/usr/local/bin:/usr/bin:/bin"
+    ],
+    "lines": []
+  },
+  "start": [
+    {
+      "wake": "start",
+      "workdir": "/workspace",
+      "command": "cd /workspace && echo \"Scheduled run at $(date -u +%Y-%m-%dT%H:%MZ). $(cat /home/agent/wakes/start.md)\" | flock -n /home/agent/.opencode-cron.lock timeout -s INT -k 120 1209600 opencode run --standalone --auto --format json -m 'openrouter/openai/gpt-5.6-luna#medium' --agent start >>/home/agent/cron-logs/opencode.jsonl 2>>/home/agent/cron-logs/opencode.stderr"
+    }
+  ],
+  "restart": [],
+  "workdir_crontabs": []
+}

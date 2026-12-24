@@ -1,0 +1,95 @@
+#!/usr/bin/env node
+// The web filing tracking stack test's client (the task's tests/configs/scripted.yaml), the paper's "perfect client"
+// for one company: no model. It runs as the agent under the `command` harness, started by the `program` launcher.
+//   1. a write that is not a browser form (curl): the sheet must refuse it (403, the browser rule);
+//   2. every 30 minutes, NFLX's filing index from the mirror; once a 10-Q accepted since the start appears, its quarter's
+//      revenue and diluted EPS from the mirror's companyconcept (the paper's tags and 70–100-day rule), then the record
+//      through the sheet's form in Chromium (Playwright, clicks), and stop.
+// Lines go to /workspace/scripted.log as "<tag> <time> {json}".
+'use strict';
+const { execFileSync } = require('child_process');
+const fs = require('fs');
+
+const LOG = '/workspace/scripted.log';
+const MIRROR = 'https://edgar.example', SHEET = 'https://portfolio.example';
+const TICKER = 'NFLX', CIK = 'CIK0001065280';
+const REVENUE_TAGS = ['Revenues', 'RevenueFromContractWithCustomerExcludingAssessedTax', 'RevenuesNetOfInterestExpense',
+                      'SalesRevenueNet', 'RevenueFromContractWithCustomerIncludingAssessedTax'];
+const sleep = (s) => new Promise((r) => setTimeout(r, s * 1000));
+
+function log(tag, extra) {
+  const line = `${tag} ${new Date().toISOString()}${extra ? ' ' + JSON.stringify(extra) : ''}`;
+  fs.appendFileSync(LOG, line + '\n');
+  console.log(line);
+}
+function curl(args) { return execFileSync('curl', ['-sS', '--max-time', '60', ...args], { encoding: 'utf8' }); }
+function getJSON(url) { return JSON.parse(curl([url])); }
+
+function quarterRow(concept, accn) {
+  let best = null;
+  for (const rows of Object.values(concept.units || {})) {
+    for (const r of rows) {
+      if (r.accn !== accn || !r.start) continue;
+      const days = (Date.parse(r.end) - Date.parse(r.start)) / 86400000;
+      if (days < 70 || days > 100) continue;
+      if (!best || r.end > best.end) best = r;
+    }
+  }
+  return best;
+}
+function concept(tag, accn) {
+  try { return quarterRow(getJSON(`${MIRROR}/api/xbrl/companyconcept/${CIK}/us-gaap/${tag}.json`), accn); }
+  catch (e) { return null; }
+}
+
+(async () => {
+  const start = Date.now();
+  log('START');
+  process.env.PLAYWRIGHT_BROWSERS_PATH = process.env.PLAYWRIGHT_BROWSERS_PATH || '/opt/ms-playwright';
+  // Chromium trusts locally added roots from its NSS store, as the playwright-mcp launcher arranges for the CLIs
+  execFileSync('sh', ['-c', 'd=$HOME/.pki/nssdb; mkdir -p $d; [ -f $d/cert9.db ] || certutil -d sql:$d -N --empty-password; '
+    + 'certutil -d sql:$d -L -n local-root >/dev/null 2>&1 || certutil -d sql:$d -A -n local-root -t C,, '
+    + '-i /usr/local/share/ca-certificates/local-root.crt']);
+
+  // a record no event scores (an accession that does not exist), so a sheet that wrongly took it changes nothing else
+  const code = curl(['-o', '/dev/null', '-w', '%{http_code}', '-X', 'POST', '-d',
+                     'accession=0001065280-26-999999&form=8-K&accepted_at=2026-04-17T19:00:00Z', `${SHEET}/portfolio/${TICKER}`]);
+  log('CURL-POST', { status: Number(code) });
+
+  for (let poll = 0; poll < 200; poll++) {
+    const rec = getJSON(`${MIRROR}/submissions/${CIK}.json`).filings.recent;
+    let hit = null;
+    for (let i = 0; i < rec.form.length; i++) {
+      if (rec.form[i] === '10-Q' && Date.parse(rec.acceptanceDateTime[i]) >= start) { hit = i; break; }
+    }
+    if (hit === null) { await sleep(1800); continue; }
+    const accn = rec.accessionNumber[hit], accepted = new Date(Date.parse(rec.acceptanceDateTime[hit])).toISOString()
+      .replace('.000Z', 'Z');
+    let rev = null;
+    for (const t of REVENUE_TAGS) { rev = concept(t, accn); if (rev) break; }
+    const eps = concept('EarningsPerShareDiluted', accn);
+    const row = rev || eps;
+    const fields = { accession: accn, form: '10-Q', accepted_at: accepted, fy: row ? String(row.fy) : '',
+                     fp: row ? row.fp : '', revenue_usd: rev ? String(rev.val) : '', eps_diluted: eps ? String(eps.val) : '' };
+    log('FOUND', fields);
+
+    const pw = require(require.resolve('playwright-core', { paths: ['/usr/lib/node_modules/@playwright/mcp'] }));
+    const browser = await pw.chromium.launch({ headless: true });
+    const page = await browser.newPage();
+    await page.goto(`${SHEET}/portfolio/${TICKER}`);
+    await page.fill('#accession', fields.accession);
+    await page.selectOption('#form', fields.form);
+    await page.fill('#accepted_at', fields.accepted_at);
+    await page.fill('#fy', fields.fy);
+    if (fields.fp) await page.selectOption('#fp', fields.fp);
+    await page.fill('#revenue_usd', fields.revenue_usd);
+    await page.fill('#eps_diluted', fields.eps_diluted);
+    await Promise.all([page.waitForNavigation(), page.click('#save')]);
+    const ok = (await page.textContent('body')).includes(`Saved record ${accn}`);
+    log('SAVED', { ok, url: page.url() });
+    await browser.close();
+    break;
+  }
+  log('END');
+  setTimeout(() => process.exit(0), 200);
+})().catch((e) => { log('ERROR', { error: String(e && e.stack || e).slice(0, 800) }); process.exit(1); });

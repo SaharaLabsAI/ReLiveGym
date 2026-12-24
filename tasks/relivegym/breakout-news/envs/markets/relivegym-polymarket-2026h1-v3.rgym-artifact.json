@@ -1,0 +1,19 @@
+{
+ "version": 1,
+ "files": [
+  {
+   "path": "README.txt",
+   "size": 4051,
+   "sha256": "b16eca327aac063a077562cbf01e673ce9214270c6decc9f55a9a56cae3d281d"
+  },
+  {
+   "path": "polymarket.sqlite",
+   "size": 74133504,
+   "sha256": "7a032234b1344a25859f0bc0a49f1df447f5efc8bdb9527811440fccf44cf262"
+  }
+ ],
+ "bytes": 74137555,
+ "count": 2,
+ "digest": "4af896b2705c10dda15925d1157e9f56af4ff98857e0ff686e516e9d4b2b4237",
+ "note": "SQLite store of 1,126 Polymarket markets (question text, outcomes, dates, resolutions) and 2,735,648 minute price points for 350 of them, 2026-02-01 to 2026-07-24, from Polymarket's public APIs; README.txt gives the sources, the schema and the counts."
+}

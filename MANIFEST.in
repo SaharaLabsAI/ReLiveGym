@@ -1,0 +1,13 @@
+# A source archive holds what the wheel's build step copies into the package (src/rgym/roots.py: FOLDERS, FILES),
+# so that a wheel built from the archive carries it too.
+graft envs
+graft worlds
+graft tasks
+graft examples
+graft images
+graft shim
+graft datasets
+include .dockerignore
+include LICENSE NOTICE
+prune shim/build
+global-exclude *.pyc .DS_Store .env *.env

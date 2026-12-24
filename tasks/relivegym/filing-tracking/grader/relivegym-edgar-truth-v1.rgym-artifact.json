@@ -1,0 +1,14 @@
+{
+ "version": 1,
+ "files": [
+  {
+   "path": "truth.json",
+   "size": 26812,
+   "sha256": "dd106674fc49d581dc7cdcf89c5eb7701a0e5c8be726ec6238d8a136e19c21ab"
+  }
+ ],
+ "bytes": 26812,
+ "count": 1,
+ "digest": "99bb7e0101738b926cf11b0cce5fafbb9aca923c67cd76a17a62629ac5327b17",
+ "note": "Grader truth for the web filing tracking task: 63 scorable filings (33 8-K, 30 10-Q) of the task's roster q1s with their gold fields, computed from relivegym-edgar-snapshot-20260916-v1."
+}

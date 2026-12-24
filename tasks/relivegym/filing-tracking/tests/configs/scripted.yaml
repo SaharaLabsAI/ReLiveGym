@@ -1,0 +1,9 @@
+schema: rgym/run/v1
+variant: scripted
+clock: {preset: instant-model-call, coalesce_short_ms: 5000}
+agent:
+  harness: command
+  schedule:
+    start:
+      - 'cd /workspace && flock -n /home/agent/.program-cron.lock timeout -s INT -k 120 241200 program --wake scripted "Scheduled run at $(date -u +%Y-%m-%dT%H:%MZ)." >>/home/agent/cron-logs/program.log 2>&1'
+checkpoints: null

@@ -1,0 +1,1 @@
+[{"exec": "yes > /dev/null", "yield_time_ms": 10000, "poll": false}, {"say": "done"}]

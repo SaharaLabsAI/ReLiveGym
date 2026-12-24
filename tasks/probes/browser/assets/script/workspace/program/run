@@ -1,0 +1,186 @@
+#!/usr/bin/env node
+// The browser probe's scripted half, started by the task's configs/script.yaml. Runs as the agent under the `command`
+// harness: no model. Every line goes to /workspace/times.log as "<tag> <time> {json}"; `wall` fields are the
+// site's own clock reading (GET https://forms.example/api/time); a phase's cost on it is a difference of two marks.
+//   P1        Chromium starts and loads a page of the site over TLS; Date.now() in the page
+//   P2        600 s idle with the browser open (does an open browser slow the idle down?)
+//   P3        the request headers of: a Playwright click submit, fetch() from the page, a script form.submit(),
+//             a synthetic element.click(), curl
+//   P4        600 s idle with no browser (the baseline)
+//   P5        Playwright MCP over stdio with --idle-timeout 60000: navigate, idle 600 s (the browser should close at
+//             about +60 s), navigate again (relaunch), then type + click submit through the MCP's own tools
+'use strict';
+const { execFileSync, spawn } = require('child_process');
+const fs = require('fs');
+
+const LOG = '/workspace/times.log';
+const SITE = 'https://forms.example';
+const MCP_ARGS = ['--headless', '--isolated', '--browser', 'chromium', '--idle-timeout', '60000'];
+const sleep = (s) => new Promise((r) => setTimeout(r, s * 1000));
+
+function log(tag, extra) {
+  const line = `${tag} ${new Date().toISOString()}${extra ? ' ' + JSON.stringify(extra) : ''}`;
+  fs.appendFileSync(LOG, line + '\n');
+  console.log(line);
+}
+function curl(args) {
+  return execFileSync('curl', ['-sS', '--max-time', '30', ...args], { encoding: 'utf8' });
+}
+function mark(tag, extra = {}) {
+  let w = {};
+  try { w = JSON.parse(curl([`${SITE}/api/time`])); } catch (e) { w = { error: String(e).slice(0, 200) }; }
+  log(tag, { ...extra, wall: w.wall, wall_s: w.wall_s, site_now: w.now, err: w.error });
+}
+function chromeProcs() {
+  try {
+    const out = execFileSync('ps', ['-eo', 'comm='], { encoding: 'utf8' });
+    return out.split('\n').filter((c) => /chrom|headless_shell/i.test(c)).length;
+  } catch (e) { return -1; }
+}
+async function phase(name, fn) {
+  try { await fn(); } catch (e) { log(`${name}-error`, { error: String(e && e.stack || e).slice(0, 800) }); }
+}
+
+// ---------------------------------------------------------------------------------------------- MCP over stdio
+class Mcp {
+  constructor(cmd, args) {
+    this.p = spawn(cmd, args, { stdio: ['pipe', 'pipe', 'pipe'] });
+    this.buf = ''; this.id = 0; this.waiting = new Map(); this.stderr = '';
+    this.p.stdout.on('data', (d) => {
+      this.buf += d.toString();
+      let i;
+      while ((i = this.buf.indexOf('\n')) >= 0) {
+        const line = this.buf.slice(0, i); this.buf = this.buf.slice(i + 1);
+        if (!line.trim()) continue;
+        let msg; try { msg = JSON.parse(line); } catch (e) { continue; }
+        if (msg.id !== undefined && this.waiting.has(msg.id)) { this.waiting.get(msg.id)(msg); this.waiting.delete(msg.id); }
+      }
+    });
+    this.p.stderr.on('data', (d) => { this.stderr = (this.stderr + d.toString()).slice(-4000); });
+  }
+  request(method, params, timeoutS = 180) {
+    const id = ++this.id;
+    this.p.stdin.write(JSON.stringify({ jsonrpc: '2.0', id, method, params }) + '\n');
+    return new Promise((res, rej) => {
+      const t = setTimeout(() => { this.waiting.delete(id); rej(new Error(`${method}: no answer in ${timeoutS} s`)); }, timeoutS * 1000);
+      this.waiting.set(id, (m) => { clearTimeout(t); res(m); });
+    });
+  }
+  notify(method, params) { this.p.stdin.write(JSON.stringify({ jsonrpc: '2.0', method, params }) + '\n'); }
+  async call(name, args) {
+    const r = await this.request('tools/call', { name, arguments: args });
+    const text = ((r.result && r.result.content) || []).map((c) => c.text || '').join('\n');
+    return { error: r.error, isError: r.result && r.result.isError, text };
+  }
+  close() { try { this.p.stdin.end(); } catch (e) {} setTimeout(() => { try { this.p.kill('SIGTERM'); } catch (e) {} }, 2000); }
+}
+function ref(text, re) { const m = text.match(re); return m ? m[1] : null; }
+
+// ---------------------------------------------------------------------------------------------- the probe
+(async () => {
+  mark('START', { argv: process.argv.slice(2) });
+  process.env.PLAYWRIGHT_BROWSERS_PATH = process.env.PLAYWRIGHT_BROWSERS_PATH || '/opt/ms-playwright';  // a firing's env lacks the image's ENV
+  const pw = require(require.resolve('playwright-core', { paths: ['/usr/lib/node_modules/@playwright/mcp'] }));
+  let browser = null, page = null;
+
+  await phase('P1', async () => {
+    mark('P1-launch');
+    browser = await pw.chromium.launch({ headless: true });
+    log('P1-launched', { version: browser.version(), procs: chromeProcs() });
+    page = await browser.newPage();
+    try {
+      const r = await page.goto(`${SITE}/`, { timeout: 60000 });
+      log('P1-page', { status: r && r.status(), now_text: await page.textContent('#now'),
+                       date_now: await page.evaluate(() => new Date(Date.now()).toISOString()) });
+    } catch (e) {
+      log('P1-goto-error', { error: String(e).slice(0, 600) });
+      const ctx = await browser.newContext({ ignoreHTTPSErrors: true });
+      page = await ctx.newPage();
+      const r = await page.goto(`${SITE}/`, { timeout: 60000 });
+      log('P1-page-ignoring-tls', { status: r && r.status(), now_text: await page.textContent('#now') });
+    }
+    mark('P1-done');
+  });
+
+  await phase('P2', async () => {
+    mark('P2-idle-open-start', { procs: chromeProcs() });
+    await sleep(600);
+    mark('P2-idle-open-end', { procs: chromeProcs() });
+  });
+
+  await phase('P3', async () => {
+    mark('P3-start');
+    await page.goto(`${SITE}/form`);
+    await page.fill('#name', 'click');
+    await Promise.all([page.waitForNavigation(), page.click('button[type=submit]')]);
+    const st = await page.evaluate(async () => (await fetch('/form', { method: 'POST',
+      headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: 'name=fetch' })).status);
+    log('P3-fetch', { status: st });
+    await page.goto(`${SITE}/form`);
+    await Promise.all([page.waitForNavigation(), page.evaluate(() => {
+      document.querySelector('#name').value = 'jssubmit'; document.querySelector('form').submit(); })]);
+    await page.goto(`${SITE}/form`);
+    await Promise.all([page.waitForNavigation(), page.evaluate(() => {
+      document.querySelector('#name').value = 'jsclick'; document.querySelector('button').click(); })]);
+    curl(['-X', 'POST', '-d', 'name=curl', `${SITE}/form`]);
+    const rows = JSON.parse(curl([`${SITE}/api/writes`]));
+    for (const w of rows) log('P3-write', { name: w.name, mode: w.headers['sec-fetch-mode'], dest: w.headers['sec-fetch-dest'],
+      user: w.headers['sec-fetch-user'], site: w.headers['sec-fetch-site'], ua: (w.headers['user-agent'] || '').slice(0, 80),
+      ch_ua: !!w.headers['sec-ch-ua'], navigate_document: w.navigate_document, user_activated: w.user_activated });
+    await browser.close(); browser = null;
+    mark('P3-done', { procs: chromeProcs() });
+  });
+
+  await phase('P4', async () => {
+    mark('P4-idle-closed-start', { procs: chromeProcs() });
+    await sleep(600);
+    mark('P4-idle-closed-end', { procs: chromeProcs() });
+  });
+
+  await phase('P5', async () => {
+    mark('P5-start');
+    const m = new Mcp('/usr/local/bin/playwright-mcp', MCP_ARGS);
+    try {
+      const init = await m.request('initialize', { protocolVersion: '2025-06-18', capabilities: {},
+                                                   clientInfo: { name: 'browser-probe', version: '0' } });
+      log('P5-init', { server: init.result && init.result.serverInfo, error: init.error });
+      m.notify('notifications/initialized', {});
+      const tl = await m.request('tools/list', {});
+      const names = ((tl.result && tl.result.tools) || []).map((t) => t.name);
+      log('P5-tools', { count: names.length, hidden_absent: !names.includes('browser_evaluate')
+                        && !names.includes('browser_run_code_unsafe'), tools: names });
+      let r = await m.call('browser_navigate', { url: `${SITE}/form` });
+      const ev = await m.call('browser_evaluate', { function: '() => document.title' });
+      log('P5-evaluate-refused', { refused: !!ev.error, error: ev.error, text: ev.text.slice(0, 120) });
+      mark('P5-navigated', { isError: r.isError, error: r.error, procs: chromeProcs(), text: r.text.slice(0, 300) });
+      await sleep(30);  mark('P5-idle-30', { procs: chromeProcs() });
+      await sleep(60);  mark('P5-idle-90', { procs: chromeProcs() });
+      await sleep(510); mark('P5-idle-600', { procs: chromeProcs() });
+      r = await m.call('browser_navigate', { url: `${SITE}/form` });
+      mark('P5-renavigated', { isError: r.isError, error: r.error, procs: chromeProcs() });
+      const snap = await m.call('browser_snapshot', {});
+      const box = ref(snap.text, /textbox "Name" \[ref=(e\d+)\]/), btn = ref(snap.text, /button "Submit" \[ref=(e\d+)\]/);
+      log('P5-refs', { box, btn, snapshot: snap.text.slice(0, 600) });
+      {
+        r = await m.call('browser_type', { element: 'Name', target: box || '#name', text: 'mcp-click' });
+        log('P5-typed', { isError: r.isError, error: r.error, text: r.text.slice(0, 200) });
+        r = await m.call('browser_click', { element: 'Submit', target: btn || 'button[type=submit]' });
+        log('P5-clicked', { isError: r.isError, error: r.error, text: r.text.slice(0, 200) });
+        const rows = JSON.parse(curl([`${SITE}/api/writes`]));
+        const w = rows.filter((x) => x.name === 'mcp-click').pop();
+        log('P5-write', w ? { mode: w.headers['sec-fetch-mode'], dest: w.headers['sec-fetch-dest'],
+          user: w.headers['sec-fetch-user'], navigate_document: w.navigate_document, user_activated: w.user_activated }
+          : { missing: true });
+      }
+    } finally {
+      log('P5-stderr', { tail: m.stderr.slice(-1500) });
+      m.close();
+    }
+    await sleep(5);
+    mark('P5-done', { procs: chromeProcs() });
+  });
+
+  if (browser) await browser.close().catch(() => {});
+  mark('END');
+  setTimeout(() => process.exit(0), 500);
+})();

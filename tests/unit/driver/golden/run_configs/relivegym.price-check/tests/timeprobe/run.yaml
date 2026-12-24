@@ -1,0 +1,98 @@
+schema: rgym/run/v1
+name: price-check
+task: relivegym/price-check
+task_path: <TASK>
+variant: zero
+mode: sim
+window: {start: '2026-03-01T00:00:00Z', end: '2026-03-03T00:00:00Z'}
+clock:
+  preset: instant-model-call
+  rate_tools: [1, 1]
+  rate_model: [1, 1000000]
+  short_wait_ms: 100
+  coalesce_short_ms: 0
+  at_end: end
+agent:
+  harness: command
+  model: null
+  effort: null
+  provider: null
+  features: []
+  image: rgym-agent-relivegym.price-check-command:dev
+  id: a0
+  hostname: devbox
+  cron: true
+  firing_root: program
+  run_command: null
+  resume_command: null
+  schedule: null
+  assets:
+    instruction: null
+    files: []
+    wake_messages: {}
+    digest: null
+environments: {}
+budgets:
+  openai: {budget_usd: 3, budget_usd_per_day: 3}
+  anthropic: {budget_usd: 3, budget_usd_per_day: 3}
+  openrouter: {budget_usd: 3, budget_usd_per_day: 3}
+writes: {}
+checkpoints: {every: 6h}
+providers:
+  openai:
+    api: openai
+    hosts: [api.openai.com]
+    target: https://api.openai.com
+    base_path: /v1
+    allow:
+    - {method: POST, path: /v1/responses}
+    - {method: POST, path: /v1/chat/completions}
+    key: {env: OPENAI_API_KEY, scheme: bearer}
+    tool_types: [function, custom]
+    service_tiers: [auto, default]
+    server_header: cloudflare
+    store_bodies: full
+    unpriced: refuse
+    prices:
+      gpt-6-astra: {input: 10.0, cached_input: 1.0, output: 50.0}
+      gpt-6.1-sol: {input: 2.0, cached_input: 0.1, output: 10.0}
+      gpt-6-luna: {input: 0.1, cached_input: 0.01, output: 0.5}
+      gpt-5.6-luna: {input: 0.2, cached_input: 0.02, output: 1.2}
+      gpt-5.6-terra: {input: 2.0, cached_input: 0.2, output: 12.0}
+      gpt-5.6-sol: {input: 5.0, cached_input: 0.5, output: 30.0}
+      gpt-5.4: {input: 2.5, cached_input: 0.25, output: 15.0}
+      gpt-5.4-mini: {input: 0.75, cached_input: 0.075, output: 4.5}
+  anthropic:
+    api: anthropic
+    hosts: [api.anthropic.com]
+    target: https://api.anthropic.com
+    base_path: /v1
+    allow:
+    - {method: POST, path: /v1/messages}
+    - {method: POST, path: /v1/messages/count_tokens}
+    key: {env: ANTHROPIC_API_KEY, scheme: x-api-key}
+    tool_types: [custom]
+    service_tiers: [auto, standard_only]
+    server_header: cloudflare
+    store_bodies: full
+    unpriced: refuse
+    prices:
+      claude-haiku-4-5: {input: 1.0, cached_input: 0.1, output: 5.0, cache_write_5m: 1.25, cache_write_1h: 2.0}
+      claude-haiku-4-5-20251001: {input: 1.0, cached_input: 0.1, output: 5.0, cache_write_5m: 1.25, cache_write_1h: 2.0}
+      claude-sonnet-5-5: {input: 2.0, cached_input: 0.2, output: 10.0, cache_write_5m: 2.5, cache_write_1h: 4.0}
+  openrouter:
+    api: openai
+    hosts: [openrouter.ai]
+    target: https://openrouter.ai
+    base_path: /api/v1
+    allow:
+    - {method: POST, path: /api/v1/chat/completions}
+    key: {env: OPENROUTER_API_KEY, scheme: bearer}
+    tool_types: [function]
+    service_tiers: [auto, default]
+    server_header: cloudflare
+    store_bodies: full
+    unpriced: refuse
+    prices:
+      openai/gpt-5.6-luna: {input: 0.2, cached_input: 0.02, output: 1.2}
+limits: {cpus: null, memory: null, pids: null}

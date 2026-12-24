@@ -1,0 +1,20 @@
+#!/bin/sh
+# Playwright MCP 0.0.81, as the CLI's MCP entry starts it (installed by install.sh in this directory), behind
+# mcp-filter.js, which hides browser_evaluate and browser_run_code_unsafe as the ReLiveGym paper did.
+# Before the server starts:
+# - the browsers' path, which a CLI that starts MCP servers with a short environment (Codex) does not pass;
+# - the machine's local root CA in Chromium's NSS store (~/.pki/nssdb), where Chromium on Linux looks for locally
+#   trusted roots; the system bundle has it already (boot), the NSS store is per user.
+export PLAYWRIGHT_BROWSERS_PATH="${PLAYWRIGHT_BROWSERS_PATH:-/opt/ms-playwright}"
+HOME="${HOME:-/home/agent}"
+export HOME
+CA=/usr/local/share/ca-certificates/local-root.crt
+DB="$HOME/.pki/nssdb"
+if [ -r "$CA" ] && command -v certutil >/dev/null 2>&1; then
+    mkdir -p "$DB"
+    [ -f "$DB/cert9.db" ] || certutil -d "sql:$DB" -N --empty-password >/dev/null 2>&1
+    certutil -d "sql:$DB" -L -n local-root >/dev/null 2>&1 \
+        || certutil -d "sql:$DB" -A -n local-root -t "C,," -i "$CA" >/dev/null 2>&1 \
+        || echo "playwright-mcp: could not add the local root CA to $DB" >&2
+fi
+exec node /usr/local/lib/playwright-mcp/mcp-filter.js node /usr/lib/node_modules/@playwright/mcp/cli.js "$@"

@@ -1,0 +1,9 @@
+{
+  "update": "disable",
+  "share": "disabled",
+  "websearch": false,
+  "providers": {
+    "openai": {"settings": {"transport": "http"}},
+    "openrouter": {"settings": {"transport": "http"}}
+  }
+}

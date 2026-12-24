@@ -1,0 +1,10 @@
+schema: rgym/run/v1
+variant: default
+mode: real
+window: {end: null}
+clock: {preset: instant-model-call}
+agent:
+  harness: command
+  model: rgym-mock
+  cron: false
+budgets: {mock: {budget_usd: 5.0}}

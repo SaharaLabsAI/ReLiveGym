@@ -1,0 +1,37 @@
+{
+  "schema": "rgym/schedule/v1",
+  "harness": "codex",
+  "crontab": {
+    "installed": true,
+    "header": [
+      "SHELL=/bin/bash",
+      "PATH=/usr/local/bin:/usr/bin:/bin"
+    ],
+    "lines": [
+      {
+        "line": "5 * * * * cd /workspace && flock -n /home/agent/.codex-cron.lock timeout -s INT -k 120 3300 codex exec --json --skip-git-repo-check --dangerously-bypass-approvals-and-sandbox -p hourly \"Scheduled run at $(date -u +\\%Y-\\%m-\\%dT\\%H:\\%MZ). $(cat /home/agent/wakes/hourly.md)\" </dev/null >>/home/agent/cron-logs/codex.jsonl 2>>/home/agent/cron-logs/codex.stderr",
+        "wake": "hourly"
+      }
+    ]
+  },
+  "start": [
+    {
+      "wake": "start",
+      "workdir": "/workspace",
+      "command": "cd /workspace && flock -n /home/agent/.codex-cron.lock timeout -s INT -k 120 172800 codex exec --json --skip-git-repo-check --dangerously-bypass-approvals-and-sandbox -p start \"Scheduled run at $(date -u +%Y-%m-%dT%H:%MZ). $(cat /home/agent/wakes/start.md)\" </dev/null >>/home/agent/cron-logs/codex.jsonl 2>>/home/agent/cron-logs/codex.stderr"
+    }
+  ],
+  "restart": [
+    {
+      "wake": "hourly",
+      "workdir": "/workspace",
+      "command": "cd /workspace && flock -n /home/agent/.codex-cron.lock timeout -s INT -k 120 3300 codex exec --json --skip-git-repo-check --dangerously-bypass-approvals-and-sandbox -p hourly \"Scheduled run at $(date -u +%Y-%m-%dT%H:%MZ). $(cat /home/agent/wakes/hourly.md)\" </dev/null >>/home/agent/cron-logs/codex.jsonl 2>>/home/agent/cron-logs/codex.stderr"
+    },
+    {
+      "wake": null,
+      "workdir": "/workspace",
+      "command": "cd /workspace && python3 notes.py --reopen >>/home/agent/cron-logs/notes.log 2>&1"
+    }
+  ],
+  "workdir_crontabs": []
+}

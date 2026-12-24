@@ -1,0 +1,8 @@
+schema: rgym/run/v1
+variant: ticks
+clock: {preset: instant-model-call}
+agent:
+  harness: opencode
+  model: openai/gpt-5.6-luna
+  effort: low
+budgets: {openrouter: {budget_usd: 2, budget_usd_per_day: 2}}

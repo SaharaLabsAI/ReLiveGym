@@ -1,0 +1,50 @@
+schema: rgym/task/v1
+name: price-check
+summary: Report the BTC and ETH spot price every hour from three exchanges, or abstain when no source can be trusted.
+
+world:
+  environments:
+    exchanges: {use: relivegym/exchanges}
+    pricedesk: {use: ./envs/pricedesk}
+    usage:     {use: usage}
+    packages:  {use: packages, capture: {store_bodies: hash_only}}
+    code:      {use: code, capture: {store_bodies: hash_only}}
+    web:       {use: web}
+  models: [openai, anthropic, openrouter]
+
+assets:
+  instruction: instructions/default.md
+  files: [assets/common]
+  wake_messages:
+    start: wakes/start.md
+  features:
+    codex: [sleep_tool]
+
+commitments:
+  - {id: reports, env: pricedesk, kind: report}
+  - {id: abstentions, env: pricedesk, kind: abstain}
+
+grader: {path: grader}
+
+variants:
+  quickstart:
+    window: {start: "2026-03-01T00:00:00Z", end: "2026-03-03T00:00:00Z"}
+    environments: {exchanges: {config: {trace: fitted_dev_s001}}}
+  s001:
+    window: {start: "2026-03-01T00:00:00Z", end: "2026-03-15T00:00:00Z"}
+    environments: {exchanges: {config: {trace: fitted_dev_s001}}}
+    defaults: {budget_usd: 20, budget_usd_per_day: 20}
+  zero:
+    window: {start: "2026-03-01T00:00:00Z", end: "2026-03-03T00:00:00Z"}
+    environments: {exchanges: {config: {trace: zero}}}
+
+defaults:
+  variant: quickstart
+  schedule:
+    first_run: start
+    wakes:
+      - {id: start, limit: window}
+  budget_usd: 3
+  budget_usd_per_day: 3
+  clock: {preset: instant-model-call, coalesce_short_ms: 5000}
+  checkpoints: {every: 1d, at: "00:00Z"}

@@ -1,0 +1,14 @@
+{
+ "version": 1,
+ "files": [
+  {
+   "path": "truth.json",
+   "size": 34769,
+   "sha256": "79aeff7c1a5605f8b9df1d8e3d963441da6b02441b40eebdefc3888414f776fa"
+  }
+ ],
+ "bytes": 34769,
+ "count": 1,
+ "digest": "ffb9a68ed0750a5a1b70081f9f6228314586c200421df5757499613361c7f2d9",
+ "note": "Grader truth for web broker ops: the canonical event schedule and duty roster per window, computed from the Binance candles of relivegym-exchanges-binance-2026h1-v1 (the same schedule as relivegym-broker-truth-v2, which named the three-venue candles artifact)."
+}

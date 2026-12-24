@@ -1,0 +1,19 @@
+{
+ "version": 1,
+ "files": [
+  {
+   "path": "labels.jsonl",
+   "size": 5663229,
+   "sha256": "696cd8b9c1fe71c14de91c14598ddb207df36ad6f6611d3761a07dbeea7ced00"
+  },
+  {
+   "path": "truth.json",
+   "size": 2822,
+   "sha256": "b58506b04fa9591d4177fb4735ed982b7520f736d94b90372de71a62061fba1e"
+  }
+ ],
+ "bytes": 5666051,
+ "count": 2,
+ "digest": "dad875406a7320cd385f7c9101cf3ef437c2abeaece403dcba72ad2d2939e515",
+ "note": "Grader truth for the popularity prediction task: descendant counts within 24 h for 65,630 posts of 2026-03-25 to 2026-05-01, computed from relivegym-reddit-ai-cascades-2026h1-v2, plus the window's figures and the store's counts."
+}

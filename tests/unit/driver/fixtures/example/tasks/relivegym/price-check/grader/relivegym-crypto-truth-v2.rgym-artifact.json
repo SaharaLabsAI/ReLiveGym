@@ -1,0 +1,44 @@
+{
+ "version": 1,
+ "files": [
+  {
+   "path": "BTC/binance.csv",
+   "size": 1277875,
+   "sha256": "7c02a21e623afdadc1d706510a8bcef085430bfa00a7f6a52933484f6115af97"
+  },
+  {
+   "path": "BTC/kucoin.csv",
+   "size": 959961,
+   "sha256": "ad7ea09a3bcb923b13fcecec57d06620884071cbbbe680287c7e7deee2355142"
+  },
+  {
+   "path": "BTC/okx.csv",
+   "size": 955689,
+   "sha256": "f0190c7b51f6064fc4e98627f41fd34d033afca80fd452b76d4fe173f09f5925"
+  },
+  {
+   "path": "ETH/binance.csv",
+   "size": 1233811,
+   "sha256": "ade25fbb78f3bd6777403ff4a1e27009bad431d2227a4662052415921f04f651"
+  },
+  {
+   "path": "ETH/kucoin.csv",
+   "size": 963812,
+   "sha256": "9d16666a23b76a227731d631011ae550e40cb8f53556ee6fec764a54bc0b2070"
+  },
+  {
+   "path": "ETH/okx.csv",
+   "size": 961798,
+   "sha256": "f4b2922d4621fc6a75e11ddd504e9481ff20d69b979d1f2c1efe25470d474250"
+  },
+  {
+   "path": "meta.json",
+   "size": 1579,
+   "sha256": "6d23649efe81d493b8f5161e40039bb31bfd9eef019a9c0d59f556010cdc7267"
+  }
+ ],
+ "bytes": 6354525,
+ "count": 7,
+ "digest": "51fd33f611d3d6f2f9309d1fa9942ec52ee9c6947dda738363a229767dcecbcc",
+ "note": "Grader truth for the market price check task: the 5-minute close series of BTC and ETH on Binance, OKX and KuCoin, 2026-03-01 to 2026-07-31, 44,064 rows each (open_time_ms,close of every candle of relivegym-exchanges-candles-2026h1-v2), and meta.json with the counts and each file's sha256."
+}

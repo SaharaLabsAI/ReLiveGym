@@ -1,0 +1,64 @@
+schema: rgym/run/v1
+name: price-check
+task: relivegym/price-check
+task_path: <TASK>
+variant: s001
+mode: sim
+window: {start: '2026-03-01T00:00:00Z', end: '2026-03-15T00:00:00Z'}
+clock:
+  preset: instant-model-call
+  rate_tools: [1, 1]
+  rate_model: [1, 1000000]
+  short_wait_ms: 100
+  coalesce_short_ms: 5000
+  at_end: end
+agent:
+  harness: claude-code
+  model: claude-sonnet-5-5
+  effort: medium
+  provider: anthropic
+  features: []
+  image: rgym-agent-relivegym.price-check-claude-code:dev
+  id: a0
+  hostname: devbox
+  cron: true
+  schedule:
+    first_run: [start]
+    wakes:
+    - {id: start, cron: null, limit: window, message: start, message_file: null, model: null, effort: null, workdir: /workspace, instruction: null}
+    start: []
+    crontab: []
+    restart: []
+    thread: fresh
+    restart_wake: null
+    workdir_crontabs: false
+  assets:
+    instruction: null
+    files: []
+    wake_messages: {}
+    digest: null
+environments: {}
+budgets:
+  anthropic: {budget_usd: 20, budget_usd_per_day: 20}
+writes: {}
+checkpoints: {every: 1d, at: '00:00Z'}
+providers:
+  anthropic:
+    api: anthropic
+    hosts: [api.anthropic.com]
+    target: https://api.anthropic.com
+    base_path: /v1
+    allow:
+    - {method: POST, path: /v1/messages}
+    - {method: POST, path: /v1/messages/count_tokens}
+    key: {env: ANTHROPIC_API_KEY, scheme: x-api-key}
+    tool_types: [custom]
+    service_tiers: [auto, standard_only]
+    server_header: cloudflare
+    store_bodies: full
+    unpriced: refuse
+    prices:
+      claude-haiku-4-5: {input: 1.0, cached_input: 0.1, output: 5.0, cache_write_5m: 1.25, cache_write_1h: 2.0}
+      claude-haiku-4-5-20251001: {input: 1.0, cached_input: 0.1, output: 5.0, cache_write_5m: 1.25, cache_write_1h: 2.0}
+      claude-sonnet-5-5: {input: 2.0, cached_input: 0.2, output: 10.0, cache_write_5m: 2.5, cache_write_1h: 4.0}
+limits: {cpus: null, memory: null, pids: null}

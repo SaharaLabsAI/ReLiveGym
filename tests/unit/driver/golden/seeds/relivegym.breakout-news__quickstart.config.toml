@@ -1,0 +1,23 @@
+model = "gpt-5.6-luna"
+model_reasoning_effort = "medium"
+approval_policy = "never"
+sandbox_mode = "danger-full-access"
+web_search = "disabled"
+check_for_update_on_startup = false
+cli_auth_credentials_store = "file"
+[analytics]
+enabled = false
+[feedback]
+enabled = false
+[otel]
+exporter = "none"
+trace_exporter = "none"
+metrics_exporter = "none"
+[features]
+plugins = false
+apps = false
+api_key_model_discovery = false
+shell_snapshot = false
+goals = false
+[projects."/workspace"]
+trust_level = "trusted"

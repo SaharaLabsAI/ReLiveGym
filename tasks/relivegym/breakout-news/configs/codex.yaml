@@ -1,0 +1,8 @@
+schema: rgym/run/v1
+variant: w10
+clock: {preset: instant-model-call, coalesce_short_ms: 5000}
+agent:
+  harness: codex
+  model: gpt-5.6-luna
+  effort: medium
+budgets: {openai: {budget_usd: 20, budget_usd_per_day: 20}}

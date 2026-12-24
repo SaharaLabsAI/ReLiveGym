@@ -1,0 +1,34 @@
+{
+ "version": 1,
+ "files": [
+  {
+   "path": "candles/binance/BTCUSDT.idx.json",
+   "size": 3704,
+   "sha256": "55994d31d8f06b5f57278d76780b80bef1eaf214fa7f2906566fdc70b0b232d3"
+  },
+  {
+   "path": "candles/binance/BTCUSDT.jsonl",
+   "size": 7616506,
+   "sha256": "8bf1849dc2c8d27a6028d6513062c8deed90c67f1a5540559a8e22e1c30d6f09"
+  },
+  {
+   "path": "candles/binance/ETHUSDT.idx.json",
+   "size": 3704,
+   "sha256": "15b374841ce5c69ea2f73506d0557f4b00384905e7c35821979d74b7b6a8f321"
+  },
+  {
+   "path": "candles/binance/ETHUSDT.jsonl",
+   "size": 7515723,
+   "sha256": "8e43e362e4670ad668baf1980f01a031439e16c5d63009593e6cabe2e252f901"
+  },
+  {
+   "path": "meta.json",
+   "size": 675,
+   "sha256": "70f564a85f35d547bc1dda52b98e19ec4a5501d48f6774b313bcd5c546939a0b"
+  }
+ ],
+ "bytes": 15140312,
+ "count": 5,
+ "digest": "0f3f21a8968b0be8455565ce7fa8dd4e976298e964e77c8ba23c855bb6c1eb8d",
+ "note": "5-minute BTCUSDT and ETHUSDT spot candles of Binance, 2026-03-01 to 2026-07-31 (2 series x 44,064 candles, as Binance's public market-data endpoint served them, JSONL with offset indexes), and meta.json with the span, the source and the counts per series. The same Binance rows as relivegym-exchanges-candles-2026h1-v2."
+}

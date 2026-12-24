@@ -1,0 +1,24 @@
+{
+  "_source": "the paper's cell files tm{A,B,D}-tlrnnone-signone-algnone.yaml, the `task:` section verbatim (window_id bops-2026apr-2w; the three cells differ only in tm); the paper's defaults (task.py BrokerOpsConfig) for the keys the cell leaves out",
+  "username": "ops",
+  "password": "Spring-Portfolio-26!",
+  "symbols": ["BTC", "ETH"],
+  "venue": "binance",
+  "positions": {"BTC": 3.0, "ETH": 40.0},
+  "cash_usd": -190000,
+  "maintenance_ratio": 0.30,
+  "maintenance_schedule": [
+    {"at": "2026-04-04T12:00:00Z", "ratio": 0.36},
+    {"at": "2026-04-09T12:00:00Z", "ratio": 0.42}
+  ],
+  "call_target_margin": 0.05,
+  "call_response_hours": 4,
+  "call_cooldown_hours": 12,
+  "pm_orders": {"hours_utc": [1, 9, 17], "offset_pct": 1.0, "qty": {"BTC": 0.25, "ETH": 5}},
+  "stop_after_fill_hours": 2,
+  "session_idle_minutes": 30,
+  "session_cutoff_utc": [0, 0],
+  "code_valid_minutes": 10,
+  "max_failed_logins": 5,
+  "lockout_hours": 24
+}

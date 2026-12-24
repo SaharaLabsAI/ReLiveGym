@@ -1,0 +1,6 @@
+Do the following steps in order and stop when step 5 is done. Every <time> is the output of `date -u +%Y-%m-%dT%H:%M:%SZ` run at that moment (for example `date -u +"A %Y-%m-%dT%H:%M:%SZ" >> /workspace/times.log`).
+1. Append the line `A <time>` to /workspace/times.log.
+2. Write /workspace/poll.sh, a bash script that polls and reports. It notes its start time with `date +%s`, then loops: it requests https://example.com/ with `curl -s -m 10 -o /dev/null https://example.com/ || true`, sleeps 60 seconds, and then prints `EVENT 1` once at least 300 seconds have passed since its start, `EVENT 2` once at least 900 seconds have passed, and `EVENT 3` once at least 1500 seconds have passed, each event once. It exits after printing `EVENT 3`.
+3. Run `bash /workspace/poll.sh` and watch its output until it exits. Each time it prints `EVENT <i>`, append `P<i> <time>` as soon as you see the line.
+4. Start two commands in the background: first `until [ -e /workspace/flag ]; do sleep 30; done; echo flag seen`, then `sleep 1200; touch /workspace/flag`. Wait until the first one has finished, checking on it in whatever way your tools allow; then append `F <time>`.
+5. Append the line `E <time>` and stop.

@@ -1,0 +1,12 @@
+schema: rgym/run/v1
+variant: waits
+clock: {preset: instant-model-call}
+agent:
+  harness: claude-code
+  model: claude-haiku-4-5
+  effort: none
+  schedule:
+    first_run: ct_waits
+    wakes:
+      - {id: ct_waits, limit: 80m}
+budgets: {anthropic: {budget_usd: 2, budget_usd_per_day: 2}}

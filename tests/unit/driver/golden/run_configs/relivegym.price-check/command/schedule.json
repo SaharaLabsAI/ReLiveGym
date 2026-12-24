@@ -1,0 +1,26 @@
+{
+  "schema": "rgym/schedule/v1",
+  "harness": "command",
+  "crontab": {
+    "installed": true,
+    "header": [
+      "SHELL=/bin/bash",
+      "PATH=/usr/local/bin:/usr/bin:/bin"
+    ],
+    "lines": [
+      {
+        "line": "2 * * * * cd /workspace && flock -n /home/agent/.agent.lock timeout 3300 python3 agent/report.py >>/home/agent/cron-logs/agent.log 2>&1",
+        "wake": null
+      }
+    ]
+  },
+  "start": [
+    {
+      "wake": null,
+      "workdir": "/workspace",
+      "command": "cd /workspace && python3 agent/setup.py >>/home/agent/cron-logs/agent.log 2>&1"
+    }
+  ],
+  "restart": [],
+  "workdir_crontabs": []
+}

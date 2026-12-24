@@ -1,0 +1,60 @@
+[project]
+name = "rgym"
+# A release's version is the version of its git tag (v0.1.0) and of its published images; after a release the next
+# one is X.Y.Z.dev0, which `rgym doctor` reads as an untagged install.
+version = "0.1.0"
+description = "Run an agent that works over days or weeks through its whole time window in a fraction of the wall time"
+readme = "README.md"
+requires-python = ">=3.12"
+# The licence of rgym's own code; NOTICE names the third-party material and what the images contain. Both files are
+# found by setuptools' default patterns and go into the wheel's metadata.
+license = "Apache-2.0"
+# Every third-party package that src/rgym imports. multidict and yarl also arrive with aiohttp; they are named
+# because the package imports them itself, with aiohttp's own lower bounds.
+dependencies = [
+    "aiohttp==3.14.3",
+    "cryptography>=42",
+    "dnslib>=0.9.24",
+    "multidict>=4.5",
+    "pyyaml>=6",
+    "yarl>=1.17.0",
+    "zstandard>=0.22",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-asyncio>=0.24"]
+# Only for fetching data from a Hugging Face remote (src/rgym/driver/remotes.py imports it on first use). It is not
+# a core dependency: the core image installs every core dependency into each service container.
+hf = ["huggingface_hub>=1.2"]
+
+[project.scripts]
+rgym = "rgym.driver.cli:main"
+
+# setup.py adds one step to the build: the wheel carries rgym's own content beside the package (src/rgym/roots.py).
+[build-system]
+requires = ["setuptools>=77.0.3"]          # 77: the licence as an SPDX expression (`license = "Apache-2.0"`)
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["rgym*"]
+
+[tool.setuptools.package-data]
+"rgym.clock" = ["testdata/*.json"]
+"rgym.config" = ["provider_presets/*.yaml"]
+"rgym.viewer" = ["static/*"]
+"rgym.env" = ["rules/*.yaml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+# default run = unit tests that work on macOS without Docker or network.
+# importlib import mode: the test directories have no __init__.py and two
+# packages may use the same test file name. A -m on the command line
+# (`pytest -m docker`) replaces the one given here.
+addopts = "-m 'not docker and not live' --import-mode=importlib"
+markers = [
+    "docker: needs a running Docker daemon (integration)",
+    "live: touches a live public API",
+]

@@ -1,0 +1,61 @@
+schema: rgym/run/v1
+name: price-check
+task: relivegym/price-check
+task_path: <TASK>
+variant: s001
+mode: sim
+window: {start: '2026-03-01T00:00:00Z', end: '2026-03-15T00:00:00Z'}
+clock:
+  preset: instant-model-call
+  rate_tools: [1, 1]
+  rate_model: [1, 1000000]
+  short_wait_ms: 100
+  coalesce_short_ms: 5000
+  at_end: end
+agent:
+  harness: opencode
+  model: openai/gpt-5.6-luna
+  effort: medium
+  provider: openrouter
+  features: []
+  image: rgym-agent-relivegym.price-check-opencode:dev
+  id: a0
+  hostname: devbox
+  cron: true
+  schedule:
+    first_run: [start]
+    wakes:
+    - {id: start, cron: null, limit: window, message: start, message_file: null, model: null, effort: null, workdir: /workspace, instruction: null}
+    start: []
+    crontab: []
+    restart: []
+    thread: fresh
+    restart_wake: null
+    workdir_crontabs: false
+  assets:
+    instruction: null
+    files: []
+    wake_messages: {}
+    digest: null
+environments: {}
+budgets:
+  openrouter: {budget_usd: 20, budget_usd_per_day: 20}
+writes: {}
+checkpoints: {every: 1d, at: '00:00Z'}
+providers:
+  openrouter:
+    api: openai
+    hosts: [openrouter.ai]
+    target: https://openrouter.ai
+    base_path: /api/v1
+    allow:
+    - {method: POST, path: /api/v1/chat/completions}
+    key: {env: OPENROUTER_API_KEY, scheme: bearer}
+    tool_types: [function]
+    service_tiers: [auto, default]
+    server_header: cloudflare
+    store_bodies: full
+    unpriced: refuse
+    prices:
+      openai/gpt-5.6-luna: {input: 0.2, cached_input: 0.02, output: 1.2}
+limits: {cpus: null, memory: null, pids: null}

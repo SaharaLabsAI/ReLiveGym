@@ -1,0 +1,4 @@
+schema: rgym/world/v1
+environments:
+  garden: {use: ./envs/garden}       # a toy environment with made-up rules and no data
+  web:    {use: web}                 # the default environment

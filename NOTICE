@@ -1,0 +1,74 @@
+rgym
+Copyright 2026 <TO FILL: copyright holder>
+
+This product is licensed under the Apache License, Version 2.0 (the "License"); see the LICENSE file. Unless
+required by applicable law or agreed to in writing, software distributed under the License is distributed on an
+"AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+
+
+Third-party material in this source tree
+----------------------------------------
+
+images/agent/seccomp/moby-default.json
+    Docker's default seccomp profile, unmodified, from the Moby project (github.com/moby/profiles), as vendored
+    by Docker Engine 29.2.1. Apache License, Version 2.0; its copyright belongs to the Moby project's authors.
+    images/agent/seccomp/README.md gives the commit and the file's sha256.
+
+images/agent/hermes/patches/0001-idle-polls.patch
+    A change to Hermes Agent (below), written for rgym. The files of Hermes it changes stay under Hermes's MIT
+    licence.
+
+
+Third-party components in rgym's images
+---------------------------------------
+
+The images that rgym builds from images/ contain the software below. The images published for a release are built
+from the same recipes. An image carries the licence files of what it contains: /usr/share/licenses/<component>/ for
+the components named here, /usr/share/doc/<package>/copyright for each Debian package, and the .dist-info folder of
+each Python package.
+
+Codex (github.com/openai/codex), tag rust-v0.160.0, in the codex image (rgym-agent-codex) and in the image it is
+compiled in (rgym-codex-glibc), which holds the same binaries
+    Built from its unmodified source. Apache License, Version 2.0, with Codex's own NOTICE file. The binaries link
+    the Rust crates of Codex's lock file, and its code-mode host links V8 through the rusty_v8 archive Codex
+    publishes, each under its own licence.
+
+OpenCode (npm package @opencode/cli-linux-arm64 or -x64), version 2.0.32, in the opencode image
+    The platform binary of the npm package, unmodified. MIT License.
+
+Hermes Agent (github.com/NousResearch/hermes-agent), commit 88a1c1f4b19d1bc2b9fe8db870dee9ba0803fad5, in the
+hermes image
+    Its source, with rgym's patch images/agent/hermes/patches/0001-idle-polls.patch applied (it changes how often
+    the gateway's idle loops wake). MIT License. Its Python dependencies, installed from Hermes's own lock file,
+    keep their own licences.
+
+Python 3.14.9 (python-build-standalone release 20261021, github.com/astral-sh/python-build-standalone), in the
+hermes image
+    The interpreter Hermes runs on. Python Software Foundation License Version 2. The distribution bundles further
+    libraries under their own licences, listed in its own licence files.
+
+uv 0.13.5 (github.com/astral-sh/uv), used while the hermes image is built
+    Installs Hermes's dependencies and is then removed: no image keeps it. Apache License, Version 2.0, or MIT
+    License, at your option.
+
+Playwright MCP (github.com/microsoft/playwright-mcp, npm package @playwright/mcp), version 0.0.81
+    The browser tool of the browser layer (images/agent/layers/browser/), with the Playwright library and the
+    Chromium build that version pins. Apache License, Version 2.0; Chromium under its own licences. This layer is
+    added to a task's agent image when that image is built on your machine; no published image contains it.
+
+Base images and their packages
+    The agent images start from Debian 12 (debian:bookworm-slim) and add Node.js 22 from the NodeSource repository
+    (MIT License, with the licences of what Node.js bundles). The core image starts from the official Python 3.12
+    image on Debian 12 (Python Software Foundation License Version 2) and adds rgym's Python dependencies: aiohttp
+    (Apache License 2.0 and MIT License), cryptography (Apache License 2.0 or BSD 3-Clause License), dnslib (BSD
+    License), multidict (Apache License 2.0), PyYAML (MIT License), yarl (Apache License 2.0) and zstandard (BSD
+    3-Clause License), with the packages they depend on in turn, and setuptools (MIT License), the build backend,
+    which stays in the image. Each of these packages carries its licence in its .dist-info folder.
+
+
+Not in any published image
+--------------------------
+
+Claude Code (npm package @anthropic-ai/claude-code-linux-arm64 or -x64), version 2.1.319
+    Proprietary software of Anthropic PBC. rgym does not distribute it: `rgym build --harness claude-code`
+    downloads the unmodified binary on your machine, and you use it under your own agreement with Anthropic.

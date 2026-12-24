@@ -1,0 +1,7 @@
+# The pinned Claude Code release: sourced by the claude target of
+# images/agent/Dockerfile. sha256 of the npm tarballs @anthropic-ai/claude-code-linux-<arch>-<VERSION>.tgz,
+# computed 2026-11-06 and checked against the registry's sha512 integrity of both. A bump changes this file only,
+# then reruns the pin check and tests/integration/test_claude_runtime.py before a run uses it.
+VERSION=2.1.319
+SHA256_ARM64=f1ce44ea6a383ff39463e82906ad2d9d6fe1bc92976d2ac38da965b15a6f8036
+SHA256_X64=9b7b53954b8ffb886fafeefe9ef1e0e9e5c15e8aaf2f54d65ba64d0cca795dc7

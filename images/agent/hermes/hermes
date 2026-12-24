@@ -1,0 +1,8 @@
+#!/opt/hermes/.venv/bin/python
+# The `hermes` command of the hermes target (images/agent/Dockerfile): Hermes's own entry point, hermes_cli.main:main,
+# on its pinned 3.14 venv. /usr/local/bin/hermes links here, so a firing's PATH finds it and its process is `hermes`.
+import sys
+
+from hermes_cli.main import main
+
+sys.exit(main())

@@ -1,0 +1,3160 @@
+[
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "n54dlrfty31h",
+  "title": "Dapp Wallet Degraded Performance",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2023-08-31T22:42:00+00:00",
+  "ended_at": "2023-09-07T16:52:00+00:00",
+  "duration_minutes": 9730.0,
+  "url": "https://status.coinbase.com/incidents/n54dlrfty31h",
+  "raw_timestamp": "Aug 31, 15:42 - Sep 7, 09:52 PDT",
+  "extra": {
+   "month": "2023-September"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "hqvz8gcdlhy4",
+  "title": "Coinbase Wallet Balance Display",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2023-09-05T15:01:00+00:00",
+  "ended_at": "2023-09-05T17:44:00+00:00",
+  "duration_minutes": 163.0,
+  "url": "https://status.coinbase.com/incidents/hqvz8gcdlhy4",
+  "raw_timestamp": "Sep 5, 08:01 - 10:44 PDT",
+  "extra": {
+   "month": "2023-September"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "n18w78m95cbl",
+  "title": "[Scheduled] Scheduled Maintenance: Coinbase.com",
+  "impact": "maintenance",
+  "scheduled": null,
+  "started_at": "2023-09-07T14:01:00+00:00",
+  "ended_at": "2023-09-07T15:01:00+00:00",
+  "duration_minutes": 60.0,
+  "url": "https://status.coinbase.com/incidents/n18w78m95cbl",
+  "raw_timestamp": "Sep 7, 07:01 - 08:01 PDT",
+  "extra": {
+   "month": "2023-September"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "sqq3d7ndwj35",
+  "title": "Solana Network Upgrade",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2023-09-08T03:49:00+00:00",
+  "ended_at": "2023-09-08T13:03:00+00:00",
+  "duration_minutes": 554.0,
+  "url": "https://status.coinbase.com/incidents/sqq3d7ndwj35",
+  "raw_timestamp": "Sep 7, 20:49 - Sep 8, 06:03 PDT",
+  "extra": {
+   "month": "2023-September"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "0grdnysl970f",
+  "title": "Coinbase Wallet Balance Display",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2023-09-08T21:21:00+00:00",
+  "ended_at": "2023-09-09T06:49:00+00:00",
+  "duration_minutes": 568.0,
+  "url": "https://status.coinbase.com/incidents/0grdnysl970f",
+  "raw_timestamp": "Sep 8, 14:21 - 23:49 PDT",
+  "extra": {
+   "month": "2023-September"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "0238gh11ys0w",
+  "title": "[Scheduled] Standard Chartered Bank Scheduled Maintenance",
+  "impact": "maintenance",
+  "scheduled": null,
+  "started_at": "2023-09-09T17:01:00+00:00",
+  "ended_at": "2023-09-10T03:09:00+00:00",
+  "duration_minutes": 608.0,
+  "url": "https://status.coinbase.com/incidents/0238gh11ys0w",
+  "raw_timestamp": "Sep 9, 10:01 - 20:09 PDT",
+  "extra": {
+   "month": "2023-September"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "841vrf1dmmcy",
+  "title": "[Scheduled] Scheduled Maintenance: Coinbase.com",
+  "impact": "maintenance",
+  "scheduled": null,
+  "started_at": "2023-09-12T20:00:00+00:00",
+  "ended_at": "2023-09-12T21:00:00+00:00",
+  "duration_minutes": 60.0,
+  "url": "https://status.coinbase.com/incidents/841vrf1dmmcy",
+  "raw_timestamp": "Sep 12, 13:00 - 14:00 PDT",
+  "extra": {
+   "month": "2023-September"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "7lqvb40ffggg",
+  "title": "[Scheduled] Scheduled Maintenance: Coinbase.com",
+  "impact": "maintenance",
+  "scheduled": null,
+  "started_at": "2023-09-13T21:00:00+00:00",
+  "ended_at": "2023-09-13T22:00:00+00:00",
+  "duration_minutes": 60.0,
+  "url": "https://status.coinbase.com/incidents/7lqvb40ffggg",
+  "raw_timestamp": "Sep 13, 14:00 - 15:00 PDT",
+  "extra": {
+   "month": "2023-September"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "swhd6v1wvt0b",
+  "title": "[Scheduled] Scheduled Maintenance: Coinbase.com",
+  "impact": "maintenance",
+  "scheduled": null,
+  "started_at": "2023-09-20T20:00:00+00:00",
+  "ended_at": "2023-09-20T21:00:00+00:00",
+  "duration_minutes": 60.0,
+  "url": "https://status.coinbase.com/incidents/swhd6v1wvt0b",
+  "raw_timestamp": "Sep 20, 13:00 - 14:00 PDT",
+  "extra": {
+   "month": "2023-September"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "jmsf51xpj03d",
+  "title": "[Scheduled] Scheduled Maintenance: Coinbase.com",
+  "impact": "maintenance",
+  "scheduled": null,
+  "started_at": "2023-09-21T20:00:00+00:00",
+  "ended_at": "2023-09-21T21:00:00+00:00",
+  "duration_minutes": 60.0,
+  "url": "https://status.coinbase.com/incidents/jmsf51xpj03d",
+  "raw_timestamp": "Sep 21, 13:00 - 14:00 PDT",
+  "extra": {
+   "month": "2023-September"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "tdtzfysbhm12",
+  "title": "[Scheduled] Scheduled Maintenance: Coinbase.com",
+  "impact": "maintenance",
+  "scheduled": null,
+  "started_at": "2023-09-25T20:00:00+00:00",
+  "ended_at": "2023-09-25T21:00:00+00:00",
+  "duration_minutes": 60.0,
+  "url": "https://status.coinbase.com/incidents/tdtzfysbhm12",
+  "raw_timestamp": "Sep 25, 13:00 - 14:00 PDT",
+  "extra": {
+   "month": "2023-September"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "73b7zqhx7vkg",
+  "title": "[Scheduled] Scheduled Maintenance: Coinbase.com",
+  "impact": "maintenance",
+  "scheduled": null,
+  "started_at": "2023-09-26T20:00:00+00:00",
+  "ended_at": "2023-09-26T21:00:00+00:00",
+  "duration_minutes": 60.0,
+  "url": "https://status.coinbase.com/incidents/73b7zqhx7vkg",
+  "raw_timestamp": "Sep 26, 13:00 - 14:00 PDT",
+  "extra": {
+   "month": "2023-September"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "6l7lrt4npbp1",
+  "title": "[Scheduled] Scheduled Maintenance: Coinbase.com",
+  "impact": "maintenance",
+  "scheduled": null,
+  "started_at": "2023-09-26T20:00:00+00:00",
+  "ended_at": "2023-09-26T21:00:00+00:00",
+  "duration_minutes": 60.0,
+  "url": "https://status.coinbase.com/incidents/6l7lrt4npbp1",
+  "raw_timestamp": "Sep 26, 13:00 - 14:00 PDT",
+  "extra": {
+   "month": "2023-September"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "y75jr6v5zqvc",
+  "title": "[Scheduled] Scheduled Maintenance: Coinbase.com",
+  "impact": "maintenance",
+  "scheduled": null,
+  "started_at": "2023-10-03T20:02:00+00:00",
+  "ended_at": "2023-10-03T21:00:00+00:00",
+  "duration_minutes": 58.0,
+  "url": "https://status.coinbase.com/incidents/y75jr6v5zqvc",
+  "raw_timestamp": "Oct 3, 13:02 - 14:00 PDT",
+  "extra": {
+   "month": "2023-October"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "z7qnt1qtv8q4",
+  "title": "[Scheduled] Scheduled Maintenance: Coinbase.com",
+  "impact": "maintenance",
+  "scheduled": null,
+  "started_at": "2023-10-10T20:01:00+00:00",
+  "ended_at": "2023-10-10T21:00:00+00:00",
+  "duration_minutes": 59.0,
+  "url": "https://status.coinbase.com/incidents/z7qnt1qtv8q4",
+  "raw_timestamp": "Oct 10, 13:01 - 14:00 PDT",
+  "extra": {
+   "month": "2023-October"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "r6kdt4d9cznm",
+  "title": "[Scheduled] Scheduled Maintenance: Coinbase.com",
+  "impact": "maintenance",
+  "scheduled": null,
+  "started_at": "2023-10-11T20:00:00+00:00",
+  "ended_at": "2023-10-11T21:01:00+00:00",
+  "duration_minutes": 61.0,
+  "url": "https://status.coinbase.com/incidents/r6kdt4d9cznm",
+  "raw_timestamp": "Oct 11, 13:00 - 14:01 PDT",
+  "extra": {
+   "month": "2023-October"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "48lkrzhxtn35",
+  "title": "Update - USDC on Polygon",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2023-10-12T14:08:00+00:00",
+  "ended_at": "2023-10-12T18:33:00+00:00",
+  "duration_minutes": 265.0,
+  "url": "https://status.coinbase.com/incidents/48lkrzhxtn35",
+  "raw_timestamp": "Oct 12, 07:08 - 11:33 PDT",
+  "extra": {
+   "month": "2023-October"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "dhm0hzn1vnnz",
+  "title": "[Scheduled] Database Upgrade",
+  "impact": "maintenance",
+  "scheduled": null,
+  "started_at": "2023-10-17T07:00:00+00:00",
+  "ended_at": "2023-10-17T08:28:00+00:00",
+  "duration_minutes": 88.0,
+  "url": "https://status.coinbase.com/incidents/dhm0hzn1vnnz",
+  "raw_timestamp": "Oct 17, 00:00 - 01:28 PDT",
+  "extra": {
+   "month": "2023-October"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "vgry4y0khwbb",
+  "title": "[Scheduled] Scheduled Maintenance: Coinbase.com",
+  "impact": "maintenance",
+  "scheduled": null,
+  "started_at": "2023-10-17T20:31:00+00:00",
+  "ended_at": "2023-10-17T21:30:00+00:00",
+  "duration_minutes": 59.0,
+  "url": "https://status.coinbase.com/incidents/vgry4y0khwbb",
+  "raw_timestamp": "Oct 17, 13:31 - 14:30 PDT",
+  "extra": {
+   "month": "2023-October"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "4fz0v54nr6v9",
+  "title": "Trade Delays and Elevated Failure Rate",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2023-10-17T23:23:00+00:00",
+  "ended_at": "2023-10-17T23:42:00+00:00",
+  "duration_minutes": 19.0,
+  "url": "https://status.coinbase.com/incidents/4fz0v54nr6v9",
+  "raw_timestamp": "Oct 17, 16:23 - 16:42 PDT",
+  "extra": {
+   "month": "2023-October"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "7shdp3q5nd6v",
+  "title": "[Scheduled] Scheduled Maintenance: Coinbase.com",
+  "impact": "maintenance",
+  "scheduled": null,
+  "started_at": "2023-10-18T20:01:00+00:00",
+  "ended_at": "2023-10-18T21:01:00+00:00",
+  "duration_minutes": 60.0,
+  "url": "https://status.coinbase.com/incidents/7shdp3q5nd6v",
+  "raw_timestamp": "Oct 18, 13:01 - 14:01 PDT",
+  "extra": {
+   "month": "2023-October"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "s7h9q434pw0w",
+  "title": "[Scheduled] Scheduled Maintenance: Coinbase.com",
+  "impact": "maintenance",
+  "scheduled": null,
+  "started_at": "2023-10-18T20:01:00+00:00",
+  "ended_at": "2023-10-18T21:01:00+00:00",
+  "duration_minutes": 60.0,
+  "url": "https://status.coinbase.com/incidents/s7h9q434pw0w",
+  "raw_timestamp": "Oct 18, 13:01 - 14:01 PDT",
+  "extra": {
+   "month": "2023-October"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "l995rdbd3tn4",
+  "title": "Coinbase.com trades may be experiencing issues",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2023-10-20T00:31:00+00:00",
+  "ended_at": "2023-10-20T01:28:00+00:00",
+  "duration_minutes": 57.0,
+  "url": "https://status.coinbase.com/incidents/l995rdbd3tn4",
+  "raw_timestamp": "Oct 19, 17:31 - 18:28 PDT",
+  "extra": {
+   "month": "2023-October"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "mt20t6dmfkbx",
+  "title": "[Scheduled] Scheduled Maintenance: Coinbase.com",
+  "impact": "maintenance",
+  "scheduled": null,
+  "started_at": "2023-10-23T20:00:00+00:00",
+  "ended_at": "2023-10-23T21:00:00+00:00",
+  "duration_minutes": 60.0,
+  "url": "https://status.coinbase.com/incidents/mt20t6dmfkbx",
+  "raw_timestamp": "Oct 23, 13:00 - 14:00 PDT",
+  "extra": {
+   "month": "2023-October"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "k6s5pplm8x74",
+  "title": "[Scheduled] Database Upgrade",
+  "impact": "maintenance",
+  "scheduled": null,
+  "started_at": "2023-10-24T07:17:00+00:00",
+  "ended_at": "2023-10-24T08:09:00+00:00",
+  "duration_minutes": 52.0,
+  "url": "https://status.coinbase.com/incidents/k6s5pplm8x74",
+  "raw_timestamp": "Oct 24, 00:17 - 01:09 PDT",
+  "extra": {
+   "month": "2023-October"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "7p1fbdn9hf05",
+  "title": "[Scheduled] Scheduled Maintenance: Coinbase.com",
+  "impact": "maintenance",
+  "scheduled": null,
+  "started_at": "2023-10-24T20:01:00+00:00",
+  "ended_at": "2023-10-24T21:00:00+00:00",
+  "duration_minutes": 59.0,
+  "url": "https://status.coinbase.com/incidents/7p1fbdn9hf05",
+  "raw_timestamp": "Oct 24, 13:01 - 14:00 PDT",
+  "extra": {
+   "month": "2023-October"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "vdr7jjt2bm9s",
+  "title": "[Scheduled] Scheduled Maintenance: Coinbase.com",
+  "impact": "maintenance",
+  "scheduled": null,
+  "started_at": "2023-10-25T20:00:00+00:00",
+  "ended_at": "2023-10-25T21:00:00+00:00",
+  "duration_minutes": 60.0,
+  "url": "https://status.coinbase.com/incidents/vdr7jjt2bm9s",
+  "raw_timestamp": "Oct 25, 13:00 - 14:00 PDT",
+  "extra": {
+   "month": "2023-October"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "4rj6jjwcd9xy",
+  "title": "[Scheduled] Scheduled Maintenance: Coinbase.com",
+  "impact": "maintenance",
+  "scheduled": null,
+  "started_at": "2023-10-27T20:00:00+00:00",
+  "ended_at": "2023-10-27T21:00:00+00:00",
+  "duration_minutes": 60.0,
+  "url": "https://status.coinbase.com/incidents/4rj6jjwcd9xy",
+  "raw_timestamp": "Oct 27, 13:00 - 14:00 PDT",
+  "extra": {
+   "month": "2023-October"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "cdlmmtvldb2n",
+  "title": "[Scheduled] Scheduled Maintenance: Coinbase.com",
+  "impact": "maintenance",
+  "scheduled": null,
+  "started_at": "2023-10-30T21:00:00+00:00",
+  "ended_at": "2023-10-30T22:00:00+00:00",
+  "duration_minutes": 60.0,
+  "url": "https://status.coinbase.com/incidents/cdlmmtvldb2n",
+  "raw_timestamp": "Oct 30, 14:00 - 15:00 PDT",
+  "extra": {
+   "month": "2023-October"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "7g480m446vbp",
+  "title": "[Scheduled] Scheduled Maintenance: Coinbase.com",
+  "impact": "maintenance",
+  "scheduled": null,
+  "started_at": "2023-10-31T20:00:00+00:00",
+  "ended_at": "2023-10-31T21:01:00+00:00",
+  "duration_minutes": 61.0,
+  "url": "https://status.coinbase.com/incidents/7g480m446vbp",
+  "raw_timestamp": "Oct 31, 13:00 - 14:01 PDT",
+  "extra": {
+   "month": "2023-October"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "c2l566bfgnt8",
+  "title": "Degraded Performance (Polygon)",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2023-11-01T16:53:00+00:00",
+  "ended_at": "2023-11-01T21:57:00+00:00",
+  "duration_minutes": 304.0,
+  "url": "https://status.coinbase.com/incidents/c2l566bfgnt8",
+  "raw_timestamp": "Nov 1, 09:53 - 14:57 PDT",
+  "extra": {
+   "month": "2023-November"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "5jxqf9gdbrqm",
+  "title": "[Scheduled] Scheduled Maintenance: Coinbase.com",
+  "impact": "maintenance",
+  "scheduled": null,
+  "started_at": "2023-11-01T20:00:00+00:00",
+  "ended_at": "2023-11-01T21:01:00+00:00",
+  "duration_minutes": 61.0,
+  "url": "https://status.coinbase.com/incidents/5jxqf9gdbrqm",
+  "raw_timestamp": "Nov 1, 13:00 - 14:01 PDT",
+  "extra": {
+   "month": "2023-November"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "1r9f80wnn5x7",
+  "title": "[Scheduled] Scheduled Maintenance: Coinbase.com",
+  "impact": "maintenance",
+  "scheduled": null,
+  "started_at": "2023-11-06T20:00:00+00:00",
+  "ended_at": "2023-11-06T21:00:00+00:00",
+  "duration_minutes": 60.0,
+  "url": "https://status.coinbase.com/incidents/1r9f80wnn5x7",
+  "raw_timestamp": "Nov 6, 12:00 - 13:00 PST",
+  "extra": {
+   "month": "2023-November"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "n8hf42m1mvr9",
+  "title": "[Scheduled] Scheduled Maintenance: Coinbase.com",
+  "impact": "maintenance",
+  "scheduled": null,
+  "started_at": "2023-11-10T20:00:00+00:00",
+  "ended_at": "2023-11-10T21:00:00+00:00",
+  "duration_minutes": 60.0,
+  "url": "https://status.coinbase.com/incidents/n8hf42m1mvr9",
+  "raw_timestamp": "Nov 10, 12:00 - 13:00 PST",
+  "extra": {
+   "month": "2023-November"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "jnkztyr2fc72",
+  "title": "[Scheduled] Scheduled Maintenance: Coinbase.com",
+  "impact": "maintenance",
+  "scheduled": null,
+  "started_at": "2023-11-10T20:01:00+00:00",
+  "ended_at": "2023-11-10T21:00:00+00:00",
+  "duration_minutes": 59.0,
+  "url": "https://status.coinbase.com/incidents/jnkztyr2fc72",
+  "raw_timestamp": "Nov 10, 12:01 - 13:00 PST",
+  "extra": {
+   "month": "2023-November"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "4jq9fpr5ddnj",
+  "title": "Advanced Trade - Degraded Performance",
+  "impact": "major",
+  "scheduled": null,
+  "started_at": "2023-11-11T18:40:00+00:00",
+  "ended_at": "2023-11-11T20:53:00+00:00",
+  "duration_minutes": 133.0,
+  "url": "https://status.coinbase.com/incidents/4jq9fpr5ddnj",
+  "raw_timestamp": "Nov 11, 10:40 - 12:53 PST",
+  "extra": {
+   "month": "2023-November"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "yvz1qj8s166n",
+  "title": "Elevated Error Rates",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2023-11-14T19:31:00+00:00",
+  "ended_at": "2023-11-14T21:02:00+00:00",
+  "duration_minutes": 91.0,
+  "url": "https://status.coinbase.com/incidents/yvz1qj8s166n",
+  "raw_timestamp": "Nov 14, 11:31 - 13:02 PST",
+  "extra": {
+   "month": "2023-November"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "tqj8cbfjnkkz",
+  "title": "[Scheduled] Scheduled Maintenance: Coinbase.com",
+  "impact": "maintenance",
+  "scheduled": null,
+  "started_at": "2023-11-14T20:01:00+00:00",
+  "ended_at": "2023-11-14T21:00:00+00:00",
+  "duration_minutes": 59.0,
+  "url": "https://status.coinbase.com/incidents/tqj8cbfjnkkz",
+  "raw_timestamp": "Nov 14, 12:01 - 13:00 PST",
+  "extra": {
+   "month": "2023-November"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "9lr2834ls296",
+  "title": "[Scheduled] Scheduled Maintenance: Coinbase.com",
+  "impact": "maintenance",
+  "scheduled": null,
+  "started_at": "2023-11-16T20:00:00+00:00",
+  "ended_at": "2023-11-16T21:00:00+00:00",
+  "duration_minutes": 60.0,
+  "url": "https://status.coinbase.com/incidents/9lr2834ls296",
+  "raw_timestamp": "Nov 16, 12:00 - 13:00 PST",
+  "extra": {
+   "month": "2023-November"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "4bsgnc5rlczc",
+  "title": "[Scheduled] Scheduled Maintenance: Coinbase.com",
+  "impact": "maintenance",
+  "scheduled": null,
+  "started_at": "2023-11-23T20:00:00+00:00",
+  "ended_at": "2023-11-23T21:00:00+00:00",
+  "duration_minutes": 60.0,
+  "url": "https://status.coinbase.com/incidents/4bsgnc5rlczc",
+  "raw_timestamp": "Nov 23, 12:00 - 13:00 PST",
+  "extra": {
+   "month": "2023-November"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "v8l5lw59fm88",
+  "title": "[Scheduled] Scheduled Maintenance: Coinbase.com",
+  "impact": "maintenance",
+  "scheduled": null,
+  "started_at": "2023-11-28T20:00:00+00:00",
+  "ended_at": "2023-11-28T21:00:00+00:00",
+  "duration_minutes": 60.0,
+  "url": "https://status.coinbase.com/incidents/v8l5lw59fm88",
+  "raw_timestamp": "Nov 28, 12:00 - 13:00 PST",
+  "extra": {
+   "month": "2023-November"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "gbnj5hd9jwrw",
+  "title": "[Scheduled] Scheduled Maintenance: Oasis Network Upgrade",
+  "impact": "maintenance",
+  "scheduled": null,
+  "started_at": "2023-11-29T08:00:00+00:00",
+  "ended_at": "2023-11-29T17:01:00+00:00",
+  "duration_minutes": 541.0,
+  "url": "https://status.coinbase.com/incidents/gbnj5hd9jwrw",
+  "raw_timestamp": "Nov 29, 00:00 - 09:01 PST",
+  "extra": {
+   "month": "2023-November"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "mydhpgtr49zs",
+  "title": "[Scheduled] Scheduled Maintenance: Coinbase.com",
+  "impact": "maintenance",
+  "scheduled": null,
+  "started_at": "2023-11-29T20:01:00+00:00",
+  "ended_at": "2023-11-29T21:00:00+00:00",
+  "duration_minutes": 59.0,
+  "url": "https://status.coinbase.com/incidents/mydhpgtr49zs",
+  "raw_timestamp": "Nov 29, 12:01 - 13:00 PST",
+  "extra": {
+   "month": "2023-November"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "7y4cpt0r2dcd",
+  "title": "Edit order via REST API is temporarily unavailable",
+  "impact": "maintenance",
+  "scheduled": null,
+  "started_at": "2023-12-02T02:06:00+00:00",
+  "ended_at": "2023-12-27T02:20:00+00:00",
+  "duration_minutes": 36014.0,
+  "url": "https://status.coinbase.com/incidents/7y4cpt0r2dcd",
+  "raw_timestamp": "Dec 1, 18:06 - Dec 26, 18:20 PST",
+  "extra": {
+   "month": "2023-December"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "dz8rz2g3zgth",
+  "title": "[Scheduled] Scheduled Maintenance: Coinbase.com",
+  "impact": "maintenance",
+  "scheduled": null,
+  "started_at": "2023-12-06T20:00:00+00:00",
+  "ended_at": "2023-12-06T21:00:00+00:00",
+  "duration_minutes": 60.0,
+  "url": "https://status.coinbase.com/incidents/dz8rz2g3zgth",
+  "raw_timestamp": "Dec 6, 12:00 - 13:00 PST",
+  "extra": {
+   "month": "2023-December"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "pp8s21x3mmfr",
+  "title": "[Scheduled] KAVA Network Upgrade",
+  "impact": "maintenance",
+  "scheduled": null,
+  "started_at": "2023-12-07T15:55:00+00:00",
+  "ended_at": "2023-12-07T19:35:00+00:00",
+  "duration_minutes": 220.0,
+  "url": "https://status.coinbase.com/incidents/pp8s21x3mmfr",
+  "raw_timestamp": "Dec 7, 07:55 - 11:35 PST",
+  "extra": {
+   "month": "2023-December"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "tqfr43jj5z1b",
+  "title": "Eth Kiln vPool Paused",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2023-12-09T15:01:00+00:00",
+  "ended_at": "2023-12-14T16:31:00+00:00",
+  "duration_minutes": 7290.0,
+  "url": "https://status.coinbase.com/incidents/tqfr43jj5z1b",
+  "raw_timestamp": "Dec 9, 07:01 - Dec 14, 08:31 PST",
+  "extra": {
+   "month": "2023-December"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "4l4x7nbb3sn8",
+  "title": "[Scheduled] Scheduled Maintenance: Coinbase.com",
+  "impact": "maintenance",
+  "scheduled": null,
+  "started_at": "2023-12-12T20:00:00+00:00",
+  "ended_at": "2023-12-12T21:00:00+00:00",
+  "duration_minutes": 60.0,
+  "url": "https://status.coinbase.com/incidents/4l4x7nbb3sn8",
+  "raw_timestamp": "Dec 12, 12:00 - 13:00 PST",
+  "extra": {
+   "month": "2023-December"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "x901jh9z5vt3",
+  "title": "[Scheduled] Cosmos Network Upgrade",
+  "impact": "maintenance",
+  "scheduled": null,
+  "started_at": "2023-12-13T11:20:00+00:00",
+  "ended_at": "2023-12-13T11:44:00+00:00",
+  "duration_minutes": 24.0,
+  "url": "https://status.coinbase.com/incidents/x901jh9z5vt3",
+  "raw_timestamp": "Dec 13, 03:20 - 03:44 PST",
+  "extra": {
+   "month": "2023-December"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "34g97b4855w4",
+  "title": "[Scheduled] Scheduled Maintenance: Coinbase.com",
+  "impact": "maintenance",
+  "scheduled": null,
+  "started_at": "2023-12-15T20:00:00+00:00",
+  "ended_at": "2023-12-15T21:00:00+00:00",
+  "duration_minutes": 60.0,
+  "url": "https://status.coinbase.com/incidents/34g97b4855w4",
+  "raw_timestamp": "Dec 15, 12:00 - 13:00 PST",
+  "extra": {
+   "month": "2023-December"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "28rns8bcspfq",
+  "title": "[Scheduled] Scheduled Maintenance: Coinbase.com",
+  "impact": "maintenance",
+  "scheduled": null,
+  "started_at": "2023-12-16T20:00:00+00:00",
+  "ended_at": "2023-12-16T21:00:00+00:00",
+  "duration_minutes": 60.0,
+  "url": "https://status.coinbase.com/incidents/28rns8bcspfq",
+  "raw_timestamp": "Dec 16, 12:00 - 13:00 PST",
+  "extra": {
+   "month": "2023-December"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "rdsfxnzpplrs",
+  "title": "[Scheduled] Delayed Payments - FAST Maintenance",
+  "impact": "maintenance",
+  "scheduled": null,
+  "started_at": "2024-01-09T09:00:00+00:00",
+  "ended_at": "2024-01-09T12:25:00+00:00",
+  "duration_minutes": 205.0,
+  "url": "https://status.coinbase.com/incidents/rdsfxnzpplrs",
+  "raw_timestamp": "Jan 9, 01:00 - 04:25 PST",
+  "extra": {
+   "month": "2024-January"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "g1dv6p7lbmgt",
+  "title": "[Scheduled] Scheduled Maintenance: Coinbase.com",
+  "impact": "maintenance",
+  "scheduled": null,
+  "started_at": "2024-01-09T16:24:00+00:00",
+  "ended_at": null,
+  "duration_minutes": null,
+  "url": "https://status.coinbase.com/incidents/g1dv6p7lbmgt",
+  "raw_timestamp": "Jan 9, 08:24 PST",
+  "extra": {
+   "month": "2024-January"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "8hmg18yl69p8",
+  "title": "Retail Trading Error",
+  "impact": "major",
+  "scheduled": null,
+  "started_at": "2024-01-13T09:55:00+00:00",
+  "ended_at": "2024-01-13T11:36:00+00:00",
+  "duration_minutes": 101.0,
+  "url": "https://status.coinbase.com/incidents/8hmg18yl69p8",
+  "raw_timestamp": "Jan 13, 01:55 - 03:36 PST",
+  "extra": {
+   "month": "2024-January"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "5ps9lbz8csq7",
+  "title": "Degraded Performance (DOGE)",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2024-01-24T23:33:00+00:00",
+  "ended_at": "2024-01-25T00:02:00+00:00",
+  "duration_minutes": 29.0,
+  "url": "https://status.coinbase.com/incidents/5ps9lbz8csq7",
+  "raw_timestamp": "Jan 24, 15:33 - 16:02 PST",
+  "extra": {
+   "month": "2024-January"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "d7482xm91605",
+  "title": "Site Performance",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2024-02-13T13:49:00+00:00",
+  "ended_at": "2024-02-13T15:02:00+00:00",
+  "duration_minutes": 73.0,
+  "url": "https://status.coinbase.com/incidents/d7482xm91605",
+  "raw_timestamp": "Feb 13, 05:49 - 07:02 PST",
+  "extra": {
+   "month": "2024-February"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "7drf023x0qf8",
+  "title": "PLA Suspended Trading and Transfers",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2024-02-14T01:03:00+00:00",
+  "ended_at": "2024-03-19T16:27:00+00:00",
+  "duration_minutes": 49884.0,
+  "url": "https://status.coinbase.com/incidents/7drf023x0qf8",
+  "raw_timestamp": "Feb 13, 18:03 - Mar 19, 09:27 PDT",
+  "extra": {
+   "month": "2024-March"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "qlpwww1zsm2y",
+  "title": "Site Degraded Performance",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2024-02-28T17:40:00+00:00",
+  "ended_at": "2024-02-29T05:24:00+00:00",
+  "duration_minutes": 704.0,
+  "url": "https://status.coinbase.com/incidents/qlpwww1zsm2y",
+  "raw_timestamp": "Feb 28, 09:40 - 21:24 PST",
+  "extra": {
+   "month": "2024-February"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "lqhz6b5bn18q",
+  "title": "Degraded Performance",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2024-03-01T22:25:00+00:00",
+  "ended_at": "2024-03-01T23:15:00+00:00",
+  "duration_minutes": 50.0,
+  "url": "https://status.coinbase.com/incidents/lqhz6b5bn18q",
+  "raw_timestamp": "Mar 1, 14:25 - 15:15 PST",
+  "extra": {
+   "month": "2024-March"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "mhgpds31c58k",
+  "title": "Site Performance",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2024-03-05T20:16:00+00:00",
+  "ended_at": "2024-03-06T01:23:00+00:00",
+  "duration_minutes": 307.0,
+  "url": "https://status.coinbase.com/incidents/mhgpds31c58k",
+  "raw_timestamp": "Mar 5, 12:16 - 17:23 PST",
+  "extra": {
+   "month": "2024-March"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "hd1krynw6gsj",
+  "title": "[Scheduled] Cosmos (ATOM) Network Upgrade",
+  "impact": "maintenance",
+  "scheduled": null,
+  "started_at": "2024-03-07T15:15:00+00:00",
+  "ended_at": "2024-03-08T07:46:00+00:00",
+  "duration_minutes": 991.0,
+  "url": "https://status.coinbase.com/incidents/hd1krynw6gsj",
+  "raw_timestamp": "Mar 7, 07:15 - 23:46 PST",
+  "extra": {
+   "month": "2024-March"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "xjjbm9rzm87q",
+  "title": "[Scheduled] Noble Network Upgrade",
+  "impact": "maintenance",
+  "scheduled": null,
+  "started_at": "2024-03-11T15:28:00+00:00",
+  "ended_at": "2024-03-11T18:37:00+00:00",
+  "duration_minutes": 189.0,
+  "url": "https://status.coinbase.com/incidents/xjjbm9rzm87q",
+  "raw_timestamp": "Mar 11, 08:28 - 11:37 PDT",
+  "extra": {
+   "month": "2024-March"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "38vt3tw0flxn",
+  "title": "[Scheduled] Scheduled Maintenance: Coinbase.com",
+  "impact": "maintenance",
+  "scheduled": null,
+  "started_at": "2024-03-13T05:00:00+00:00",
+  "ended_at": "2024-03-13T05:30:00+00:00",
+  "duration_minutes": 30.0,
+  "url": "https://status.coinbase.com/incidents/38vt3tw0flxn",
+  "raw_timestamp": "Mar 12, 22:00 - 22:30 PDT",
+  "extra": {
+   "month": "2024-March"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "pk5g334dzpzm",
+  "title": "[Scheduled] Scheduled Ethereum Network Upgrade",
+  "impact": "maintenance",
+  "scheduled": null,
+  "started_at": "2024-03-13T13:48:00+00:00",
+  "ended_at": "2024-03-13T14:17:00+00:00",
+  "duration_minutes": 29.0,
+  "url": "https://status.coinbase.com/incidents/pk5g334dzpzm",
+  "raw_timestamp": "Mar 13, 06:48 - 07:17 PDT",
+  "extra": {
+   "month": "2024-March"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "g4kyyn0pv2rz",
+  "title": "[Scheduled] Scheduled Maintenance: Coinbase.com",
+  "impact": "maintenance",
+  "scheduled": null,
+  "started_at": "2024-03-14T05:00:00+00:00",
+  "ended_at": "2024-03-14T05:21:00+00:00",
+  "duration_minutes": 21.0,
+  "url": "https://status.coinbase.com/incidents/g4kyyn0pv2rz",
+  "raw_timestamp": "Mar 13, 22:00 - 22:21 PDT",
+  "extra": {
+   "month": "2024-March"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "tq4rcqvsqfm1",
+  "title": "[Scheduled] Cosmos Network Upgrade",
+  "impact": "maintenance",
+  "scheduled": null,
+  "started_at": "2024-03-20T10:40:00+00:00",
+  "ended_at": "2024-03-20T17:40:00+00:00",
+  "duration_minutes": 420.0,
+  "url": "https://status.coinbase.com/incidents/tq4rcqvsqfm1",
+  "raw_timestamp": "Mar 20, 03:40 - 10:40 PDT",
+  "extra": {
+   "month": "2024-March"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "45nvtllzjyx5",
+  "title": "Cosmos Network Upgrade",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2024-03-20T19:20:00+00:00",
+  "ended_at": "2024-03-22T15:16:00+00:00",
+  "duration_minutes": 2636.0,
+  "url": "https://status.coinbase.com/incidents/45nvtllzjyx5",
+  "raw_timestamp": "Mar 20, 12:20 - Mar 22, 08:16 PDT",
+  "extra": {
+   "month": "2024-March"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "yy0w4v91p0x9",
+  "title": "Latency on Coinbase.com",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2024-03-21T20:56:00+00:00",
+  "ended_at": "2024-03-21T22:02:00+00:00",
+  "duration_minutes": 66.0,
+  "url": "https://status.coinbase.com/incidents/yy0w4v91p0x9",
+  "raw_timestamp": "Mar 21, 13:56 - 15:02 PDT",
+  "extra": {
+   "month": "2024-March"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "bmn23h22gs15",
+  "title": "USDC and USDT Balance Display",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2024-03-31T02:30:00+00:00",
+  "ended_at": "2024-03-31T07:56:00+00:00",
+  "duration_minutes": 326.0,
+  "url": "https://status.coinbase.com/incidents/bmn23h22gs15",
+  "raw_timestamp": "Mar 30, 19:30 - Mar 31, 00:56 PDT",
+  "extra": {
+   "month": "2024-March"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "8yjj127l832t",
+  "title": "Degraded login and trading performance",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2024-04-01T17:57:00+00:00",
+  "ended_at": "2024-04-01T18:40:00+00:00",
+  "duration_minutes": 43.0,
+  "url": "https://status.coinbase.com/incidents/8yjj127l832t",
+  "raw_timestamp": "Apr 1, 10:57 - 11:40 PDT",
+  "extra": {
+   "month": "2024-April"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "4zgl3sxgfslp",
+  "title": "Coinbase Help Center is Down",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2024-04-07T01:59:00+00:00",
+  "ended_at": "2024-04-07T02:53:00+00:00",
+  "duration_minutes": 54.0,
+  "url": "https://status.coinbase.com/incidents/4zgl3sxgfslp",
+  "raw_timestamp": "Apr 6, 18:59 - 19:53 PDT",
+  "extra": {
+   "month": "2024-April"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "l7yzjfyyzj6l",
+  "title": "Coinbase Degraded Performance",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2024-04-08T22:13:00+00:00",
+  "ended_at": "2024-04-08T22:23:00+00:00",
+  "duration_minutes": 10.0,
+  "url": "https://status.coinbase.com/incidents/l7yzjfyyzj6l",
+  "raw_timestamp": "Apr 8, 15:13 - 15:23 PDT",
+  "extra": {
+   "month": "2024-April"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "vbsnjfhd5w8w",
+  "title": "Scheduled network upgrade Cosmos",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2024-04-10T12:13:00+00:00",
+  "ended_at": "2024-04-10T16:52:00+00:00",
+  "duration_minutes": 279.0,
+  "url": "https://status.coinbase.com/incidents/vbsnjfhd5w8w",
+  "raw_timestamp": "Apr 10, 05:13 - 09:52 PDT",
+  "extra": {
+   "month": "2024-April"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "y3n5409b01pz",
+  "title": "[Scheduled] Lightning Network Maintenance",
+  "impact": "maintenance",
+  "scheduled": null,
+  "started_at": "2024-05-09T17:27:00+00:00",
+  "ended_at": "2024-05-09T18:57:00+00:00",
+  "duration_minutes": 90.0,
+  "url": "https://status.coinbase.com/incidents/y3n5409b01pz",
+  "raw_timestamp": "May 9, 10:27 - 11:57 PDT",
+  "extra": {
+   "month": "2024-May"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "p0x0zmg8m89t",
+  "title": "Retail Login Errors",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2024-05-10T15:32:00+00:00",
+  "ended_at": "2024-05-10T21:15:00+00:00",
+  "duration_minutes": 343.0,
+  "url": "https://status.coinbase.com/incidents/p0x0zmg8m89t",
+  "raw_timestamp": "May 10, 08:32 - 14:15 PDT",
+  "extra": {
+   "month": "2024-May"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "xdkg69x2mfgz",
+  "title": "System Outage",
+  "impact": "critical",
+  "scheduled": null,
+  "started_at": "2024-05-14T04:19:00+00:00",
+  "ended_at": "2024-05-14T07:27:00+00:00",
+  "duration_minutes": 188.0,
+  "url": "https://status.coinbase.com/incidents/xdkg69x2mfgz",
+  "raw_timestamp": "May 13, 21:19 - May 14, 00:27 PDT",
+  "extra": {
+   "month": "2024-May"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "5ps0gclsv2gk",
+  "title": "Delay on multiple EVM Networks excluding Ethereum and Base",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2024-05-26T09:16:00+00:00",
+  "ended_at": "2024-05-26T13:17:00+00:00",
+  "duration_minutes": 241.0,
+  "url": "https://status.coinbase.com/incidents/5ps0gclsv2gk",
+  "raw_timestamp": "May 26, 02:16 - 06:17 PDT",
+  "extra": {
+   "month": "2024-May"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "pkgh795p8wzz",
+  "title": "[Scheduled] Mina Network Upgrade",
+  "impact": "maintenance",
+  "scheduled": null,
+  "started_at": "2024-06-04T08:55:00+00:00",
+  "ended_at": "2024-06-05T02:19:00+00:00",
+  "duration_minutes": 1044.0,
+  "url": "https://status.coinbase.com/incidents/pkgh795p8wzz",
+  "raw_timestamp": "Jun 4, 01:55 - 19:19 PDT",
+  "extra": {
+   "month": "2024-June"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "46rtpvj1jf0n",
+  "title": "[Scheduled] Cosmos Network Upgrade",
+  "impact": "maintenance",
+  "scheduled": null,
+  "started_at": "2024-06-05T17:18:00+00:00",
+  "ended_at": "2024-06-05T17:31:00+00:00",
+  "duration_minutes": 13.0,
+  "url": "https://status.coinbase.com/incidents/46rtpvj1jf0n",
+  "raw_timestamp": "Jun 5, 10:18 - 10:31 PDT",
+  "extra": {
+   "month": "2024-June"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "6n14c68jb8f0",
+  "title": "Interac Payment Method Issue",
+  "impact": "maintenance",
+  "scheduled": null,
+  "started_at": "2024-06-09T06:54:00+00:00",
+  "ended_at": "2024-06-09T08:01:00+00:00",
+  "duration_minutes": 67.0,
+  "url": "https://status.coinbase.com/incidents/6n14c68jb8f0",
+  "raw_timestamp": "Jun 8, 23:54 - Jun 9, 01:01 PDT",
+  "extra": {
+   "month": "2024-June"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "l7dwwvs0zhvp",
+  "title": "Interac Payment Method Issue",
+  "impact": "maintenance",
+  "scheduled": null,
+  "started_at": "2024-06-09T08:32:00+00:00",
+  "ended_at": "2024-06-09T14:48:00+00:00",
+  "duration_minutes": 376.0,
+  "url": "https://status.coinbase.com/incidents/l7dwwvs0zhvp",
+  "raw_timestamp": "Jun 9, 01:32 - 07:48 PDT",
+  "extra": {
+   "month": "2024-June"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "lnt94h7r88xx",
+  "title": "Degraded Site Performance",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2024-06-11T18:57:00+00:00",
+  "ended_at": "2024-06-11T22:20:00+00:00",
+  "duration_minutes": 203.0,
+  "url": "https://status.coinbase.com/incidents/lnt94h7r88xx",
+  "raw_timestamp": "Jun 11, 11:57 - 15:20 PDT",
+  "extra": {
+   "month": "2024-June"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "r8z2qv2bwcks",
+  "title": "Mobile App Performance",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2024-07-16T19:44:00+00:00",
+  "ended_at": "2024-07-16T20:18:00+00:00",
+  "duration_minutes": 34.0,
+  "url": "https://status.coinbase.com/incidents/r8z2qv2bwcks",
+  "raw_timestamp": "Jul 16, 12:44 - 13:18 PDT",
+  "extra": {
+   "month": "2024-July"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "j9ns5knmkp7z",
+  "title": "Cosmos Network Upgrade",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2024-07-17T12:56:00+00:00",
+  "ended_at": "2024-07-18T13:33:00+00:00",
+  "duration_minutes": 1477.0,
+  "url": "https://status.coinbase.com/incidents/j9ns5knmkp7z",
+  "raw_timestamp": "Jul 17, 05:56 - Jul 18, 06:33 PDT",
+  "extra": {
+   "month": "2024-July"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "463mp2z494n0",
+  "title": "[Scheduled] Scheduled network maintenance - Lightning",
+  "impact": "maintenance",
+  "scheduled": null,
+  "started_at": "2024-07-22T21:00:00+00:00",
+  "ended_at": "2024-07-23T00:49:00+00:00",
+  "duration_minutes": 229.0,
+  "url": "https://status.coinbase.com/incidents/463mp2z494n0",
+  "raw_timestamp": "Jul 22, 14:00 - 17:49 PDT",
+  "extra": {
+   "month": "2024-July"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "yrg6mk4y2gxn",
+  "title": "Intermittent errors - Advanced Trade",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2024-07-23T13:43:00+00:00",
+  "ended_at": "2024-07-23T21:27:00+00:00",
+  "duration_minutes": 464.0,
+  "url": "https://status.coinbase.com/incidents/yrg6mk4y2gxn",
+  "raw_timestamp": "Jul 23, 06:43 - 14:27 PDT",
+  "extra": {
+   "month": "2024-July"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "hqwf9c4rp3n7",
+  "title": "[Scheduled] Coinbase Onramp Degraded Experience",
+  "impact": "maintenance",
+  "scheduled": null,
+  "started_at": "2024-07-25T00:15:00+00:00",
+  "ended_at": "2024-08-19T23:21:00+00:00",
+  "duration_minutes": 37386.0,
+  "url": "https://status.coinbase.com/incidents/hqwf9c4rp3n7",
+  "raw_timestamp": "Jul 24, 17:15 - Aug 19, 16:21 PDT",
+  "extra": {
+   "month": "2024-August"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "md8h3kh4tp1s",
+  "title": "[Scheduled] Coinbase Wallet Scheduled Upgrade",
+  "impact": "maintenance",
+  "scheduled": null,
+  "started_at": "2024-07-26T00:08:00+00:00",
+  "ended_at": "2024-08-09T16:30:00+00:00",
+  "duration_minutes": 21142.0,
+  "url": "https://status.coinbase.com/incidents/md8h3kh4tp1s",
+  "raw_timestamp": "Jul 25, 17:08 - Aug 9, 09:30 PDT",
+  "extra": {
+   "month": "2024-August"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "6z20m1nc3b3z",
+  "title": "Scheduled network upgrade - Filecoin",
+  "impact": "maintenance",
+  "scheduled": null,
+  "started_at": "2024-08-06T14:39:00+00:00",
+  "ended_at": "2024-08-06T16:00:00+00:00",
+  "duration_minutes": 81.0,
+  "url": "https://status.coinbase.com/incidents/6z20m1nc3b3z",
+  "raw_timestamp": "Aug 6, 07:39 - 09:00 PDT",
+  "extra": {
+   "month": "2024-August"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "tmrmfvr4582y",
+  "title": "[Scheduled] DyDx Network Upgrade",
+  "impact": "maintenance",
+  "scheduled": null,
+  "started_at": "2024-08-06T17:45:00+00:00",
+  "ended_at": "2024-08-06T19:07:00+00:00",
+  "duration_minutes": 82.0,
+  "url": "https://status.coinbase.com/incidents/tmrmfvr4582y",
+  "raw_timestamp": "Aug 6, 10:45 - 12:07 PDT",
+  "extra": {
+   "month": "2024-August"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "mllntxjq6ltw",
+  "title": "[Scheduled] SEI Network Upgrade",
+  "impact": "maintenance",
+  "scheduled": null,
+  "started_at": "2024-08-09T06:05:00+00:00",
+  "ended_at": "2024-08-09T08:05:00+00:00",
+  "duration_minutes": 120.0,
+  "url": "https://status.coinbase.com/incidents/mllntxjq6ltw",
+  "raw_timestamp": "Aug 8, 23:05 - Aug 9, 01:05 PDT",
+  "extra": {
+   "month": "2024-August"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "gdmfzxg7wffm",
+  "title": "[Scheduled] Cosmos Network Upgrade",
+  "impact": "maintenance",
+  "scheduled": null,
+  "started_at": "2024-08-22T05:00:00+00:00",
+  "ended_at": "2024-08-27T20:53:00+00:00",
+  "duration_minutes": 8153.0,
+  "url": "https://status.coinbase.com/incidents/gdmfzxg7wffm",
+  "raw_timestamp": "Aug 21, 22:00 - Aug 27, 13:53 PDT",
+  "extra": {
+   "month": "2024-August"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "649z7gkp9ljj",
+  "title": "wallet.coinbase.com URL Errors",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2024-09-11T10:44:00+00:00",
+  "ended_at": "2024-09-11T13:56:00+00:00",
+  "duration_minutes": 192.0,
+  "url": "https://status.coinbase.com/incidents/649z7gkp9ljj",
+  "raw_timestamp": "Sep 11, 03:44 - 06:56 PDT",
+  "extra": {
+   "month": "2024-September"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_maintenance",
+  "event_id": "wkzzcr1wgf0g",
+  "title": "Scheduled network maintenance - Lightning",
+  "impact": "maintenance",
+  "scheduled": true,
+  "started_at": "2024-09-16T18:00:00+00:00",
+  "ended_at": "2024-09-16T18:30:00+00:00",
+  "duration_minutes": 30.0,
+  "url": "https://stspg.io/g0h0cryq61bl",
+  "raw_timestamp": null,
+  "extra": {
+   "status": "completed"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "m7kslbpydydm",
+  "title": "Degraded Performance",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2024-09-24T04:02:00+00:00",
+  "ended_at": "2024-09-24T04:48:00+00:00",
+  "duration_minutes": 46.0,
+  "url": "https://status.coinbase.com/incidents/m7kslbpydydm",
+  "raw_timestamp": "Sep 23, 21:02 - 21:48 PDT",
+  "extra": {
+   "month": "2024-September"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_maintenance",
+  "event_id": "253zxkvzy5rv",
+  "title": "Flow Network Upgrade",
+  "impact": "maintenance",
+  "scheduled": true,
+  "started_at": "2024-09-25T13:35:00+00:00",
+  "ended_at": "2024-09-25T20:05:00+00:00",
+  "duration_minutes": 390.0,
+  "url": "https://stspg.io/nw67gbg7trkm",
+  "raw_timestamp": null,
+  "extra": {
+   "status": "completed"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_maintenance",
+  "event_id": "czpqggjg2zsn",
+  "title": "Cosmos Network Upgrade",
+  "impact": "maintenance",
+  "scheduled": true,
+  "started_at": "2024-10-02T14:45:00+00:00",
+  "ended_at": "2024-10-02T18:45:00+00:00",
+  "duration_minutes": 240.0,
+  "url": "https://stspg.io/n47fpjmklvsb",
+  "raw_timestamp": null,
+  "extra": {
+   "status": "completed"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_maintenance",
+  "event_id": "g667bdt4zhwf",
+  "title": "Scheduled upgrade for Coinbase.com",
+  "impact": "maintenance",
+  "scheduled": true,
+  "started_at": "2024-10-21T20:00:00+00:00",
+  "ended_at": "2024-10-23T00:00:00+00:00",
+  "duration_minutes": 1680.0,
+  "url": "https://stspg.io/50bgdw28313p",
+  "raw_timestamp": null,
+  "extra": {
+   "status": "completed"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_maintenance",
+  "event_id": "20lvgzw1zp8c",
+  "title": "Scheduled Maintenance: Coinbase.com",
+  "impact": "maintenance",
+  "scheduled": true,
+  "started_at": "2024-10-26T15:30:00+00:00",
+  "ended_at": "2024-10-26T18:00:00+00:00",
+  "duration_minutes": 150.0,
+  "url": "https://stspg.io/mmb1cy67fd91",
+  "raw_timestamp": null,
+  "extra": {
+   "status": "completed"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "cxndls64mwzf",
+  "title": "Coinbase Degraded Performance",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2024-10-31T23:20:00+00:00",
+  "ended_at": "2024-11-01T01:28:00+00:00",
+  "duration_minutes": 128.0,
+  "url": "https://status.coinbase.com/incidents/cxndls64mwzf",
+  "raw_timestamp": "Oct 31, 16:20 - 18:28 PDT",
+  "extra": {
+   "month": "2024-October"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_maintenance",
+  "event_id": "kz5pwbdvr4sp",
+  "title": "Cosmos Network Upgrade",
+  "impact": "maintenance",
+  "scheduled": true,
+  "started_at": "2024-11-06T13:00:00+00:00",
+  "ended_at": "2024-11-06T17:00:00+00:00",
+  "duration_minutes": 240.0,
+  "url": "https://stspg.io/r7twpj006b12",
+  "raw_timestamp": null,
+  "extra": {
+   "status": "completed"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "198xtqp3sjbh",
+  "title": "Degraded Performance - Trading",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2024-11-13T00:03:00+00:00",
+  "ended_at": "2024-11-13T01:04:00+00:00",
+  "duration_minutes": 61.0,
+  "url": "https://status.coinbase.com/incidents/198xtqp3sjbh",
+  "raw_timestamp": "Nov 12, 16:03 - 17:04 PST",
+  "extra": {
+   "month": "2024-November"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_maintenance",
+  "event_id": "7d2f2rqxnn7g",
+  "title": "Planned Noble Network Upgrade",
+  "impact": "maintenance",
+  "scheduled": true,
+  "started_at": "2024-11-13T14:30:00+00:00",
+  "ended_at": "2024-11-13T18:30:00+00:00",
+  "duration_minutes": 240.0,
+  "url": "https://stspg.io/m8254ytz3706",
+  "raw_timestamp": null,
+  "extra": {
+   "status": "completed"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "n4j8g53mg9t7",
+  "title": "Interac outage",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2024-12-02T18:47:00+00:00",
+  "ended_at": "2024-12-03T10:53:00+00:00",
+  "duration_minutes": 966.0,
+  "url": "https://status.coinbase.com/incidents/n4j8g53mg9t7",
+  "raw_timestamp": "Dec 2, 10:47 - Dec 3, 02:53 PST",
+  "extra": {
+   "month": "2024-December"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_maintenance",
+  "event_id": "rrfb8jvwxrk7",
+  "title": "Scheduled Upgrade: Coinbase.com",
+  "impact": "maintenance",
+  "scheduled": true,
+  "started_at": "2024-12-17T05:00:00+00:00",
+  "ended_at": "2024-12-17T06:30:00+00:00",
+  "duration_minutes": 90.0,
+  "url": "https://stspg.io/tgzx2p62m97d",
+  "raw_timestamp": null,
+  "extra": {
+   "status": "completed"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "957bn2nrhmgn",
+  "title": "Coinbase Wallet Degraded Performance",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2024-12-19T22:17:00+00:00",
+  "ended_at": "2024-12-20T00:01:00+00:00",
+  "duration_minutes": 104.0,
+  "url": "https://status.coinbase.com/incidents/957bn2nrhmgn",
+  "raw_timestamp": "Dec 19, 14:17 - 16:01 PST",
+  "extra": {
+   "month": "2024-December"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "41mt8x5ctdzd",
+  "title": "Degraded performance",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2025-01-09T23:35:00+00:00",
+  "ended_at": "2025-01-10T01:34:00+00:00",
+  "duration_minutes": 119.0,
+  "url": "https://status.coinbase.com/incidents/41mt8x5ctdzd",
+  "raw_timestamp": "Jan 9, 15:35 - 17:34 PST",
+  "extra": {
+   "month": "2025-January"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "402xfsr972lv",
+  "title": "Degraded Perfomance Due to Paypal outage",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2025-02-03T22:55:00+00:00",
+  "ended_at": "2025-02-03T22:58:00+00:00",
+  "duration_minutes": 3.0,
+  "url": "https://status.coinbase.com/incidents/402xfsr972lv",
+  "raw_timestamp": "Feb 3, 14:55 - 14:58 PST",
+  "extra": {
+   "month": "2025-February"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_maintenance",
+  "event_id": "z3tqzpz3fc13",
+  "title": "Scheduled network upgrade ZetaChain",
+  "impact": "maintenance",
+  "scheduled": true,
+  "started_at": "2025-02-07T20:00:00+00:00",
+  "ended_at": "2025-02-07T20:15:00+00:00",
+  "duration_minutes": 15.0,
+  "url": "https://stspg.io/lw1gdnxkkv85",
+  "raw_timestamp": null,
+  "extra": {
+   "status": "completed"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_maintenance",
+  "event_id": "vrl6wzpbb2jm",
+  "title": "Scheduled network maintenance Osmosis Network",
+  "impact": "maintenance",
+  "scheduled": true,
+  "started_at": "2025-02-11T17:45:00+00:00",
+  "ended_at": "2025-02-11T18:45:00+00:00",
+  "duration_minutes": 60.0,
+  "url": "https://stspg.io/z0qdw46w98lt",
+  "raw_timestamp": null,
+  "extra": {
+   "status": "completed"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_maintenance",
+  "event_id": "35c4h62btch4",
+  "title": "Scheduled network upgrade Osmosis Network",
+  "impact": "maintenance",
+  "scheduled": true,
+  "started_at": "2025-02-11T19:05:00+00:00",
+  "ended_at": "2025-02-11T22:05:00+00:00",
+  "duration_minutes": 180.0,
+  "url": "https://stspg.io/c0l7pk52f95s",
+  "raw_timestamp": null,
+  "extra": {
+   "status": "completed"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_maintenance",
+  "event_id": "jhh8fqz0t2m4",
+  "title": "Scheduled Network Maintenance - Osmosis Network",
+  "impact": "maintenance",
+  "scheduled": true,
+  "started_at": "2025-02-19T21:00:00+00:00",
+  "ended_at": "2025-02-20T02:00:00+00:00",
+  "duration_minutes": 300.0,
+  "url": "https://stspg.io/3xs4gtr9yyhk",
+  "raw_timestamp": null,
+  "extra": {
+   "status": "completed"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "x80jjyq1wgp6",
+  "title": "Degraded Performance -  Login",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2025-03-07T16:45:00+00:00",
+  "ended_at": "2025-03-07T17:01:00+00:00",
+  "duration_minutes": 16.0,
+  "url": "https://status.coinbase.com/incidents/x80jjyq1wgp6",
+  "raw_timestamp": "Mar 7, 08:45 - 09:01 PST",
+  "extra": {
+   "month": "2025-March"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_maintenance",
+  "event_id": "xdyfl0l996m0",
+  "title": "Celo Network Upgrade",
+  "impact": "maintenance",
+  "scheduled": true,
+  "started_at": "2025-03-26T02:47:00+00:00",
+  "ended_at": "2025-03-29T02:47:00+00:00",
+  "duration_minutes": 4320.0,
+  "url": "https://stspg.io/cfm4zndk1xtb",
+  "raw_timestamp": null,
+  "extra": {
+   "status": "completed"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_maintenance",
+  "event_id": "b5tgw4glkhr0",
+  "title": "Cosmos Network Upgrade",
+  "impact": "maintenance",
+  "scheduled": true,
+  "started_at": "2025-03-26T13:28:00+00:00",
+  "ended_at": "2025-03-26T15:28:00+00:00",
+  "duration_minutes": 120.0,
+  "url": "https://stspg.io/0y7p4vgxmbq3",
+  "raw_timestamp": null,
+  "extra": {
+   "status": "completed"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "zwnwvh00mxkk",
+  "title": "Site Performance: Trading",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2025-03-30T09:58:00+00:00",
+  "ended_at": "2025-03-30T23:29:00+00:00",
+  "duration_minutes": 811.0,
+  "url": "https://status.coinbase.com/incidents/zwnwvh00mxkk",
+  "raw_timestamp": "Mar 30, 02:58 - 16:29 PDT",
+  "extra": {
+   "month": "2025-March"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "m2dc4d75hvjm",
+  "title": "Degraded Services",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2025-04-21T17:16:00+00:00",
+  "ended_at": "2025-04-21T17:55:00+00:00",
+  "duration_minutes": 39.0,
+  "url": "https://status.coinbase.com/incidents/m2dc4d75hvjm",
+  "raw_timestamp": "Apr 21, 10:16 - 10:55 PDT",
+  "extra": {
+   "month": "2025-April"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_maintenance",
+  "event_id": "kwskg17zx11f",
+  "title": "Standard Chartered Bank Scheduled Maintenance",
+  "impact": "maintenance",
+  "scheduled": true,
+  "started_at": "2025-04-26T12:00:00+00:00",
+  "ended_at": "2025-04-26T20:00:00+00:00",
+  "duration_minutes": 480.0,
+  "url": "https://stspg.io/hvc0v6xpvsjl",
+  "raw_timestamp": null,
+  "extra": {
+   "status": "completed"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_maintenance",
+  "event_id": "tmmbnl3h62rb",
+  "title": "Ethereum Network Upgrade",
+  "impact": "maintenance",
+  "scheduled": true,
+  "started_at": "2025-05-07T09:49:00+00:00",
+  "ended_at": "2025-05-07T11:49:00+00:00",
+  "duration_minutes": 120.0,
+  "url": "https://stspg.io/b05g87431j2z",
+  "raw_timestamp": null,
+  "extra": {
+   "status": "completed"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "9vvzbhvb0t8d",
+  "title": "Degraded performance",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2025-05-07T16:30:00+00:00",
+  "ended_at": "2025-05-07T16:56:00+00:00",
+  "duration_minutes": 26.0,
+  "url": "https://status.coinbase.com/incidents/9vvzbhvb0t8d",
+  "raw_timestamp": "May 7, 09:30 - 09:56 PDT",
+  "extra": {
+   "month": "2025-May"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "h9h22wk154rz",
+  "title": "Degraded Performance - Crypto-Backed Loans",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2025-05-09T14:52:00+00:00",
+  "ended_at": "2025-05-09T16:26:00+00:00",
+  "duration_minutes": 94.0,
+  "url": "https://status.coinbase.com/incidents/h9h22wk154rz",
+  "raw_timestamp": "May 9, 07:52 - 09:26 PDT",
+  "extra": {
+   "month": "2025-May"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "y7dly25gz9p6",
+  "title": "Degraded Performance - Coinbase Advanced",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2025-06-11T17:38:00+00:00",
+  "ended_at": "2025-06-11T18:33:00+00:00",
+  "duration_minutes": 55.0,
+  "url": "https://status.coinbase.com/incidents/y7dly25gz9p6",
+  "raw_timestamp": "Jun 11, 10:38 - 11:33 PDT",
+  "extra": {
+   "month": "2025-June"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_maintenance",
+  "event_id": "3k92d8gvwbdq",
+  "title": "Scheduled Maintenance- Crypto-Backed Loans",
+  "impact": "maintenance",
+  "scheduled": true,
+  "started_at": "2025-06-12T05:00:00+00:00",
+  "ended_at": "2025-06-12T07:00:00+00:00",
+  "duration_minutes": 120.0,
+  "url": "https://stspg.io/j4pcc3lccjpg",
+  "raw_timestamp": null,
+  "extra": {
+   "status": "completed"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_maintenance",
+  "event_id": "8lmqcngctswb",
+  "title": "Cosmos Network Upgrade",
+  "impact": "maintenance",
+  "scheduled": true,
+  "started_at": "2025-07-02T14:45:00+00:00",
+  "ended_at": "2025-07-02T16:45:00+00:00",
+  "duration_minutes": 120.0,
+  "url": "https://stspg.io/blzjw6fq1rvx",
+  "raw_timestamp": null,
+  "extra": {
+   "status": "completed"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_maintenance",
+  "event_id": "078xj7l3v1sc",
+  "title": "Scheduled network maintenance for Polygon Network",
+  "impact": "maintenance",
+  "scheduled": true,
+  "started_at": "2025-07-10T13:54:00+00:00",
+  "ended_at": "2025-07-10T14:54:00+00:00",
+  "duration_minutes": 60.0,
+  "url": "https://stspg.io/74gf2gz8k2bh",
+  "raw_timestamp": null,
+  "extra": {
+   "status": "completed"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "0lhzc54k3b1d",
+  "title": "ZEN Migration",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2025-07-16T17:30:00+00:00",
+  "ended_at": "2025-07-28T17:59:00+00:00",
+  "duration_minutes": 17309.0,
+  "url": "https://status.coinbase.com/incidents/0lhzc54k3b1d",
+  "raw_timestamp": "Jul 16, 10:30 - Jul 28, 10:59 PDT",
+  "extra": {
+   "month": "2025-July"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_maintenance",
+  "event_id": "w6bw4t2251nz",
+  "title": "Cosmos Network Upgrade",
+  "impact": "maintenance",
+  "scheduled": true,
+  "started_at": "2025-07-17T14:55:00+00:00",
+  "ended_at": "2025-07-17T15:55:00+00:00",
+  "duration_minutes": 60.0,
+  "url": "https://stspg.io/vdtj4zskqghn",
+  "raw_timestamp": null,
+  "extra": {
+   "status": "completed"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "bwz8hp05mxg2",
+  "title": "Degraded performance [Buy/Sell]",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2025-07-18T18:36:00+00:00",
+  "ended_at": "2025-07-21T20:17:00+00:00",
+  "duration_minutes": 4421.0,
+  "url": "https://status.coinbase.com/incidents/bwz8hp05mxg2",
+  "raw_timestamp": "Jul 18, 11:36 - Jul 21, 13:17 PDT",
+  "extra": {
+   "month": "2025-July"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_maintenance",
+  "event_id": "t0v1jmgw5v4q",
+  "title": "Scheduled network maintenance - Aleo Network",
+  "impact": "maintenance",
+  "scheduled": true,
+  "started_at": "2025-07-22T17:00:00+00:00",
+  "ended_at": "2025-07-22T18:00:00+00:00",
+  "duration_minutes": 60.0,
+  "url": "https://stspg.io/0pd3xq9yl6hk",
+  "raw_timestamp": null,
+  "extra": {
+   "status": "completed"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_maintenance",
+  "event_id": "dd025xx2drcy",
+  "title": "Scheduled network maintenance for Hedera Network",
+  "impact": "maintenance",
+  "scheduled": true,
+  "started_at": "2025-07-23T17:00:00+00:00",
+  "ended_at": "2025-07-23T18:00:00+00:00",
+  "duration_minutes": 60.0,
+  "url": "https://stspg.io/fchwdxvdj8qb",
+  "raw_timestamp": null,
+  "extra": {
+   "status": "completed"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_maintenance",
+  "event_id": "txz0w2fybk2q",
+  "title": "Scheduled network maintenance - Stacks Network",
+  "impact": "maintenance",
+  "scheduled": true,
+  "started_at": "2025-07-29T15:30:00+00:00",
+  "ended_at": "2025-07-29T16:30:00+00:00",
+  "duration_minutes": 60.0,
+  "url": "https://stspg.io/st7lx8ldw47h",
+  "raw_timestamp": null,
+  "extra": {
+   "status": "completed"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_maintenance",
+  "event_id": "fz0fntcvf74r",
+  "title": "Scheduled network maintenance - Stacks Network",
+  "impact": "maintenance",
+  "scheduled": true,
+  "started_at": "2025-07-29T17:05:00+00:00",
+  "ended_at": "2025-07-30T01:05:00+00:00",
+  "duration_minutes": 480.0,
+  "url": "https://stspg.io/p0tt7dd06xv8",
+  "raw_timestamp": null,
+  "extra": {
+   "status": "completed"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_maintenance",
+  "event_id": "c3x9v4xxgmty",
+  "title": "Postponed: Coinbase Scheduled Maintenance",
+  "impact": "maintenance",
+  "scheduled": true,
+  "started_at": "2025-08-02T14:00:00+00:00",
+  "ended_at": "2025-08-02T18:00:00+00:00",
+  "duration_minutes": 240.0,
+  "url": "https://stspg.io/7vhb2rsn62tm",
+  "raw_timestamp": null,
+  "extra": {
+   "status": "completed"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_maintenance",
+  "event_id": "dt9kcdmbblmk",
+  "title": "Scheduled network maintenance - Lightning Network",
+  "impact": "maintenance",
+  "scheduled": true,
+  "started_at": "2025-08-07T17:00:00+00:00",
+  "ended_at": "2025-08-07T19:00:00+00:00",
+  "duration_minutes": 120.0,
+  "url": "https://stspg.io/p9v8424trzpv",
+  "raw_timestamp": null,
+  "extra": {
+   "status": "completed"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_maintenance",
+  "event_id": "353q7b92n4wh",
+  "title": "Coinbase Scheduled Maintenance",
+  "impact": "maintenance",
+  "scheduled": true,
+  "started_at": "2025-08-19T00:00:00+00:00",
+  "ended_at": "2025-08-19T02:00:00+00:00",
+  "duration_minutes": 120.0,
+  "url": "https://stspg.io/wc6s5f27vgvv",
+  "raw_timestamp": null,
+  "extra": {
+   "status": "completed"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "8nccdbh9089n",
+  "title": "Degraded experience for Futures",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2025-08-19T16:36:00+00:00",
+  "ended_at": "2025-08-19T20:03:00+00:00",
+  "duration_minutes": 207.0,
+  "url": "https://status.coinbase.com/incidents/8nccdbh9089n",
+  "raw_timestamp": "Aug 19, 09:36 - 13:03 PDT",
+  "extra": {
+   "month": "2025-August"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "5d10zy8jzw9k",
+  "title": "Degraded Performance - Coinbase Advanced Trade",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2025-08-20T01:54:00+00:00",
+  "ended_at": "2025-08-20T03:59:00+00:00",
+  "duration_minutes": 125.0,
+  "url": "https://status.coinbase.com/incidents/5d10zy8jzw9k",
+  "raw_timestamp": "Aug 19, 18:54 - 20:59 PDT",
+  "extra": {
+   "month": "2025-August"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "9jkz28gb8k5d",
+  "title": "Degraded performance - Cloudflare Network Outage",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2025-08-21T19:06:00+00:00",
+  "ended_at": "2025-08-21T20:06:00+00:00",
+  "duration_minutes": 60.0,
+  "url": "https://status.coinbase.com/incidents/9jkz28gb8k5d",
+  "raw_timestamp": "Aug 21, 12:06 - 13:06 PDT",
+  "extra": {
+   "month": "2025-August"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "bxgbs8w23gt2",
+  "title": "Display issue - US Perpetuals Markets",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2025-09-05T01:30:00+00:00",
+  "ended_at": "2025-09-05T02:23:00+00:00",
+  "duration_minutes": 53.0,
+  "url": "https://status.coinbase.com/incidents/bxgbs8w23gt2",
+  "raw_timestamp": "Sep 4, 18:30 - 19:23 PDT",
+  "extra": {
+   "month": "2025-September"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_maintenance",
+  "event_id": "1ls998y4frbt",
+  "title": "Scheduled maintenance - Solana Network",
+  "impact": "maintenance",
+  "scheduled": true,
+  "started_at": "2025-09-11T00:00:00+00:00",
+  "ended_at": "2025-09-11T00:30:00+00:00",
+  "duration_minutes": 30.0,
+  "url": "https://stspg.io/wgwc55w6n05z",
+  "raw_timestamp": null,
+  "extra": {
+   "status": "completed"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "g4yrf62g7szc",
+  "title": "Degraded Performance Mobile",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2025-09-15T14:06:00+00:00",
+  "ended_at": "2025-09-16T01:28:00+00:00",
+  "duration_minutes": 682.0,
+  "url": "https://status.coinbase.com/incidents/g4yrf62g7szc",
+  "raw_timestamp": "Sep 15, 07:06 - 18:28 PDT",
+  "extra": {
+   "month": "2025-September"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_maintenance",
+  "event_id": "005l6c18pq2l",
+  "title": "Kusama Network Upgrade",
+  "impact": "maintenance",
+  "scheduled": true,
+  "started_at": "2025-10-06T19:00:00+00:00",
+  "ended_at": "2025-10-10T03:00:00+00:00",
+  "duration_minutes": 4800.0,
+  "url": "https://stspg.io/fdgf2fwcyqzf",
+  "raw_timestamp": null,
+  "extra": {
+   "status": "completed"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "fk4ynxlyhkhp",
+  "title": "Degraded performance - Crypto-Backed Loans",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2025-10-10T23:20:00+00:00",
+  "ended_at": "2025-10-11T00:40:00+00:00",
+  "duration_minutes": 80.0,
+  "url": "https://status.coinbase.com/incidents/fk4ynxlyhkhp",
+  "raw_timestamp": "Oct 10, 16:20 - 17:40 PDT",
+  "extra": {
+   "month": "2025-October"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "my24ttr8gqxn",
+  "title": "Degraded performance - Crypto-Backed Loans",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2025-10-20T15:30:00+00:00",
+  "ended_at": "2025-10-21T00:47:00+00:00",
+  "duration_minutes": 557.0,
+  "url": "https://status.coinbase.com/incidents/my24ttr8gqxn",
+  "raw_timestamp": "Oct 20, 08:30 - 17:47 PDT",
+  "extra": {
+   "month": "2025-October"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_maintenance",
+  "event_id": "pjlnyxz1q6c4",
+  "title": "Scheduled network maintenance - Flow Network",
+  "impact": "maintenance",
+  "scheduled": true,
+  "started_at": "2025-10-22T13:00:00+00:00",
+  "ended_at": "2025-10-22T15:00:00+00:00",
+  "duration_minutes": 120.0,
+  "url": "https://stspg.io/vjr55d75ry45",
+  "raw_timestamp": null,
+  "extra": {
+   "status": "completed"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_maintenance",
+  "event_id": "6ynmw9pydr7t",
+  "title": "Scheduled Maintenance: Coinbase.com",
+  "impact": "maintenance",
+  "scheduled": true,
+  "started_at": "2025-10-25T14:00:00+00:00",
+  "ended_at": "2025-10-25T18:00:00+00:00",
+  "duration_minutes": 240.0,
+  "url": "https://stspg.io/lftqr999jkq0",
+  "raw_timestamp": null,
+  "extra": {
+   "status": "completed"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_maintenance",
+  "event_id": "mthnkbff54ff",
+  "title": "Delayed Deposits and Withdrawals for Singapore",
+  "impact": "maintenance",
+  "scheduled": true,
+  "started_at": "2025-10-25T16:00:00+00:00",
+  "ended_at": "2025-10-26T03:00:00+00:00",
+  "duration_minutes": 660.0,
+  "url": "https://stspg.io/xtdkd7bvvwww",
+  "raw_timestamp": null,
+  "extra": {
+   "status": "completed"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_maintenance",
+  "event_id": "hppd84b7sk3h",
+  "title": "Scheduled network maintenance Akash Network",
+  "impact": "maintenance",
+  "scheduled": true,
+  "started_at": "2025-10-28T13:00:00+00:00",
+  "ended_at": "2025-10-28T21:00:00+00:00",
+  "duration_minutes": 480.0,
+  "url": "https://stspg.io/99nbgqbp4txm",
+  "raw_timestamp": null,
+  "extra": {
+   "status": "completed"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_maintenance",
+  "event_id": "c2wlff5vjlzv",
+  "title": "Polkadot Network Migration",
+  "impact": "maintenance",
+  "scheduled": true,
+  "started_at": "2025-11-03T21:00:00+00:00",
+  "ended_at": "2025-11-04T05:00:00+00:00",
+  "duration_minutes": 480.0,
+  "url": "https://stspg.io/h7qnxp7ml6fk",
+  "raw_timestamp": null,
+  "extra": {
+   "status": "completed"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "08sfz3nyjlqz",
+  "title": "Degraded performance",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2025-11-04T19:45:00+00:00",
+  "ended_at": "2025-11-04T21:28:00+00:00",
+  "duration_minutes": 103.0,
+  "url": "https://status.coinbase.com/incidents/08sfz3nyjlqz",
+  "raw_timestamp": "Nov 4, 11:45 - 13:28 PST",
+  "extra": {
+   "month": "2025-November"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_maintenance",
+  "event_id": "qxvl2n565k40",
+  "title": "Delayed Deposits and Withdrawals for Singapore",
+  "impact": "maintenance",
+  "scheduled": true,
+  "started_at": "2025-11-08T17:00:00+00:00",
+  "ended_at": "2025-11-08T22:00:00+00:00",
+  "duration_minutes": 300.0,
+  "url": "https://stspg.io/pdg665zsfjrl",
+  "raw_timestamp": null,
+  "extra": {
+   "status": "completed"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "kpgglsy8nlh1",
+  "title": "Degraded Performance - Perpetual Futures Trading",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2025-11-10T23:54:00+00:00",
+  "ended_at": "2025-11-11T00:05:00+00:00",
+  "duration_minutes": 11.0,
+  "url": "https://status.coinbase.com/incidents/kpgglsy8nlh1",
+  "raw_timestamp": "Nov 10, 15:54 - 16:05 PST",
+  "extra": {
+   "month": "2025-November"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "zz997wz5n07b",
+  "title": "US Futures - Degraded Performance",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2025-11-12T17:34:00+00:00",
+  "ended_at": "2025-11-12T21:04:00+00:00",
+  "duration_minutes": 210.0,
+  "url": "https://status.coinbase.com/incidents/zz997wz5n07b",
+  "raw_timestamp": "Nov 12, 09:34 - 13:04 PST",
+  "extra": {
+   "month": "2025-November"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "vh5kh7rw5lzd",
+  "title": "Degraded Performance - Login",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2025-11-18T13:40:00+00:00",
+  "ended_at": "2025-11-18T15:38:00+00:00",
+  "duration_minutes": 118.0,
+  "url": "https://status.coinbase.com/incidents/vh5kh7rw5lzd",
+  "raw_timestamp": "Nov 18, 05:40 - 07:38 PST",
+  "extra": {
+   "month": "2025-November"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_maintenance",
+  "event_id": "7zyz771szg05",
+  "title": "Transparency Update: Coinbase Executes Onchain Fund Migration",
+  "impact": "maintenance",
+  "scheduled": true,
+  "started_at": "2025-11-22T14:00:00+00:00",
+  "ended_at": "2025-11-23T14:00:00+00:00",
+  "duration_minutes": 1440.0,
+  "url": "https://stspg.io/n3zdz6zwnmxj",
+  "raw_timestamp": null,
+  "extra": {
+   "status": "completed"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "ttn9jt6l1fdr",
+  "title": "Degraded Performance for DEX, Borrow and Lend",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2025-11-28T02:48:00+00:00",
+  "ended_at": "2025-11-28T03:42:00+00:00",
+  "duration_minutes": 54.0,
+  "url": "https://status.coinbase.com/incidents/ttn9jt6l1fdr",
+  "raw_timestamp": "Nov 27, 18:48 - 19:42 PST",
+  "extra": {
+   "month": "2025-November"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "xsy80l3crl5x",
+  "title": "Polygon Network - Elevated Network Congestion",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2025-12-04T05:00:00+00:00",
+  "ended_at": "2025-12-04T07:45:00+00:00",
+  "duration_minutes": 165.0,
+  "url": "https://status.coinbase.com/incidents/xsy80l3crl5x",
+  "raw_timestamp": "Dec 3, 21:00 - 23:45 PST",
+  "extra": {
+   "month": "2025-December"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_maintenance",
+  "event_id": "7rxp88ns6flx",
+  "title": "Scheduled network maintenance - Axelar Network",
+  "impact": "maintenance",
+  "scheduled": true,
+  "started_at": "2025-12-08T09:30:00+00:00",
+  "ended_at": "2025-12-08T09:40:00+00:00",
+  "duration_minutes": 10.0,
+  "url": "https://stspg.io/xr970tpz4k85",
+  "raw_timestamp": null,
+  "extra": {
+   "status": "completed"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "48hnklzg7vdw",
+  "title": "Degraded Performance",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2026-01-07T22:27:00+00:00",
+  "ended_at": "2026-01-07T22:42:00+00:00",
+  "duration_minutes": 15.0,
+  "url": "https://status.coinbase.com/incidents/48hnklzg7vdw",
+  "raw_timestamp": "Jan 7, 14:27 - 14:42 PST",
+  "extra": {
+   "month": "2026-January"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_maintenance",
+  "event_id": "w4btfqtrhh4r",
+  "title": "Scheduled network maintenance - Cosmos Network",
+  "impact": "maintenance",
+  "scheduled": true,
+  "started_at": "2026-01-12T14:30:00+00:00",
+  "ended_at": "2026-01-12T16:30:00+00:00",
+  "duration_minutes": 120.0,
+  "url": "https://stspg.io/0ylz2nh9m24l",
+  "raw_timestamp": null,
+  "extra": {
+   "status": "completed"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_maintenance",
+  "event_id": "nvbz9n60x5dw",
+  "title": "Scheduled network maintenance - Story Network (IP)",
+  "impact": "maintenance",
+  "scheduled": true,
+  "started_at": "2026-01-14T23:30:00+00:00",
+  "ended_at": "2026-01-17T11:30:00+00:00",
+  "duration_minutes": 3600.0,
+  "url": "https://stspg.io/mqsxrnnfyrk8",
+  "raw_timestamp": null,
+  "extra": {
+   "status": "completed"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "g570dg32qxnp",
+  "title": "Degraded performance - Lend and Borrow",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2026-01-17T23:23:00+00:00",
+  "ended_at": "2026-01-17T23:51:00+00:00",
+  "duration_minutes": 28.0,
+  "url": "https://status.coinbase.com/incidents/g570dg32qxnp",
+  "raw_timestamp": "Jan 17, 15:23 - 15:51 PST",
+  "extra": {
+   "month": "2026-January"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_maintenance",
+  "event_id": "bm1ds0fgsn4g",
+  "title": "Delayed Deposits and Withdrawals for Singapore",
+  "impact": "maintenance",
+  "scheduled": true,
+  "started_at": "2026-01-24T16:00:00+00:00",
+  "ended_at": "2026-01-24T21:00:00+00:00",
+  "duration_minutes": 300.0,
+  "url": "https://stspg.io/db742xy5ptzx",
+  "raw_timestamp": null,
+  "extra": {
+   "status": "completed"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "szwcvkp3072s",
+  "title": "Degraded performance - Price Charts",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2026-01-25T19:10:00+00:00",
+  "ended_at": "2026-01-25T20:43:00+00:00",
+  "duration_minutes": 93.0,
+  "url": "https://status.coinbase.com/incidents/szwcvkp3072s",
+  "raw_timestamp": "Jan 25, 11:10 - 12:43 PST",
+  "extra": {
+   "month": "2026-January"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "prgytllmkp4z",
+  "title": "Degraded Performance - Dex, Borrow and Lend",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2026-01-27T00:07:00+00:00",
+  "ended_at": "2026-01-27T05:52:00+00:00",
+  "duration_minutes": 345.0,
+  "url": "https://status.coinbase.com/incidents/prgytllmkp4z",
+  "raw_timestamp": "Jan 26, 16:07 - 21:52 PST",
+  "extra": {
+   "month": "2026-January"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_maintenance",
+  "event_id": "3jtv2jxw5vm2",
+  "title": "Scheduled Maintenance - Crypto-Backed Loans",
+  "impact": "maintenance",
+  "scheduled": true,
+  "started_at": "2026-02-18T08:00:00+00:00",
+  "ended_at": "2026-02-18T09:00:00+00:00",
+  "duration_minutes": 60.0,
+  "url": "https://stspg.io/wlp43hmxb0r5",
+  "raw_timestamp": null,
+  "extra": {
+   "status": "completed"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_maintenance",
+  "event_id": "mgwvs9ktndhv",
+  "title": "Cosmos Network Upgrade",
+  "impact": "maintenance",
+  "scheduled": true,
+  "started_at": "2026-02-18T13:00:00+00:00",
+  "ended_at": "2026-02-18T15:00:00+00:00",
+  "duration_minutes": 120.0,
+  "url": "https://stspg.io/mggpsytd8jpf",
+  "raw_timestamp": null,
+  "extra": {
+   "status": "completed"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "60qgpmrhdqyw",
+  "title": "Degraded Performance - DEX Trading",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2026-02-18T21:12:00+00:00",
+  "ended_at": "2026-02-19T08:03:00+00:00",
+  "duration_minutes": 651.0,
+  "url": "https://status.coinbase.com/incidents/60qgpmrhdqyw",
+  "raw_timestamp": "Feb 18, 13:12 - Feb 19, 00:03 PST",
+  "extra": {
+   "month": "2026-February"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "wfvwrp9h6n3d",
+  "title": "Site Performance - Lend, Borrow, and DEX",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2026-02-27T17:03:00+00:00",
+  "ended_at": "2026-02-27T17:54:00+00:00",
+  "duration_minutes": 51.0,
+  "url": "https://status.coinbase.com/incidents/wfvwrp9h6n3d",
+  "raw_timestamp": "Feb 27, 09:03 - 09:54 PST",
+  "extra": {
+   "month": "2026-February"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "0hzd71bl4bnz",
+  "title": "Site Performance - Search",
+  "impact": "major",
+  "scheduled": null,
+  "started_at": "2026-03-06T01:41:00+00:00",
+  "ended_at": "2026-03-06T01:55:00+00:00",
+  "duration_minutes": 14.0,
+  "url": "https://status.coinbase.com/incidents/0hzd71bl4bnz",
+  "raw_timestamp": "Mar 5, 17:41 - 17:55 PST",
+  "extra": {
+   "month": "2026-March"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "l2kcv3zz9g3h",
+  "title": "Display Issue - Asset Balances",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2026-03-08T20:23:00+00:00",
+  "ended_at": "2026-03-09T00:06:00+00:00",
+  "duration_minutes": 223.0,
+  "url": "https://status.coinbase.com/incidents/l2kcv3zz9g3h",
+  "raw_timestamp": "Mar 8, 13:23 - 17:06 PDT",
+  "extra": {
+   "month": "2026-March"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "h4cs33dfr1nk",
+  "title": "Degraded Performance - Advanced Trade API",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2026-03-18T03:28:00+00:00",
+  "ended_at": "2026-03-18T04:38:00+00:00",
+  "duration_minutes": 70.0,
+  "url": "https://status.coinbase.com/incidents/h4cs33dfr1nk",
+  "raw_timestamp": "Mar 17, 20:28 - 21:38 PDT",
+  "extra": {
+   "month": "2026-March"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "288xsbxr01md",
+  "title": "Degraded Performance - Trading",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2026-03-20T02:22:00+00:00",
+  "ended_at": "2026-03-20T02:26:00+00:00",
+  "duration_minutes": 4.0,
+  "url": "https://status.coinbase.com/incidents/288xsbxr01md",
+  "raw_timestamp": "Mar 19, 19:22 - 19:26 PDT",
+  "extra": {
+   "month": "2026-March"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "kpwfpsf8mgwf",
+  "title": "Degraded Performance for DEX, Borrow and Lend",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2026-03-25T20:20:00+00:00",
+  "ended_at": "2026-03-25T21:12:00+00:00",
+  "duration_minutes": 52.0,
+  "url": "https://status.coinbase.com/incidents/kpwfpsf8mgwf",
+  "raw_timestamp": "Mar 25, 13:20 - 14:12 PDT",
+  "extra": {
+   "month": "2026-March"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_maintenance",
+  "event_id": "q1c4mqxqtrct",
+  "title": "SEI Migration",
+  "impact": "maintenance",
+  "scheduled": true,
+  "started_at": "2026-04-06T15:55:00+00:00",
+  "ended_at": "2026-04-08T15:55:00+00:00",
+  "duration_minutes": 2880.0,
+  "url": "https://stspg.io/xt6ydstykwnv",
+  "raw_timestamp": null,
+  "extra": {
+   "status": "completed"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "9w17mp897s1j",
+  "title": "Site Performance",
+  "impact": "critical",
+  "scheduled": null,
+  "started_at": "2026-04-15T21:25:00+00:00",
+  "ended_at": "2026-04-15T22:16:00+00:00",
+  "duration_minutes": 51.0,
+  "url": "https://status.coinbase.com/incidents/9w17mp897s1j",
+  "raw_timestamp": "Apr 15, 14:25 - 15:16 PDT",
+  "extra": {
+   "month": "2026-April"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "m8k594n8j76m",
+  "title": "Degraded Performance - Trading and Portfolio",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2026-04-22T18:04:00+00:00",
+  "ended_at": "2026-04-22T18:22:00+00:00",
+  "duration_minutes": 18.0,
+  "url": "https://status.coinbase.com/incidents/m8k594n8j76m",
+  "raw_timestamp": "Apr 22, 11:04 - 11:22 PDT",
+  "extra": {
+   "month": "2026-April"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_maintenance",
+  "event_id": "2xd011k3d01t",
+  "title": "Ronin (RONIN) Network Migration",
+  "impact": "maintenance",
+  "scheduled": true,
+  "started_at": "2026-05-01T01:00:00+00:00",
+  "ended_at": "2026-05-12T04:00:00+00:00",
+  "duration_minutes": 16020.0,
+  "url": "https://stspg.io/540fkgybpczc",
+  "raw_timestamp": null,
+  "extra": {
+   "status": "completed"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "frg5wqm113dh",
+  "title": "Degraded Performance",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2026-05-08T00:56:00+00:00",
+  "ended_at": "2026-05-08T09:28:00+00:00",
+  "duration_minutes": 512.0,
+  "url": "https://status.coinbase.com/incidents/frg5wqm113dh",
+  "raw_timestamp": "May 7, 17:56 - May 8, 02:28 PDT",
+  "extra": {
+   "month": "2026-May"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "fmwsb60kvwc2",
+  "title": "Degraded Performance - API Trading",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2026-05-08T22:36:00+00:00",
+  "ended_at": "2026-05-08T23:06:00+00:00",
+  "duration_minutes": 30.0,
+  "url": "https://status.coinbase.com/incidents/fmwsb60kvwc2",
+  "raw_timestamp": "May 8, 15:36 - 16:06 PDT",
+  "extra": {
+   "month": "2026-May"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "lm9w7lx4shtv",
+  "title": "Degraded Performance - Mobile App",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2026-05-09T16:31:00+00:00",
+  "ended_at": "2026-05-09T17:20:00+00:00",
+  "duration_minutes": 49.0,
+  "url": "https://status.coinbase.com/incidents/lm9w7lx4shtv",
+  "raw_timestamp": "May 9, 09:31 - 10:20 PDT",
+  "extra": {
+   "month": "2026-May"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "ntyj87lkbp21",
+  "title": "Degraded Performance - INTX Price Charts on Web",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2026-05-10T15:38:00+00:00",
+  "ended_at": "2026-05-10T16:46:00+00:00",
+  "duration_minutes": 68.0,
+  "url": "https://status.coinbase.com/incidents/ntyj87lkbp21",
+  "raw_timestamp": "May 10, 08:38 - 09:46 PDT",
+  "extra": {
+   "month": "2026-May"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "05mhsgjjj7jd",
+  "title": "Degraded Performance - Coinbase.com Web Access",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2026-05-12T18:47:00+00:00",
+  "ended_at": "2026-05-12T19:00:00+00:00",
+  "duration_minutes": 13.0,
+  "url": "https://status.coinbase.com/incidents/05mhsgjjj7jd",
+  "raw_timestamp": "May 12, 11:47 - 12:00 PDT",
+  "extra": {
+   "month": "2026-May"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_maintenance",
+  "event_id": "gz60fvp9t0tw",
+  "title": "Scheduled System Upgrade \u2014 May 23",
+  "impact": "maintenance",
+  "scheduled": true,
+  "started_at": "2026-05-23T19:00:00+00:00",
+  "ended_at": "2026-05-23T19:30:00+00:00",
+  "duration_minutes": 30.0,
+  "url": "https://stspg.io/sb4ms22252h3",
+  "raw_timestamp": null,
+  "extra": {
+   "status": "completed"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "8lrmrlw9cqhj",
+  "title": "Site Performance - Lending and Borrowing",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2026-05-23T22:49:00+00:00",
+  "ended_at": "2026-05-23T23:11:00+00:00",
+  "duration_minutes": 22.0,
+  "url": "https://status.coinbase.com/incidents/8lrmrlw9cqhj",
+  "raw_timestamp": "May 23, 15:49 - 16:11 PDT",
+  "extra": {
+   "month": "2026-May"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_history",
+  "event_id": "f9dbhbxgh8zg",
+  "title": "Degraded performance - Coinbase.com and Mobile App",
+  "impact": "minor",
+  "scheduled": null,
+  "started_at": "2026-05-28T14:48:00+00:00",
+  "ended_at": "2026-05-28T15:42:00+00:00",
+  "duration_minutes": 54.0,
+  "url": "https://status.coinbase.com/incidents/f9dbhbxgh8zg",
+  "raw_timestamp": "May 28, 07:48 - 08:42 PDT",
+  "extra": {
+   "month": "2026-May"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_api",
+  "event_id": "rv3ly6dhr7vs",
+  "title": "Site Performance",
+  "impact": "minor",
+  "scheduled": false,
+  "started_at": "2026-06-10T01:35:26+00:00",
+  "ended_at": "2026-06-10T01:43:57.796000+00:00",
+  "duration_minutes": 8.53,
+  "url": "https://stspg.io/8zj5n97tk3tw",
+  "raw_timestamp": null,
+  "extra": {
+   "status": "resolved",
+   "components": [
+    "Coinbase - Website"
+   ],
+   "update_count": 4
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_maintenance",
+  "event_id": "nkj8gnkh1vpj",
+  "title": "Scheduled Maintenance - Retail Advanced Trade",
+  "impact": "maintenance",
+  "scheduled": true,
+  "started_at": "2026-06-13T18:00:00+00:00",
+  "ended_at": "2026-06-13T18:30:00+00:00",
+  "duration_minutes": 30.0,
+  "url": "https://stspg.io/y7h95r615cnn",
+  "raw_timestamp": null,
+  "extra": {
+   "status": "completed"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_api",
+  "event_id": "3plp41wjb1zv",
+  "title": "Degraded Performance - Advanced Trade Market Orders",
+  "impact": "minor",
+  "scheduled": false,
+  "started_at": "2026-06-19T16:34:11.638000+00:00",
+  "ended_at": "2026-06-19T17:45:25.358000+00:00",
+  "duration_minutes": 71.23,
+  "url": "https://stspg.io/w7kzbpyr7rzx",
+  "raw_timestamp": null,
+  "extra": {
+   "status": "resolved",
+   "components": [
+    "Coinbase - Advanced Trade"
+   ],
+   "update_count": 5
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_maintenance",
+  "event_id": "47lx805876jb",
+  "title": "Scheduled Bank Maintenance - India (INR)",
+  "impact": "maintenance",
+  "scheduled": true,
+  "started_at": "2026-07-05T18:30:00+00:00",
+  "ended_at": "2026-07-05T22:30:00+00:00",
+  "duration_minutes": 240.0,
+  "url": "https://stspg.io/cdyhgb14tghz",
+  "raw_timestamp": null,
+  "extra": {
+   "status": "completed"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_api",
+  "event_id": "vb5xpmg6jyg2",
+  "title": "Site Performance - Prediction Markets Trading",
+  "impact": "minor",
+  "scheduled": false,
+  "started_at": "2026-07-09T10:30:30.620000+00:00",
+  "ended_at": "2026-07-09T10:49:18.488000+00:00",
+  "duration_minutes": 18.8,
+  "url": "https://stspg.io/qf6pl3cbgnq4",
+  "raw_timestamp": null,
+  "extra": {
+   "status": "resolved",
+   "components": [
+    "Coinbase - Website",
+    "Coinbase - Mobile"
+   ],
+   "update_count": 2
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_maintenance",
+  "event_id": "dnh04bt6xcm8",
+  "title": "Injective (INJ) Migration",
+  "impact": "maintenance",
+  "scheduled": true,
+  "started_at": "2026-07-20T07:00:00+00:00",
+  "ended_at": "2026-07-22T07:00:00+00:00",
+  "duration_minutes": 2880.0,
+  "url": "https://stspg.io/ymq5bwtxjc0z",
+  "raw_timestamp": null,
+  "extra": {
+   "status": "completed"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_api",
+  "event_id": "p5m4tfpxcppz",
+  "title": "Site Performance - Search",
+  "impact": "major",
+  "scheduled": false,
+  "started_at": "2026-07-20T13:45:05.109000+00:00",
+  "ended_at": "2026-07-20T14:51:41.862000+00:00",
+  "duration_minutes": 66.61,
+  "url": "https://stspg.io/ynt0ffv0ff0d",
+  "raw_timestamp": null,
+  "extra": {
+   "status": "resolved",
+   "components": [
+    "Coinbase - Website",
+    "Coinbase - Mobile"
+   ],
+   "update_count": 3
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_api",
+  "event_id": "3kt78s3mxkn4",
+  "title": "Degraded Performance - Webhook Service",
+  "impact": "minor",
+  "scheduled": false,
+  "started_at": "2026-07-22T03:48:28.578000+00:00",
+  "ended_at": "2026-07-22T06:07:33.661000+00:00",
+  "duration_minutes": 139.08,
+  "url": "https://stspg.io/l01wv79djdqt",
+  "raw_timestamp": null,
+  "extra": {
+   "status": "resolved",
+   "components": [
+    "Webhooks"
+   ],
+   "update_count": 3
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_maintenance",
+  "event_id": "k98bcltnw0mp",
+  "title": "LCX Migration",
+  "impact": "maintenance",
+  "scheduled": true,
+  "started_at": "2026-07-27T07:00:00+00:00",
+  "ended_at": "2026-07-30T07:00:00+00:00",
+  "duration_minutes": 4320.0,
+  "url": "https://stspg.io/cbfmf8d5x7cj",
+  "raw_timestamp": null,
+  "extra": {
+   "status": "completed"
+  }
+ },
+ {
+  "source": "coinbase",
+  "method": "statuspage_maintenance",
+  "event_id": "9h5nsb9zjlzd",
+  "title": "Across Protocol (ACX) Token Changes",
+  "impact": "maintenance",
+  "scheduled": true,
+  "started_at": "2026-07-28T07:00:00+00:00",
+  "ended_at": "2026-08-04T05:00:00+00:00",
+  "duration_minutes": 9960.0,
+  "url": "https://stspg.io/0pf98kmgnsnf",
+  "raw_timestamp": null,
+  "extra": {
+   "status": "completed"
+  }
+ }
+]

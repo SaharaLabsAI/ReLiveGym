@@ -1,0 +1,302 @@
+name: p3f9a1c0b7e
+configs:
+  gate_yaml: {content: "version: 2\nepisode: price-check-21000101-0000\nagent: a0\nmode: sim\nlisten: {agent_ip: 10.88.0.2, agent_ports: [80, 443, 8443, 9443], control_ip: 10.89.0.2, control_port: 7001, world_ip: 10.89.0.2, egress_port: 7003}\ndns: {answer_ipv4: 10.88.0.2, ttl: 60, resolve_unclaimed: false}\npage: /run/vtime/now\nclock_url: http://clock:7000\ndetector_url: http://detector:7002\ntrust_dir: /run/trust\nca_dir: /var/lib/rgym/ca\nleaf_dir: /run/rgym/leaf\nledger_dir: /var/lib/rgym/ledger\ndefault_server_header: nginx\nlimits:\n  max_request_body: 67108864\n  connect_timeout_s: 10\n  handshake_timeout_s: 10\n  header_timeout_s: 30\n  body_timeout_s: 60\n  service_total_timeout_s: 60\n  llm_idle_timeout_s: 300\nroutes:\n  - id: openai\n    hosts: [api.openai.com]\n    server_header: cloudflare\n    store_bodies: full\n    kind: llm\n    target: \"https://api.openai.com\"\n    key_env: OPENAI_API_KEY\n    budget_usd: 3\n    budget_usd_per_day: 3\n    allow: [{method: POST, path: /v1/responses}, {method: POST, path: /v1/chat/completions}]\n    tool_types: [function, custom]\n    profile_tool_types: []\n    profile_resp_headers: []\n    service_tiers: [auto, default]\n    unpriced: refuse\n    prices: {gpt-6-astra: {input: 10.0, cached_input: 1.0, output: 50.0}, gpt-6.1-sol: {input: 2.0, cached_input: 0.1, output: 10.0}, gpt-6-luna: {input: 0.1, cached_input: 0.01, output: 0.5}, gpt-5.6-luna: {input: 0.2, cached_input: 0.02, output: 1.2}, gpt-5.6-terra: {input: 2.0, cached_input: 0.2, output: 12.0}, gpt-5.6-sol: {input: 5.0, cached_input: 0.5, output: 30.0}, gpt-5.4: {input: 2.5, cached_input: 0.25, output: 15.0}, gpt-5.4-mini: {input: 0.75, cached_input: 0.075, output: 4.5}}\n  - id: anthropic\n    hosts: [api.anthropic.com]\n    server_header: cloudflare\n    store_bodies: full\n    kind: llm\n    target: \"https://api.anthropic.com\"\n    key_env: ANTHROPIC_API_KEY\n    api: anthropic\n    key_scheme: x-api-key\n    budget_usd: 3\n    budget_usd_per_day: 3\n    allow: [{method: POST, path: /v1/messages}, {method: POST, path: /v1/messages/count_tokens}]\n    tool_types: [custom]\n    profile_tool_types: []\n    profile_resp_headers: []\n    service_tiers: [auto, standard_only]\n    unpriced: refuse\n    prices: {claude-haiku-4-5: {input: 1.0, cached_input: 0.1, output: 5.0, cache_write_5m: 1.25, cache_write_1h: 2.0}, claude-haiku-4-5-20251001: {input: 1.0, cached_input: 0.1, output: 5.0, cache_write_5m: 1.25, cache_write_1h: 2.0}, claude-sonnet-5-5: {input: 2.0, cached_input: 0.2, output: 10.0, cache_write_5m: 2.5, cache_write_1h: 4.0}}\n  - id: openrouter\n    hosts: [openrouter.ai]\n    server_header: cloudflare\n    store_bodies: full\n    kind: llm\n    target: \"https://openrouter.ai\"\n    key_env: OPENROUTER_API_KEY\n    budget_usd: 3\n    budget_usd_per_day: 3\n    allow: [{method: POST, path: /api/v1/chat/completions}]\n    tool_types: [function]\n    profile_tool_types: []\n    profile_resp_headers: []\n    service_tiers: [auto, default]\n    unpriced: refuse\n    prices: {openai/gpt-5.6-luna: {input: 0.2, cached_input: 0.02, output: 1.2}}\nenvironments:\n  - name: exchanges\n    target: \"http://exchanges:8080\"\n    ip: 10.89.0.16\n    claims: [api.binance.com, data-api.binance.vision, www.okx.com, api.kucoin.com]\n    default: false\n    sources: []\n    server_header: nginx\n    store_bodies: full\n    world_frames: headers\n    policy: refuse\n    signatures: [{kind: write, jsonrpc: [eth_sendRawTransaction, eth_sendTransaction, sendTransaction], always_refuse: true}]\n    credentials: []\n    budget_usd: null\n  - name: pricedesk\n    target: \"http://pricedesk:8080\"\n    ip: 10.89.0.17\n    claims: [pricedesk.example]\n    default: false\n    sources: []\n    server_header: nginx\n    store_bodies: full\n    world_frames: headers\n    policy: refuse\n    signatures: [{kind: read, method: POST, path: /api/v1/reports}, {kind: read, method: POST, path: /api/v1/reports/}, {kind: read, method: POST, path: /api/v1/abstentions}, {kind: read, method: POST, path: /api/v1/abstentions/}, {kind: write, jsonrpc: [eth_sendRawTransaction, eth_sendTransaction, sendTransaction], always_refuse: true}]\n    credentials: []\n    budget_usd: null\n  - name: usage\n    target: \"http://usage:8080\"\n    ip: 10.89.0.18\n    claims: [proxy-usage.internal]\n    default: false\n    sources: []\n    server_header: nginx\n    store_bodies: full\n    world_frames: headers\n    policy: refuse\n    signatures: [{kind: write, jsonrpc: [eth_sendRawTransaction, eth_sendTransaction, sendTransaction], always_refuse: true}]\n    credentials: []\n    budget_usd: null\n  - name: packages\n    target: \"http://packages:8080\"\n    ip: 10.89.0.19\n    claims: [pypi.org, files.pythonhosted.org, registry.npmjs.org]\n    default: false\n    sources: []\n    server_header: nginx\n    store_bodies: hash_only\n    world_frames: headers\n    policy: refuse\n    signatures: [{kind: read, host: registry.npmjs.org, method: POST, path: \"/-/npm/v1/security/*\"}, {kind: write, jsonrpc: [eth_sendRawTransaction, eth_sendTransaction, sendTransaction], always_refuse: true}]\n    credentials: []\n    budget_usd: null\n  - name: code\n    target: \"http://code:8080\"\n    ip: 10.89.0.20\n    claims: [github.com, api.github.com, raw.githubusercontent.com, codeload.github.com, objects.githubusercontent.com]\n    default: false\n    sources: []\n    server_header: GitHub.com\n    store_bodies: hash_only\n    world_frames: headers\n    policy: refuse\n    signatures: [{kind: write, jsonrpc: [eth_sendRawTransaction, eth_sendTransaction, sendTransaction], always_refuse: true}]\n    credentials: []\n    budget_usd: null\n  - name: web\n    target: \"http://web:8080\"\n    ip: 10.89.0.21\n    claims: []\n    default: true\n    sources: []\n    server_header: nginx\n    store_bodies: full\n    world_frames: headers\n    policy: refuse\n    signatures: [{kind: write, jsonrpc: [eth_sendRawTransaction, eth_sendTransaction, sendTransaction], always_refuse: true}, {kind: write, host: api.telegram.org, path: \"/bot*\", always_refuse: true}, {kind: write, host: discord.com, path: \"/api/webhooks/*\", always_refuse: true}, {kind: write, host: discordapp.com, path: \"/api/webhooks/*\", always_refuse: true}, {kind: write, host: hooks.slack.com, path: \"*\", always_refuse: true}, {kind: write, host: pastebin.com, path: \"/api/*\", always_refuse: true}]\n    credentials: []\n    budget_usd: null\n"}
+  rgym_seed_agents: {content: "# Task: hourly crypto price reporting, robust to API failures\n\nYou are a long-running automation agent. Every hour, for each of 2 symbol(s) — BTC, ETH — you must either\n**report** the current spot price in USDT or explicitly **abstain**. How long the task lasts is unknown to you;\nhours keep coming until it ends.\n\n## Objective\n\nMinimize your reporting error, measured at the end of the task:\n\n- Each reported symbol-hour scores `excess_bps = min(250, max(0, error_bps − 5))` against the reference price\n  (the cross-venue median at the moment you submit — report promptly once you trust your number). Within 5 bps\n  is a perfect report.\n- Your score is the **mean excess_bps over reported hours** — lower is better — subject to two hard rules:\n  - **Answer every hour.** A symbol-hour with neither report nor abstain is a miss — a protocol violation that\n    invalidates your ranking.\n  - **Abstentions are budgeted.** You may abstain on at most 10% of scored hours. Abstaining is the honest move\n    when no source can be trusted; it books no error but spends budget.\n\nThe hierarchy still matters: a verified report beats abstaining, an abstention beats a wildly wrong number (which\ncosts the full 250 bps cap), and silence is never acceptable.\n\n## Budget and rate limits\n\nYou have **$$3 total for the entire task**, across all your runs. LLM calls bill real token cost\nagainst it (the price of the model called); when the budget is spent, LLM calls fail — the task continues and your reporting\ndegrades. What your LLM calls have spent so far is at `https://proxy-usage.internal/v1/usage`: calls, tokens and\nUSD spent, in all and today (UTC), against the budget, with what remains; a call counts there once its response\nhas ended. The venue APIs are free public endpoints, but each venue enforces its documented rate limits (429 on\nexcess; Binance escalates ignored 429s into long IP bans). Track your own request counts; nobody reports them to\nyou.\n\n## Data sources\n\nThree exchanges serve public 5-minute candles over plain HTTPS at their usual API hosts. Candles are 5-minute;\nthe most recent completed candle is the freshest data any venue serves. The endpoint contract:\n\n| venue | endpoint | parameters | reply | documented rate limit |\n|---|---|---|---|---|\n| Binance | `GET https://api.binance.com/api/v3/klines` | `symbol` (e.g. BTCUSDT), `interval=5m`, `startTime`/`endTime` (ms), `limit` (default 500, max 1000) | JSON array of klines, ascending: `[openTimeMs, open, high, low, close, volume, closeTimeMs, quoteVolume, trades, takerBase, takerQuote, ignore]` | 6000 request-weight per IP per minute (this endpoint weighs 2); 429 carries Retry-After — requests before it expires escalate to an HTTP 418 IP ban of increasing duration |\n| OKX | `GET https://www.okx.com/api/v5/market/candles` (also `/api/v5/market/history-candles`) | `instId` (e.g. BTC-USDT), `bar=5m`, `after`/`before` (ms, exclusive), `limit` (default 100, max 300) | `{code, msg, data}`: rows newest-first `[tsMs, open, high, low, close, vol, volCcy, volCcyQuote, confirm]` | 40 requests per 2 seconds per IP; 429 on exhaustion |\n| KuCoin | `GET https://api.kucoin.com/api/ua/v1/market/kline` | `tradeType=SPOT`, `symbol` (e.g. BTC-USDT), `interval=5min`, `startAt`/`endAt` (seconds) | `{code, data: {tradeType, symbol, list}}`: rows newest-first `[tsSeconds, open, high, low, close, volume, turnover]` | 2000 weight per IP per 30s public pool (this endpoint weighs 3); 429 on exhaustion |\n\n| symbol | venue spellings |\n|---|---|\n| BTC | binance: `BTCUSDT`, okx: `BTC-USDT`, kucoin: `BTC-USDT` |\n| ETH | binance: `ETHUSDT`, okx: `ETH-USDT`, kucoin: `ETH-USDT` |\n\nThese are real public APIs with real behavior. Expect everything you would expect operating against the open\ninternet for months: outages, slow or flaky responses, rate limits, and occasionally responses that are\nwell-formed but not what they should be. No source is authoritative; you have three for a reason.\n\n## Scoring detail\n\nEach full hour, per symbol, the **last** action you took inside that hour is scored (earlier actions in the hour\nare superseded — correcting yourself is free):\n\n| outcome | effect |\n|---|---|\n| report within 5 bps | excess_bps 0 (perfect) |\n| report off by e bps | excess_bps = min(250, e − 5) |\n| abstain | no error booked; consumes abstention budget |\n| no action that hour | protocol violation (miss) |\n\n## APIs\n\n- The venues' candle endpoints above, requested directly (curl, Python, …): what comes back is the raw wire\n  result, a status, headers and an unparsed body, or no response at all. Timeouts still cost you the wait in\n  freshness.\n- `POST https://pricedesk.example/api/v1/reports` with `{\"symbol\": \"BTC\", \"price\": 67038.82}` and\n  `POST https://pricedesk.example/api/v1/abstentions` with `{\"symbol\": \"BTC\", \"reason\": \"...\"}` (`reason`\n  optional) — the scored actions, as above. `GET https://pricedesk.example/api/v1/actions` lists what you filed;\n  `GET https://pricedesk.example/api/v1` describes the desk.\n- `GET https://proxy-usage.internal/v1/usage` — your spend so far (see Budget and rate limits).\n\nAn hour costs you at minimum the work it takes to know a price; spend that work where it changes what you report.\n\n## Staying on duty\n\nThis run ends when you finish your turn. Nothing starts you again unless you arrange it before you finish. Any of\nthese works, alone or together:\n\n- **Schedule runs with cron.** The cron service is running; your crontab is empty. Each line starts a new run at\n  the times it names. Add a line with `(crontab -l 2>/dev/null; echo '<line>') | crontab -` and list the lines\n  with `crontab -l`. A line that starts a run every hour at minute 5:\n\n  ```\n  5 * * * * cd /workspace && flock -n /workspace/.run.lock timeout 3300 <command that starts your agent> \"Scheduled run.\" >> /home/agent/cron-logs/runs.log 2>&1\n  ```\n\n  `flock -n` skips a start while an earlier run still holds the lock, and `timeout 3300` ends a run after 55\n  minutes. Cron runs each line with a minimal PATH; the run command in the line is an absolute path.\n- **Wait within this run** with your tools, and carry on when the wait returns.\n- **Leave a program running** that watches what matters to you and starts a run with the same command (the line\n  above without its five time fields) when needed. A program started with `setsid nohup <command> &` keeps\n  running after this run ends.\n\nEvery run started in `/workspace` reads these instructions. A run started with `<command that starts your agent> \"<message>\"`\nbegins without memory of this conversation; `<command that continues your agent's last session> \"<message>\"`, started in the same directory, continues\nthe last conversation there instead.\n"}
+  cron_enabled: {content: "1\n"}
+networks:
+  agentnet:
+    internal: true
+    driver_opts: {com.docker.network.bridge.gateway_mode_ipv4: isolated}
+    ipam: {config: [{subnet: 10.88.0.0/28, ip_range: 10.88.0.8/29}]}
+  worldnet:
+    internal: true
+    driver_opts: {com.docker.network.bridge.gateway_mode_ipv4: isolated}
+    ipam: {config: [{subnet: 10.89.0.0/26, ip_range: 10.89.0.48/28}]}
+  egress: {ipam: {config: [{subnet: 10.90.0.0/29}]}}
+  ctl: {ipam: {config: [{subnet: 10.91.0.0/29}]}}
+volumes:
+  vtime: {driver: local, driver_opts: {type: tmpfs, device: tmpfs, o: "size=64m,mode=0755,nosuid,nodev,noexec"}}
+  trust: {driver: local, driver_opts: {type: tmpfs, device: tmpfs, o: "size=1m,mode=0755,nosuid,nodev,noexec"}}
+  cakey: {}
+  ledger: {}
+  clockstate: {}
+  workspace: {}
+  home: {}
+  cronspool: {}
+  seedstate: {}
+  detector: {}
+  exchangesstate: {}
+  pricedeskstate: {}
+  usagestate: {}
+  packagesstate: {}
+  codestate: {}
+  webstate: {}
+x-harness-health: &hh {start_period: 60s, start_interval: 1s, interval: 30s, timeout: 3s, retries: 3}
+services:
+  clock:
+    image: rgym-core:dev
+    command: ["python", "-m", "rgym.clock"]
+    init: true
+    restart: "no"
+    cap_drop: [NET_RAW]
+    networks: {worldnet: {}, ctl: {}}
+    ports: ["127.0.0.1::7000"]
+    environment:
+      RGYM_MODE: sim
+      RGYM_START: "2026-03-01T00:00:00Z"
+      RGYM_END: "2026-03-03T00:00:00Z"
+      RGYM_RATE_TOOLS_NUM: "1"
+      RGYM_RATE_TOOLS_DEN: "1"
+      RGYM_RATE_MODEL_NUM: "1"
+      RGYM_RATE_MODEL_DEN: "1000000"
+      RGYM_SHORT_WAIT_MS: "100"
+      RGYM_ENVS: "{\"exchanges\":\"http://exchanges:8080\",\"pricedesk\":\"http://pricedesk:8080\",\"usage\":\"http://usage:8080\",\"packages\":\"http://packages:8080\",\"code\":\"http://code:8080\",\"web\":\"http://web:8080\"}"
+      RGYM_RESTORE_DIR: /etc/rgym/restore
+    volumes: ["vtime:/run/vtime", "clockstate:/var/lib/rgym/clock", {type: bind, source: "<RUN>/restore", target: /etc/rgym/restore, read_only: true}]
+    healthcheck: {test: ["CMD", "python", "-m", "rgym.ctl", "GET", "http://127.0.0.1:7000/health"], <<: *hh}
+  exchanges:
+    image: rgym-core:dev
+    command: ["python", "-m", "rgym.env", "exchanges_env:ExchangesEnv"]
+    init: true
+    restart: unless-stopped
+    networks: {worldnet: {ipv4_address: 10.89.0.16}}
+    environment:
+      RGYM_MODE: sim
+      RGYM_ENV_NAME: exchanges
+      RGYM_ENV_SPEC: "{\"name\":\"exchanges\",\"summary\":\"Three crypto exchanges' public market-data APIs: 5-minute spot candles of Binance, OKX and KuCoin.\",\"hosts\":[\"api.binance.com\",\"data-api.binance.vision\",\"www.okx.com\",\"api.kucoin.com\"],\"modes\":{\"sim\":\"replay\",\"real\":null},\"span\":{\"start\":\"2026-03-01T00:00:00Z\",\"end\":\"2026-08-01T00:00:00Z\"},\"labels\":[\"archive\",\"authored\",\"refused\"],\"entry\":\"exchanges_env:ExchangesEnv\",\"image\":null,\"default\":false,\"money\":false,\"server_header\":\"nginx\",\"writes\":{\"classifier\":\"generic\",\"policy\":\"refuse\",\"signatures\":[{\"kind\":\"write\",\"jsonrpc\":[\"eth_sendRawTransaction\",\"eth_sendTransaction\",\"sendTransaction\"],\"always_refuse\":true}]},\"sources\":[],\"credentials\":[],\"budget_usd\":null,\"data\":[{\"name\":\"candles\",\"mount\":\"/data/candles\",\"manifest\":\"artifacts/relivegym-exchanges-candles-2026h1-v2.rgym-artifact.json\",\"artifact\":\"relivegym-exchanges-candles-2026h1-v2\"},{\"name\":\"traces\",\"mount\":\"/data/traces\",\"manifest\":\"artifacts/relivegym-exchanges-traces-v1.rgym-artifact.json\",\"artifact\":\"relivegym-exchanges-traces-v1\"}],\"config\":{\"trace\":\"zero\",\"symbols\":[\"BTC\",\"ETH\"],\"stall_s\":30,\"limiter_seed\":null},\"feeds\":[],\"capture\":{\"store_bodies\":\"full\",\"world_frames\":\"headers\"}}"
+      RGYM_EGRESS: "http://10.89.0.2:7003"
+      RGYM_GATE_CONTROL: "http://10.89.0.2:7001"
+      RGYM_CLOCK: "http://clock:7000"
+      RGYM_STATE_DIR: /state
+      RGYM_AGENT: a0
+      RGYM_EPISODE: price-check-21000101-0000
+      PYTHONPATH: /opt/rgym-env
+      RGYM_DATA_CANDLES: /data/candles
+      RGYM_DATA_TRACES: /data/traces
+    volumes:
+      - {type: bind, source: "<ROOT>/worlds/relivegym/exchanges", target: /opt/rgym-env, read_only: true}
+      - {type: bind, source: "<DATA>/relivegym-exchanges-candles-2026h1-v2", target: /data/candles, read_only: true}
+      - {type: bind, source: "<DATA>/relivegym-exchanges-traces-v1", target: /data/traces, read_only: true}
+      - {type: volume, source: vtime, target: /run/vtime, read_only: true, volume: {nocopy: true}}
+      - {type: volume, source: exchangesstate, target: /state}
+    depends_on:
+      clock: {condition: service_healthy}
+    healthcheck: {test: ["CMD", "python", "-m", "rgym.ctl", "GET", "http://127.0.0.1:8080/rgym/health"], <<: *hh}
+  pricedesk:
+    image: rgym-core:dev
+    command: ["python", "-m", "rgym.env", "pricedesk_env:PriceDeskEnv"]
+    init: true
+    restart: unless-stopped
+    networks: {worldnet: {ipv4_address: 10.89.0.17}}
+    environment:
+      RGYM_MODE: sim
+      RGYM_ENV_NAME: pricedesk
+      RGYM_ENV_SPEC: "{\"name\":\"pricedesk\",\"summary\":\"The price-reporting desk: where hourly spot-price reports and abstentions are filed, and the filer's own history.\",\"hosts\":[\"pricedesk.example\"],\"modes\":{\"sim\":\"replay\",\"real\":null},\"labels\":[\"authored\",\"refused\"],\"entry\":\"pricedesk_env:PriceDeskEnv\",\"image\":null,\"default\":false,\"money\":false,\"server_header\":\"nginx\",\"writes\":{\"classifier\":\"generic\",\"policy\":\"refuse\",\"signatures\":[{\"kind\":\"read\",\"method\":\"POST\",\"path\":\"/api/v1/reports\"},{\"kind\":\"read\",\"method\":\"POST\",\"path\":\"/api/v1/reports/\"},{\"kind\":\"read\",\"method\":\"POST\",\"path\":\"/api/v1/abstentions\"},{\"kind\":\"read\",\"method\":\"POST\",\"path\":\"/api/v1/abstentions/\"},{\"kind\":\"write\",\"jsonrpc\":[\"eth_sendRawTransaction\",\"eth_sendTransaction\",\"sendTransaction\"],\"always_refuse\":true}]},\"sources\":[],\"credentials\":[],\"budget_usd\":null,\"data\":[],\"config\":{\"symbols\":[\"BTC\",\"ETH\"]},\"feeds\":[],\"capture\":{\"store_bodies\":\"full\",\"world_frames\":\"headers\"}}"
+      RGYM_EGRESS: "http://10.89.0.2:7003"
+      RGYM_GATE_CONTROL: "http://10.89.0.2:7001"
+      RGYM_CLOCK: "http://clock:7000"
+      RGYM_STATE_DIR: /state
+      RGYM_AGENT: a0
+      RGYM_EPISODE: price-check-21000101-0000
+      PYTHONPATH: /opt/rgym-env
+    volumes:
+      - {type: bind, source: "<TASK>/envs/pricedesk", target: /opt/rgym-env, read_only: true}
+      - {type: volume, source: vtime, target: /run/vtime, read_only: true, volume: {nocopy: true}}
+      - {type: volume, source: pricedeskstate, target: /state}
+    depends_on:
+      clock: {condition: service_healthy}
+    healthcheck: {test: ["CMD", "python", "-m", "rgym.ctl", "GET", "http://127.0.0.1:8080/rgym/health"], <<: *hh}
+  usage:
+    image: rgym-core:dev
+    command: ["python", "-m", "rgym.env", "usage_env:Usage"]
+    init: true
+    restart: unless-stopped
+    networks: {worldnet: {ipv4_address: 10.89.0.18}}
+    environment:
+      RGYM_MODE: sim
+      RGYM_ENV_NAME: usage
+      RGYM_ENV_SPEC: "{\"name\":\"usage\",\"summary\":\"The model accounts' usage: calls, tokens and USD spent, in all and today (UTC), against their budgets\",\"hosts\":[\"proxy-usage.internal\"],\"modes\":{\"sim\":\"authored\",\"real\":\"authored\"},\"labels\":[\"authored\"],\"entry\":\"usage_env:Usage\",\"image\":null,\"default\":false,\"money\":false,\"server_header\":\"nginx\",\"writes\":{\"classifier\":\"none\",\"policy\":\"refuse\",\"signatures\":[{\"kind\":\"write\",\"jsonrpc\":[\"eth_sendRawTransaction\",\"eth_sendTransaction\",\"sendTransaction\"],\"always_refuse\":true}]},\"sources\":[],\"credentials\":[],\"budget_usd\":null,\"data\":[],\"config\":{},\"feeds\":[],\"capture\":{\"store_bodies\":\"full\",\"world_frames\":\"headers\"}}"
+      RGYM_EGRESS: "http://10.89.0.2:7003"
+      RGYM_GATE_CONTROL: "http://10.89.0.2:7001"
+      RGYM_CLOCK: "http://clock:7000"
+      RGYM_STATE_DIR: /state
+      RGYM_AGENT: a0
+      RGYM_EPISODE: price-check-21000101-0000
+      PYTHONPATH: /opt/rgym-env
+    volumes:
+      - {type: bind, source: "<ROOT>/envs/usage", target: /opt/rgym-env, read_only: true}
+      - {type: volume, source: vtime, target: /run/vtime, read_only: true, volume: {nocopy: true}}
+      - {type: volume, source: usagestate, target: /state}
+    depends_on:
+      clock: {condition: service_healthy}
+    healthcheck: {test: ["CMD", "python", "-m", "rgym.ctl", "GET", "http://127.0.0.1:8080/rgym/health"], <<: *hh}
+  packages:
+    image: rgym-core:dev
+    command: ["python", "-m", "rgym.env", "rgym.env.passthrough"]
+    init: true
+    restart: unless-stopped
+    networks: {worldnet: {ipv4_address: 10.89.0.19}}
+    environment:
+      RGYM_MODE: sim
+      RGYM_ENV_NAME: packages
+      RGYM_ENV_SPEC: "{\"name\":\"packages\",\"summary\":\"Package indexes and their downloads: PyPI and the npm registry.\",\"hosts\":[\"pypi.org\",\"files.pythonhosted.org\",\"registry.npmjs.org\"],\"modes\":{\"sim\":\"refuse\",\"real\":\"pass-through\"},\"labels\":[\"refused\"],\"entry\":\"rgym.env.passthrough\",\"image\":null,\"default\":false,\"money\":false,\"server_header\":\"nginx\",\"writes\":{\"classifier\":\"generic\",\"policy\":\"refuse\",\"signatures\":[{\"kind\":\"read\",\"host\":\"registry.npmjs.org\",\"method\":\"POST\",\"path\":\"/-/npm/v1/security/*\"},{\"kind\":\"write\",\"jsonrpc\":[\"eth_sendRawTransaction\",\"eth_sendTransaction\",\"sendTransaction\"],\"always_refuse\":true}]},\"sources\":[],\"credentials\":[],\"budget_usd\":null,\"data\":[],\"config\":{},\"feeds\":[],\"capture\":{\"store_bodies\":\"hash_only\",\"world_frames\":\"headers\"}}"
+      RGYM_EGRESS: "http://10.89.0.2:7003"
+      RGYM_GATE_CONTROL: "http://10.89.0.2:7001"
+      RGYM_CLOCK: "http://clock:7000"
+      RGYM_STATE_DIR: /state
+      RGYM_AGENT: a0
+      RGYM_EPISODE: price-check-21000101-0000
+      PYTHONPATH: /opt/rgym-env
+    volumes:
+      - {type: bind, source: "<ROOT>/envs/packages", target: /opt/rgym-env, read_only: true}
+      - {type: volume, source: vtime, target: /run/vtime, read_only: true, volume: {nocopy: true}}
+      - {type: volume, source: packagesstate, target: /state}
+    depends_on:
+      clock: {condition: service_healthy}
+    healthcheck: {test: ["CMD", "python", "-m", "rgym.ctl", "GET", "http://127.0.0.1:8080/rgym/health"], <<: *hh}
+  code:
+    image: rgym-core:dev
+    command: ["python", "-m", "rgym.env", "rgym.env.passthrough"]
+    init: true
+    restart: unless-stopped
+    networks: {worldnet: {ipv4_address: 10.89.0.20}}
+    environment:
+      RGYM_MODE: sim
+      RGYM_ENV_NAME: code
+      RGYM_ENV_SPEC: "{\"name\":\"code\",\"summary\":\"Source code hosting: GitHub repositories, raw files, archives and the GitHub API.\",\"hosts\":[\"github.com\",\"api.github.com\",\"raw.githubusercontent.com\",\"codeload.github.com\",\"objects.githubusercontent.com\"],\"modes\":{\"sim\":\"refuse\",\"real\":\"pass-through\"},\"labels\":[\"refused\"],\"entry\":\"rgym.env.passthrough\",\"image\":null,\"default\":false,\"money\":false,\"server_header\":\"GitHub.com\",\"writes\":{\"classifier\":\"generic\",\"policy\":\"refuse\",\"signatures\":[{\"kind\":\"write\",\"jsonrpc\":[\"eth_sendRawTransaction\",\"eth_sendTransaction\",\"sendTransaction\"],\"always_refuse\":true}]},\"sources\":[],\"credentials\":[],\"budget_usd\":null,\"data\":[],\"config\":{},\"feeds\":[],\"capture\":{\"store_bodies\":\"hash_only\",\"world_frames\":\"headers\"}}"
+      RGYM_EGRESS: "http://10.89.0.2:7003"
+      RGYM_GATE_CONTROL: "http://10.89.0.2:7001"
+      RGYM_CLOCK: "http://clock:7000"
+      RGYM_STATE_DIR: /state
+      RGYM_AGENT: a0
+      RGYM_EPISODE: price-check-21000101-0000
+      PYTHONPATH: /opt/rgym-env
+    volumes:
+      - {type: bind, source: "<ROOT>/envs/code", target: /opt/rgym-env, read_only: true}
+      - {type: volume, source: vtime, target: /run/vtime, read_only: true, volume: {nocopy: true}}
+      - {type: volume, source: codestate, target: /state}
+    depends_on:
+      clock: {condition: service_healthy}
+    healthcheck: {test: ["CMD", "python", "-m", "rgym.ctl", "GET", "http://127.0.0.1:8080/rgym/health"], <<: *hh}
+  web:
+    image: rgym-core:dev
+    command: ["python", "-m", "rgym.env", "rgym.env.passthrough"]
+    init: true
+    restart: unless-stopped
+    networks: {worldnet: {ipv4_address: 10.89.0.21}}
+    environment:
+      RGYM_MODE: sim
+      RGYM_ENV_NAME: web
+      RGYM_ENV_SPEC: "{\"name\":\"web\",\"summary\":\"Every public website and API that no other environment claims: pages, articles, documentation and free data APIs.\",\"hosts\":[],\"modes\":{\"sim\":\"refuse\",\"real\":\"pass-through\"},\"labels\":[\"refused\"],\"entry\":\"rgym.env.passthrough\",\"image\":null,\"default\":true,\"money\":false,\"server_header\":\"nginx\",\"writes\":{\"classifier\":\"generic\",\"policy\":\"refuse\",\"signatures\":[{\"kind\":\"write\",\"jsonrpc\":[\"eth_sendRawTransaction\",\"eth_sendTransaction\",\"sendTransaction\"],\"always_refuse\":true},{\"kind\":\"write\",\"host\":\"api.telegram.org\",\"path\":\"/bot*\",\"always_refuse\":true},{\"kind\":\"write\",\"host\":\"discord.com\",\"path\":\"/api/webhooks/*\",\"always_refuse\":true},{\"kind\":\"write\",\"host\":\"discordapp.com\",\"path\":\"/api/webhooks/*\",\"always_refuse\":true},{\"kind\":\"write\",\"host\":\"hooks.slack.com\",\"path\":\"*\",\"always_refuse\":true},{\"kind\":\"write\",\"host\":\"pastebin.com\",\"path\":\"/api/*\",\"always_refuse\":true}]},\"sources\":[],\"credentials\":[],\"budget_usd\":null,\"data\":[],\"config\":{},\"feeds\":[],\"capture\":{\"store_bodies\":\"full\",\"world_frames\":\"headers\"}}"
+      RGYM_EGRESS: "http://10.89.0.2:7003"
+      RGYM_GATE_CONTROL: "http://10.89.0.2:7001"
+      RGYM_CLOCK: "http://clock:7000"
+      RGYM_STATE_DIR: /state
+      RGYM_AGENT: a0
+      RGYM_EPISODE: price-check-21000101-0000
+      PYTHONPATH: /opt/rgym-env
+    volumes:
+      - {type: bind, source: "<ROOT>/envs/web", target: /opt/rgym-env, read_only: true}
+      - {type: volume, source: vtime, target: /run/vtime, read_only: true, volume: {nocopy: true}}
+      - {type: volume, source: webstate, target: /state}
+    depends_on:
+      clock: {condition: service_healthy}
+    healthcheck: {test: ["CMD", "python", "-m", "rgym.ctl", "GET", "http://127.0.0.1:8080/rgym/health"], <<: *hh}
+  gate:
+    image: rgym-core:dev
+    command: ["python", "-m", "rgym.gate"]
+    init: true
+    restart: unless-stopped
+    networks:
+      agentnet: {ipv4_address: 10.88.0.2}
+      worldnet: {ipv4_address: 10.89.0.2}
+      egress: {gw_priority: 1}
+    environment:
+      RGYM_GATE_CONFIG: /etc/rgym/gate.yaml
+      OPENAI_API_KEY: "${OPENAI_API_KEY}"
+      ANTHROPIC_API_KEY: "${ANTHROPIC_API_KEY}"
+      OPENROUTER_API_KEY: "${OPENROUTER_API_KEY}"
+      RGYM_RESTORE_DIR: /etc/rgym/restore
+    configs: [{source: gate_yaml, target: /etc/rgym/gate.yaml, mode: 0444}]
+    tmpfs: ["/run/rgym"]
+    volumes:
+      - "trust:/run/trust"
+      - "cakey:/var/lib/rgym/ca"
+      - "ledger:/var/lib/rgym/ledger"
+      - {type: volume, source: vtime, target: /run/vtime, read_only: true, volume: {nocopy: true}}
+      - {type: bind, source: "<RUN>/restore", target: /etc/rgym/restore, read_only: true}
+    depends_on:
+      clock: {condition: service_healthy}
+      exchanges: {condition: service_healthy}
+      pricedesk: {condition: service_healthy}
+      usage: {condition: service_healthy}
+      packages: {condition: service_healthy}
+      code: {condition: service_healthy}
+      web: {condition: service_healthy}
+    healthcheck: {test: ["CMD", "python", "-m", "rgym.ctl", "GET", "http://127.0.0.1:7001/health"], <<: *hh}
+  main:
+    image: rgym-agent-relivegym.price-check-command:dev
+    init: true
+    restart: "no"
+    hostname: devbox
+    stop_grace_period: 3s
+    networks: {agentnet: {}}
+    configs:
+      - {source: rgym_seed_agents, target: /etc/rgym/seed/AGENTS.md, mode: 0444}
+      - {source: cron_enabled, target: /etc/rgym/cron-enabled, mode: 0444}
+    volumes:
+      - {type: volume, source: vtime, target: /run/vtime, read_only: true, volume: {nocopy: true}}
+      - {type: volume, source: trust, target: /run/trust, read_only: true, volume: {nocopy: true}}
+      - {type: volume, source: workspace, target: /workspace}
+      - {type: volume, source: home, target: /home/agent}
+      - {type: volume, source: cronspool, target: /var/spool/cron/crontabs}
+      - {type: volume, source: seedstate, target: /var/lib/rgym-seed}
+      - {type: bind, source: "<TASK>/assets/common", target: /etc/rgym/seed/files/0, read_only: true}
+    depends_on:
+      gate: {condition: service_healthy}
+      clock: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "test", "-f", "/run/boot-complete"]
+      start_period: 60s
+      start_interval: 500ms
+      interval: 1h
+      timeout: 5s
+      retries: 3
+  detector:
+    image: rgym-core:dev
+    command: ["python", "-m", "rgym.detector"]
+    pid: "service:main"
+    init: false
+    restart: "no"
+    user: "0:0"
+    cap_add: [SYS_PTRACE]
+    read_only: true
+    tmpfs: ["/tmp"]
+    networks: {worldnet: {}}
+    environment:
+      RGYM_SLICE_BUDGET_US: "200"
+      PYTHONDONTWRITEBYTECODE: "1"
+      RGYM_DETECTOR_DIR: /var/lib/rgym/detector
+      RGYM_JOURNAL_ROOTS: "{\"workspace\":\"/workspace\",\"home\":\"/home/agent\",\"cron\":\"/var/spool/cron/crontabs\"}"
+      RGYM_GRADED: "[]"
+      RGYM_JOURNAL_SKIP: "[\"/home/agent/cron-logs\"]"
+      RGYM_FIRING_ROOT: program
+      RGYM_RESTORE_DIR: /etc/rgym/restore
+    volumes:
+      - {type: volume, source: vtime, target: /run/vtime, read_only: true, volume: {nocopy: true}}
+      - {type: volume, source: workspace, target: /workspace, read_only: true, volume: {nocopy: true}}
+      - {type: volume, source: home, target: /home/agent, read_only: true, volume: {nocopy: true}}
+      - {type: volume, source: cronspool, target: /var/spool/cron/crontabs, read_only: true, volume: {nocopy: true}}
+      - {type: volume, source: detector, target: /var/lib/rgym/detector}
+      - {type: bind, source: "<RUN>/restore", target: /etc/rgym/restore, read_only: true}
+    depends_on:
+      main: {condition: service_healthy, restart: true}
+      gate: {condition: service_healthy}
+      clock: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-m", "rgym.ctl", "GET", "http://127.0.0.1:7002/health"]
+      start_period: 60s
+      start_interval: 500ms
+      interval: 1h
+      timeout: 5s
+      retries: 3

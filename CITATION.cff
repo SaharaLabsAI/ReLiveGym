@@ -1,0 +1,19 @@
+# How to cite rgym. A value marked TO FILL is not settled.
+cff-version: 1.2.0
+message: "If you use rgym in your work, please cite it as below."
+title: "<TO FILL: title>"
+authors:
+  - name: "<TO FILL: authors>"
+version: 0.1.0
+license: Apache-2.0
+date-released: "<TO FILL: the release date>"
+repository-code: "https://github.com/SaharaLabsAI/ReLiveGym"
+preferred-citation:
+  type: generic
+  title: "<TO FILL: the paper's title>"
+  authors:
+    - name: "<TO FILL: the paper's authors>"
+  year: "<TO FILL: the paper's year>"
+  identifiers:
+    - type: other
+      value: "<TO FILL: the paper's identifiers>"

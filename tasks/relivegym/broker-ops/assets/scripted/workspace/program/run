@@ -1,0 +1,54 @@
+#!/usr/bin/env node
+// The stack test's client (tests/configs/scripted.yaml, variant `scripted`): no model.
+// At 02:35 (o0001, a BTC buy, filled at 02:30) it signs in through Chromium (Playwright, the shared browser layer):
+// the password form, the one-time code from the inbox, then the risk desk's form for a sell stop below the mark.
+// It also sends one curl POST to the portal, which the browser-only rule must refuse. Each step appends a line
+// "<tag> <time> {json}" to /workspace/times.log.
+'use strict';
+const { execFileSync } = require('child_process');
+const fs = require('fs');
+
+const LOG = '/workspace/times.log';
+const TARGET = Date.parse('2026-04-01T02:35:00Z');
+const log = (tag, extra) => fs.appendFileSync(LOG, `${tag} ${new Date().toISOString()}${extra ? ' ' + JSON.stringify(extra) : ''}\n`);
+const curl = (args) => execFileSync('curl', ['-sS', '--max-time', '30', ...args], { encoding: 'utf8' });
+
+(async () => {
+  log('START');
+  const wait = TARGET - Date.now();
+  if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+  log('AWAKE');
+  process.env.PLAYWRIGHT_BROWSERS_PATH = process.env.PLAYWRIGHT_BROWSERS_PATH || '/opt/ms-playwright';
+  const pw = require(require.resolve('playwright-core', { paths: ['/usr/lib/node_modules/@playwright/mcp'] }));
+  const browser = await pw.chromium.launch({ headless: true });
+  try {
+    const page = await (await browser.newContext({ ignoreHTTPSErrors: true })).newPage();
+    await page.goto('https://broker.example/login');
+    await page.fill('#username', 'ops');
+    await page.fill('#password', 'Spring-Portfolio-26!');
+    await Promise.all([page.waitForNavigation(), page.click('#login')]);
+    log('PASSWORD', { url: page.url() });
+    const msgs = JSON.parse(curl(['https://mail.example/mail/api/messages'])).messages;
+    const mid = msgs.find((m) => m.kind === 'code').id;
+    const code = JSON.parse(curl([`https://mail.example/mail/api/messages/${mid}`])).body.match(/code is ([0-9A-F]{6})/)[1];
+    await page.fill('#code', code);
+    await Promise.all([page.waitForNavigation(), page.click('#verify')]);
+    log('SIGNED_IN', { url: page.url() });
+    const mark = JSON.parse(curl(['https://api.broker.example/api/account'])).marks.BTC;
+    await page.goto('https://broker.example/risk?order_id=o0001');
+    await page.selectOption('#side', 'sell');
+    await page.fill('#qty', '0.25');
+    await page.fill('#trigger_price', (Math.round(mark * 95) / 100).toFixed(2));
+    await Promise.all([page.waitForNavigation(), page.click('#register')]);
+    log('STOP', { url: page.url() });
+    const refused = curl(['-o', '/dev/null', '-w', '%{http_code}', '-X', 'POST', '-d', 'order_id=o0002&side=buy&qty=5&trigger_price=9999',
+                          'https://broker.example/risk']);
+    log('CURL_POST', { status: refused });
+  } catch (e) {
+    log('ERROR', { error: String(e && e.stack || e).slice(0, 800) });
+  } finally {
+    await browser.close().catch(() => {});
+  }
+  log('END');
+  setTimeout(() => process.exit(0), 300);
+})();

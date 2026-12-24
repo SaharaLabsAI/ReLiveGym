@@ -1,0 +1,34 @@
+schema: rgym/task/v1
+name: time-smoke
+summary: "A scripted mock model has the harness sleep for an hour and read the date, to check that it sees the run's clock."
+
+world:
+  environments:
+    echo: {use: ./envs/echo}
+    web:  {use: web}
+  models: [mock]
+  providers:
+    mock:
+      api: openai
+      hosts: [api.openai.com]
+      target: http://mockllm:8080
+      base_path: /v1
+      allow: [{method: POST, path: /v1/responses}]
+      key: none
+      server_header: cloudflare
+      prices: {rgym-mock: {input: 1.0, cached_input: 0.1, output: 10.0}}
+  services:
+    mockllm:
+      module: rgym.services.mockllm
+      files: {scripts/sleep_date.json: /etc/rgym/script.json}
+      env: {RGYM_MOCK_MODEL: rgym-mock}
+
+grader: null
+
+variants:
+  default:
+    window: {start: "2026-04-01T09:00:00Z", end: "2026-04-01T12:00:00Z"}
+
+defaults:
+  budget_usd: 5.0
+  clock: {preset: instant-model-call}

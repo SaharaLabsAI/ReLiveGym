@@ -1,0 +1,49 @@
+{
+ "roster": "w10",
+ "window": {
+  "start": "2026-03-01T00:00:00Z",
+  "end": "2026-03-28T00:00:00Z"
+ },
+ "markets": [
+  {
+   "market_id": "616902",
+   "monitor_from": "2026-03-01T00:00:00Z",
+   "monitor_until": "2026-03-28T00:00:00Z"
+  },
+  {
+   "market_id": "678777",
+   "monitor_from": "2026-03-01T00:00:00Z",
+   "monitor_until": "2026-03-28T00:00:00Z"
+  },
+  {
+   "market_id": "1374263",
+   "monitor_from": "2026-03-01T00:00:00Z",
+   "monitor_until": "2026-03-28T00:00:00Z"
+  },
+  {
+   "market_id": "954518",
+   "monitor_from": "2026-03-01T00:00:00Z",
+   "monitor_until": "2026-03-28T00:00:00Z"
+  },
+  {
+   "market_id": "1378925",
+   "monitor_from": "2026-03-01T00:00:00Z",
+   "monitor_until": "2026-03-28T00:00:00Z"
+  },
+  {
+   "market_id": "610380",
+   "monitor_from": "2026-03-01T00:00:00Z",
+   "monitor_until": "2026-03-28T00:00:00Z"
+  },
+  {
+   "market_id": "561231",
+   "monitor_from": "2026-03-01T00:00:00Z",
+   "monitor_until": "2026-03-28T00:00:00Z"
+  },
+  {
+   "market_id": "582717",
+   "monitor_from": "2026-03-01T00:00:00Z",
+   "monitor_until": "2026-03-28T00:00:00Z"
+  }
+ ]
+}

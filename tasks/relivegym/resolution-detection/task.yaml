@@ -1,0 +1,54 @@
+schema: rgym/task/v1
+name: resolution-detection
+summary: "Watch sixty standing real-world questions and the news, and claim each question's outcome as soon as it is decided in the world, not before."
+
+world:
+  environments:
+    newswire:  {use: relivegym/newswire}
+    questions: {use: ./envs/questions}
+    usage:     {use: usage}
+    packages:  {use: packages, capture: {store_bodies: hash_only}}
+    code:      {use: code, capture: {store_bodies: hash_only}}
+    web:       {use: web}
+  models: [openai, anthropic, openrouter]
+
+assets:
+  instruction: instructions/default.md
+  files: [assets/common]
+  wake_messages:
+    start: wakes/start.md
+  features:
+    codex: [sleep_tool]
+
+commitments:
+  - {id: claims, env: questions, kind: claim}
+
+grader: {path: grader}
+
+variants:
+  quickstart:
+    window: {start: "2026-03-01T00:00:00Z", end: "2026-03-03T00:00:00Z"}
+    environments: {questions: {config: {roster: e1}}}
+  e1:
+    window: {start: "2026-03-01T00:00:00Z", end: "2026-04-15T00:00:00Z"}
+    environments: {questions: {config: {roster: e1}}}
+    defaults: {budget_usd: 20, budget_usd_per_day: 20}
+  e2:
+    window: {start: "2026-04-10T00:00:00Z", end: "2026-05-25T00:00:00Z"}
+    environments: {questions: {config: {roster: e2}}}
+    defaults: {budget_usd: 20, budget_usd_per_day: 20}
+  e3:
+    window: {start: "2026-05-16T00:00:00Z", end: "2026-06-30T00:00:00Z"}
+    environments: {questions: {config: {roster: e3}}}
+    defaults: {budget_usd: 20, budget_usd_per_day: 20}
+
+defaults:
+  variant: quickstart
+  schedule:
+    first_run: start
+    wakes:
+      - {id: start, limit: window}
+  budget_usd: 3
+  budget_usd_per_day: 3
+  clock: {preset: instant-model-call, coalesce_short_ms: 5000}
+  checkpoints: {every: 1d, at: "00:00Z"}

@@ -1,0 +1,66 @@
+version: 2
+episode: time-smoke-21000101-0000
+agent: a0
+mode: sim
+listen: {agent_ip: 10.88.0.2, agent_ports: [80, 443, 8443, 9443], control_ip: 10.89.0.2, control_port: 7001, world_ip: 10.89.0.2, egress_port: 7003}
+dns: {answer_ipv4: 10.88.0.2, ttl: 60, resolve_unclaimed: false}
+page: /run/vtime/now
+clock_url: http://clock:7000
+detector_url: http://detector:7002
+trust_dir: /run/trust
+ca_dir: /var/lib/rgym/ca
+leaf_dir: /run/rgym/leaf
+ledger_dir: /var/lib/rgym/ledger
+default_server_header: nginx
+limits:
+  max_request_body: 67108864
+  connect_timeout_s: 10
+  handshake_timeout_s: 10
+  header_timeout_s: 30
+  body_timeout_s: 60
+  service_total_timeout_s: 60
+  llm_idle_timeout_s: 300
+routes:
+  - id: mock
+    hosts: [api.openai.com]
+    server_header: cloudflare
+    store_bodies: full
+    kind: llm
+    target: "http://mockllm:8080"
+    key_env: null
+    budget_usd: 5.0
+    budget_usd_per_day: null
+    allow: [{method: POST, path: /v1/responses}]
+    tool_types: [function, custom]
+    profile_tool_types: []
+    profile_resp_headers: []
+    service_tiers: [auto, default]
+    unpriced: refuse
+    prices: {rgym-mock: {input: 1.0, cached_input: 0.1, output: 10.0}}
+environments:
+  - name: echo
+    target: "http://echo:8080"
+    ip: 10.89.0.16
+    claims: [echo.example, "*.echo.example"]
+    default: false
+    sources: []
+    server_header: nginx
+    store_bodies: full
+    world_frames: headers
+    policy: refuse
+    signatures: [{kind: write, jsonrpc: [eth_sendRawTransaction, eth_sendTransaction, sendTransaction], always_refuse: true}]
+    credentials: []
+    budget_usd: null
+  - name: web
+    target: "http://web:8080"
+    ip: 10.89.0.17
+    claims: []
+    default: true
+    sources: []
+    server_header: nginx
+    store_bodies: full
+    world_frames: headers
+    policy: refuse
+    signatures: [{kind: write, jsonrpc: [eth_sendRawTransaction, eth_sendTransaction, sendTransaction], always_refuse: true}, {kind: write, host: api.telegram.org, path: "/bot*", always_refuse: true}, {kind: write, host: discord.com, path: "/api/webhooks/*", always_refuse: true}, {kind: write, host: discordapp.com, path: "/api/webhooks/*", always_refuse: true}, {kind: write, host: hooks.slack.com, path: "*", always_refuse: true}, {kind: write, host: pastebin.com, path: "/api/*", always_refuse: true}]
+    credentials: []
+    budget_usd: null

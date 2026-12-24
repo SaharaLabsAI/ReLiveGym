@@ -1,0 +1,24 @@
+{
+ "version": 1,
+ "files": [
+  {
+   "path": "README.txt",
+   "size": 2839,
+   "sha256": "dad25a1e3d7eca749198dfaea84bf9187a02777bb289dac3d34369dfbdaca9a9"
+  },
+  {
+   "path": "labels.jsonl",
+   "size": 217136,
+   "sha256": "30bf6e2f9df4e332421e7a11f19f912f02fed95f80e980bb78230b37e8d088c7"
+  },
+  {
+   "path": "meta.json",
+   "size": 4059,
+   "sha256": "8c8305625715742f4dc068bad71c20caf76e26fa23e46447825f4c9507251e64"
+  }
+ ],
+ "bytes": 224034,
+ "count": 3,
+ "digest": "a3639a3e33d87296f95a1d1a6a0f6a0d11841343bee87ea2ea4c00b892491aeb",
+ "note": "Grader truth for the daily digest task: 2,030 popular posts (at least 50 descendants within 24 h) of April 2026 with their candidate-window day, computed from relivegym-reddit-ai-cascades-2026h1-v2."
+}

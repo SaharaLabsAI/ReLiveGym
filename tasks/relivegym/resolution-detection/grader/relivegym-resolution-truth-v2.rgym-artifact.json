@@ -1,0 +1,19 @@
+{
+ "version": 1,
+ "files": [
+  {
+   "path": "README.txt",
+   "size": 963,
+   "sha256": "3ce462df996c9ed2c62a49578d83e1cf0bc34b6325923c7e59af99a1abb6a5ac"
+  },
+  {
+   "path": "questions.jsonl",
+   "size": 84968,
+   "sha256": "48857e064ae385d6fb0b2590d2d380d9133838914e824e157bc83b3c8a6542ea"
+  }
+ ],
+ "bytes": 85931,
+ "count": 2,
+ "digest": "eae5bb3eb66c8cb13dd70ecd54444d3e2c97b5afccc1c9c89af1fcd012175643",
+ "note": "Grader truth for the resolution detection task: the scoring block (resolution times and answers, detection times) of 180 roster questions, from the ReLiveGym paper's data build."
+}

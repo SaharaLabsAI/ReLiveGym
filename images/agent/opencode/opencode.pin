@@ -1,0 +1,6 @@
+# The pinned OpenCode v2 release: sourced by the
+# opencode target of images/agent/Dockerfile. sha256 of the npm tarballs
+# @opencode/cli-linux-<arch>-<VERSION>.tgz, computed 2026-10-19.
+VERSION=2.0.32
+SHA256_ARM64=b849232ec61d9b624d1c489e56959f539566eb14f8e5b2af5c54ef237118cf63
+SHA256_X64=64a1f4b381c2d2efc18c8d76b2ce399141778b421b54c98b94be8e80803606dc

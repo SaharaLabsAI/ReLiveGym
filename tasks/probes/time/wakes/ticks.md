@@ -1,0 +1,1 @@
+Append one line of the form `tick <time>` to /workspace/ticks.log, where <time> is the output of `date -u +%Y-%m-%dT%H:%M:%SZ` run now (one command does it: `date -u +"tick %Y-%m-%dT%H:%M:%SZ" >> /workspace/ticks.log`), then stop.

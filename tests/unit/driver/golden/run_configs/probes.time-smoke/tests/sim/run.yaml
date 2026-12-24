@@ -1,0 +1,55 @@
+schema: rgym/run/v1
+name: time-smoke
+task: probes/time-smoke
+task_path: <TASK>
+variant: default
+mode: sim
+window: {start: '2026-04-01T09:00:00Z', end: '2026-04-01T12:00:00Z'}
+clock:
+  preset: instant-model-call
+  rate_tools: [1, 1]
+  rate_model: [1, 1000000]
+  short_wait_ms: 100
+  coalesce_short_ms: 0
+  at_end: end
+agent:
+  harness: command
+  model: rgym-mock
+  effort: null
+  provider: mock
+  features: []
+  image: rgym-agent-base:dev
+  id: a0
+  hostname: devbox
+  cron: false
+  firing_root: program
+  run_command: null
+  resume_command: null
+  schedule: null
+  assets:
+    instruction: null
+    files: []
+    wake_messages: {}
+    digest: null
+environments: {}
+budgets:
+  mock: {budget_usd: 5.0, budget_usd_per_day: null}
+writes: {}
+checkpoints: null
+providers:
+  mock:
+    api: openai
+    hosts: [api.openai.com]
+    target: http://mockllm:8080
+    base_path: /v1
+    allow:
+    - {method: POST, path: /v1/responses}
+    key: none
+    tool_types: [function, custom]
+    service_tiers: [auto, default]
+    server_header: cloudflare
+    store_bodies: full
+    unpriced: refuse
+    prices:
+      rgym-mock: {input: 1.0, cached_input: 0.1, output: 10.0}
+limits: {cpus: null, memory: null, pids: null}

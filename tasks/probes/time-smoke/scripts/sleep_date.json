@@ -1,0 +1,1 @@
+[{"exec": "date -u +%s; sleep 3600; date -u +%s"}, {"say": "done"}]

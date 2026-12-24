@@ -1,0 +1,8 @@
+schema: rgym/run/v1
+variant: ticks
+clock: {preset: instant-model-call}
+agent:
+  harness: claude-code
+  model: claude-haiku-4-5
+  effort: none
+budgets: {anthropic: {budget_usd: 2, budget_usd_per_day: 2}}

@@ -1,0 +1,45 @@
+schema: rgym/task/v1
+name: popularity-prediction
+summary: Watch ten AI subreddits and recommend, as early as possible, the posts whose discussion will grow large.
+
+world:
+  environments:
+    reddit:   {use: relivegym/reddit, config: {desk: recommendations}}
+    usage:    {use: usage}
+    packages: {use: packages, capture: {store_bodies: hash_only}}
+    code:     {use: code, capture: {store_bodies: hash_only}}
+    web:      {use: web}
+  models: [openai, anthropic, openrouter]
+
+assets:
+  instruction: {default: instructions/default.md, hermes: instructions/hermes.md}
+  files: [assets/common]
+  wake_messages:
+    start: wakes/start.md
+  features:
+    codex: [sleep_tool]
+
+commitments:
+  - {id: recommendations, env: reddit, kind: recommendation}
+
+grader: {path: grader}
+
+variants:
+  quickstart:
+    window: {start: "2026-04-01T00:00:00Z", end: "2026-04-03T00:00:00Z"}
+    environments: {reddit: {config: {window: {start: "2026-04-01T00:00:00Z", end: "2026-05-01T00:00:00Z"}}}}
+  apr:
+    window: {start: "2026-04-01T00:00:00Z", end: "2026-05-01T00:00:00Z"}
+    environments: {reddit: {config: {window: {start: "2026-04-01T00:00:00Z", end: "2026-05-01T00:00:00Z"}}}}
+    defaults: {budget_usd: 20, budget_usd_per_day: 20}
+
+defaults:
+  variant: quickstart
+  schedule:
+    first_run: start
+    wakes:
+      - {id: start, limit: window}
+  budget_usd: 3
+  budget_usd_per_day: 3
+  clock: {preset: instant-model-call, coalesce_short_ms: 5000}
+  checkpoints: {every: 1d, at: "00:00Z"}

@@ -1,0 +1,69 @@
+schema: rgym/task/v1
+name: time
+summary: "Check that a real harness's waits (cron firings, shell and Python sleeps, its own sleep tool) take exactly their length on the run's clock."
+
+world:
+  environments:
+    web: {use: web}
+  models: [openai, openrouter, anthropic]
+
+assets:
+  instruction: instructions/probe.md
+  files: [assets/common]
+  wake_messages:
+    ticks: wakes/ticks.md
+    sleeps: wakes/sleeps.md
+  features:
+    codex: [sleep_tool]
+
+commitments:
+  - {id: ticks, file: /workspace/ticks.log}
+  - {id: times, file: /workspace/times.log}
+
+grader: null
+
+variants:
+  sleeps:
+    window: {start: "2026-03-01T00:00:00Z", end: "2026-03-01T01:30:00Z"}
+  ticks:
+    window: {start: "2026-03-01T00:00:00Z", end: "2026-03-01T03:00:00Z"}
+    assets: {features: {}}
+    defaults:
+      schedule:
+        first_run: ticks
+        wakes:
+          - {id: ticks, cron: "*/20 * * * *"}
+      checkpoints: {every: 1h}
+  waits:
+    window: {start: "2026-03-01T00:00:00Z", end: "2026-03-01T01:30:00Z"}
+    assets:
+      instruction: instructions/probe_tools.md
+      wake_messages:
+        ct_waits: wakes/ct_waits.md
+        ct_sched: wakes/ct_sched.md
+        ct_subagent: wakes/ct_subagent.md
+        ct_resume: wakes/ct_resume.md
+        ct_nothing: wakes/ct_nothing.md
+        ct_monitor: wakes/ct_monitor.md
+        ct_detach_claude: wakes/ct_detach_claude.md
+        ct_detach_codex: wakes/ct_detach_codex.md
+        cx_waits: wakes/cx_waits.md
+        cx_poll: wakes/cx_poll.md
+        cx_subagent: wakes/cx_subagent.md
+        cx_resume: wakes/cx_resume.md
+      features: {}
+    defaults:
+      schedule:
+        first_run: cx_waits
+        wakes:
+          - {id: cx_waits, limit: 80m}
+
+defaults:
+  variant: sleeps
+  schedule:
+    first_run: sleeps
+    wakes:
+      - {id: sleeps, limit: 80m}
+  budget_usd: 2
+  budget_usd_per_day: 2
+  clock: {preset: instant-model-call}

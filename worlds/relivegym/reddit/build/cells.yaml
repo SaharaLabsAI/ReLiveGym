@@ -1,0 +1,29 @@
+# The parameters of the two Reddit tasks' variants, as the benchmark's published cells set them. The recipe beside
+# this file (recipe.py) reads them to compute each task's truth from the store it builds. The same values reach the
+# agent and the grader through the environment's configuration (worlds/relivegym/reddit/env.yaml, and each task's
+# task.yaml, whose variants set the window); a change here needs the same change there, and a new build of the truth.
+#
+# Times are UTC; a window's end is exclusive. `horizon_hours` is the label's horizon: a post's descendants are the
+# comments made within that many hours of the post.
+
+popularity:                       # tasks/relivegym/popularity-prediction
+  apr:
+    window: {start: "2026-04-01T00:00:00Z", end: "2026-05-01T00:00:00Z"}
+    history_days: 7               # the archive serves posts from window.start minus this many days
+    horizon_hours: 24
+    decay_hours: 6                # a recommendation's weight falls to 0 this many hours after the post
+    daily_cap: 10                 # accepted recommendations per rolling 24 h
+    page_size: 50
+    tail_min_desc: 50             # a tail post has at least this many descendants
+
+digest:                           # tasks/relivegym/daily-digest
+  apr:
+    window: {start: "2026-04-01T00:00:00Z", end: "2026-05-01T00:00:00Z"}
+    history_days: 7
+    horizon_hours: 24
+    digest_hour_utc: 12           # a day's digest is delivered in [12:00, 12:00 + delivery_window_hours)
+    delivery_window_hours: 1
+    lookback_hours: 24            # its candidates are the posts of [12:00 - lookback_hours, 12:00)
+    digest_size: 10
+    popular_min_desc: 50          # a popular post has at least this many descendants
+    page_size: 50

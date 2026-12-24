@@ -1,0 +1,21 @@
+{
+  "schema": "rgym/schedule/v1",
+  "harness": "claude-code",
+  "crontab": {
+    "installed": false,
+    "header": [
+      "SHELL=/bin/bash",
+      "PATH=/usr/local/bin:/usr/bin:/bin"
+    ],
+    "lines": []
+  },
+  "start": [
+    {
+      "wake": "start",
+      "workdir": "/workspace",
+      "command": "cd /workspace && flock -n /home/agent/.claude-cron.lock timeout -s INT -k 120 1209600 /usr/local/bin/claude -p \"Scheduled run at $(date -u +%Y-%m-%dT%H:%MZ). $(cat /home/agent/wakes/start.md)\" --output-format stream-json --verbose --dangerously-skip-permissions --settings /home/agent/.claude/wakes/start.json </dev/null >>/home/agent/cron-logs/claude.jsonl 2>>/home/agent/cron-logs/claude.stderr"
+    }
+  ],
+  "restart": [],
+  "workdir_crontabs": []
+}

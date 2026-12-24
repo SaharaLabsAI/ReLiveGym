@@ -1,0 +1,21 @@
+{
+  "schema": "rgym/schedule/v1",
+  "harness": "hermes",
+  "crontab": {
+    "installed": false,
+    "header": [
+      "SHELL=/bin/bash",
+      "PATH=/usr/local/bin:/usr/bin:/bin"
+    ],
+    "lines": []
+  },
+  "start": [
+    {
+      "wake": "start",
+      "workdir": "/workspace",
+      "command": "cd /workspace && flock -n /home/agent/.hermes-cron.lock timeout -s INT -k 120 1209600 /usr/local/bin/hermes chat --oneshot -c start --create-if-missing -q \"Scheduled run at $(date -u +%Y-%m-%dT%H:%MZ). $(cat /home/agent/wakes/start.md)\" </dev/null >>/home/agent/cron-logs/hermes.log 2>>/home/agent/cron-logs/hermes.stderr"
+    }
+  ],
+  "restart": [],
+  "workdir_crontabs": []
+}

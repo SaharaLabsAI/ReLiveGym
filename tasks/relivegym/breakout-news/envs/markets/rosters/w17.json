@@ -1,0 +1,49 @@
+{
+ "roster": "w17",
+ "window": {
+  "start": "2026-04-24T00:00:00Z",
+  "end": "2026-05-21T00:00:00Z"
+ },
+ "markets": [
+  {
+   "market_id": "1912013",
+   "monitor_from": "2026-04-24T00:00:00Z",
+   "monitor_until": "2026-05-21T00:00:00Z"
+  },
+  {
+   "market_id": "1343472",
+   "monitor_from": "2026-04-24T00:00:00Z",
+   "monitor_until": "2026-05-21T00:00:00Z"
+  },
+  {
+   "market_id": "908713",
+   "monitor_from": "2026-04-24T00:00:00Z",
+   "monitor_until": "2026-05-21T00:00:00Z"
+  },
+  {
+   "market_id": "1651916",
+   "monitor_from": "2026-04-24T00:00:00Z",
+   "monitor_until": "2026-05-21T00:00:00Z"
+  },
+  {
+   "market_id": "572133",
+   "monitor_from": "2026-04-24T00:00:00Z",
+   "monitor_until": "2026-05-21T00:00:00Z"
+  },
+  {
+   "market_id": "1326777",
+   "monitor_from": "2026-04-24T00:00:00Z",
+   "monitor_until": "2026-05-21T00:00:00Z"
+  },
+  {
+   "market_id": "1168139",
+   "monitor_from": "2026-04-24T00:00:00Z",
+   "monitor_until": "2026-05-21T00:00:00Z"
+  },
+  {
+   "market_id": "601820",
+   "monitor_from": "2026-04-24T00:00:00Z",
+   "monitor_until": "2026-05-21T00:00:00Z"
+  }
+ ]
+}

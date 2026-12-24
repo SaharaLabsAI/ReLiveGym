@@ -1,0 +1,8 @@
+schema: rgym/run/v1
+variant: default
+clock: {preset: instant-model-call}
+agent:
+  harness: codex
+  model: gpt-5.6-luna
+  cron: false
+budgets: {openai: {budget_usd: 1.0}}

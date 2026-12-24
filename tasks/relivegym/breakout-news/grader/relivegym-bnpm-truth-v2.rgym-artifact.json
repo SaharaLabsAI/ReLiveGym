@@ -1,0 +1,29 @@
+{
+ "version": 1,
+ "files": [
+  {
+   "path": "README.txt",
+   "size": 1325,
+   "sha256": "840e52ffad44ceb2fb52d625014041f576869facda13b68cbc898ec3e153cc52"
+  },
+  {
+   "path": "attributions.jsonl",
+   "size": 106844,
+   "sha256": "35cd6c686a8aeb68b771923aa490090bb21ed9e6add1ceddf4cb48363a729fdc"
+  },
+  {
+   "path": "breakpoints.jsonl",
+   "size": 34133,
+   "sha256": "84216cb82659a227ed8ab79158889e55100d1dee60646392536cf96836d35f41"
+  },
+  {
+   "path": "markets.jsonl",
+   "size": 32598,
+   "sha256": "9ea42eeae60469c1ac7fbd536c8f78eff12ce933f1ff6be512ceac1599856305"
+  }
+ ],
+ "bytes": 174900,
+ "count": 4,
+ "digest": "67b5061ddee2de04bf40c6716aea21ff365af97ef76fb27066a71fa2c61147b6",
+ "note": "Grader truth for the breakout news task: the labelled price breakouts, their news attributions and the market rows of the 24 roster markets (162 breakpoints), from the ReLiveGym paper's data build."
+}

@@ -1,0 +1,5 @@
+allowed_web_search_modes = ["disabled"]
+[features]
+plugins = false
+apps = false
+api_key_model_discovery = false

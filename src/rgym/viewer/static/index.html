@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rgym viewer</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="static/app.css">
+<script type="module" src="static/app.js"></script>
+</head>
+<body>
+<header id="hdr"><div class="h-row muted">loading…</div></header>
+<div id="timeline"></div>
+<main id="main">
+  <aside id="sessions" class="col">
+    <div id="sess-head" class="col-head"><b>Sessions</b></div>
+    <div id="sess-list" class="scroll"></div>
+  </aside>
+  <section id="traj" class="col">
+    <div id="traj-head" class="col-head"></div>
+    <div id="traj-body" class="scroll">
+      <div id="traj-items"></div>
+      <div id="traj-running"></div>
+    </div>
+  </section>
+  <section id="side" class="col">
+    <nav id="tabs" class="col-head tabs">
+      <button type="button" class="tab" data-tab="files">Files</button>
+      <button type="button" class="tab" data-tab="network">Network</button>
+      <button type="button" class="tab" data-tab="processes">Processes</button>
+      <button type="button" class="tab" data-tab="record">Record</button>
+      <span class="grow"></span>
+      <button type="button" id="wide" class="tab-aux" title="widen or narrow this panel">wider</button>
+    </nav>
+    <div id="tab-files" class="scroll tabpanel" hidden></div>
+    <div id="tab-network" class="tabpanel netpanel" hidden></div>
+    <div id="tab-processes" class="scroll tabpanel" hidden></div>
+    <div id="tab-record" class="scroll tabpanel" hidden></div>
+  </section>
+</main>
+<noscript>This page needs JavaScript.</noscript>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+ "version": 1,
+ "files": [
+  {
+   "path": "reddit.sqlite",
+   "size": 1186881536,
+   "sha256": "87947146cf870669981f8c8f33d1c429da42c8215300e0733afa160ede74602f"
+  }
+ ],
+ "bytes": 1186881536,
+ "count": 1,
+ "digest": "1f06d9359a448f70a56070626ed91b8e0d107808669d363ff1efbbadb5f0c11e",
+ "note": "SQLite store of 229,810 posts (2026-03-01 to 2026-07-31) and 2,979,928 comments of ten AI subreddits from the Arctic Shift archive of public Reddit data, comment trees collected to seven days; vote scores and other ingestion-time snapshots dropped."
+}

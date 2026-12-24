@@ -1,0 +1,23 @@
+# The anthropic provider preset: how the gate reaches api.anthropic.com, and what each model costs there.
+# Prices are US dollars per million tokens, as entered on 2026-12-05; `cached_input` is a cache read. A provider
+# changes its prices without notice: compare them with its price page. A task, a file in your own providers folder
+# or a run config adds or replaces a row (rgym.config.providers).
+schema: rgym/provider/v1
+name: anthropic
+api: anthropic
+hosts: [api.anthropic.com]
+target: https://api.anthropic.com
+base_path: /v1
+allow:
+  - {method: POST, path: /v1/messages}
+  - {method: POST, path: /v1/messages/count_tokens}     # forwarded, never billed
+key: {env: ANTHROPIC_API_KEY, scheme: x-api-key}
+tool_types: [custom]
+service_tiers: [auto, standard_only]
+server_header: cloudflare
+store_bodies: full
+unpriced: refuse
+prices:
+  claude-haiku-4-5:          {input: 1.00, cached_input: 0.10, cache_write_5m: 1.25, cache_write_1h: 2.00, output: 5.00}
+  claude-haiku-4-5-20251001: {input: 1.00, cached_input: 0.10, cache_write_5m: 1.25, cache_write_1h: 2.00, output: 5.00}
+  claude-sonnet-5-5:         {input: 2.00, cached_input: 0.20, cache_write_5m: 2.50, cache_write_1h: 4.00, output: 10.00}

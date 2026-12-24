@@ -1,0 +1,46 @@
+schema: rgym/task/v1
+name: browser
+summary: "Check that a headless browser works inside the agent's container, driven by a script or by a harness through its browser tool."
+
+world:
+  environments:
+    formsite: {use: ./envs/formsite}
+    web:      {use: web}
+  models: [openai, anthropic]
+
+assets:
+  instruction: instructions/probe.md
+  files: [assets/common]
+  wake_messages:
+    bp_claude: wakes/bp_claude.md
+    bp_codex: wakes/bp_codex.md
+  tools:
+    mcp_servers:
+      playwright:
+        command: /usr/local/bin/playwright-mcp
+        args: [--headless, --isolated, --browser, chromium, --idle-timeout, "60000"]
+        startup_timeout_sec: 60
+        tool_timeout_sec: 120
+
+commitments:
+  - {id: submissions, env: formsite, kind: submission}
+  - {id: times, file: /workspace/times.log}
+
+grader: null
+
+variants:
+  cli:
+    window: {start: "2026-04-01T00:00:00Z", end: "2026-04-01T01:00:00Z"}
+  script:
+    window: {start: "2026-04-01T00:00:00Z", end: "2026-04-01T01:00:00Z"}
+    assets: {files: [assets/common, assets/script]}
+
+defaults:
+  variant: cli
+  schedule:
+    first_run: bp_codex
+    wakes:
+      - {id: bp_codex, limit: window}
+  budget_usd: 2
+  budget_usd_per_day: 2
+  clock: {preset: instant-model-call, coalesce_short_ms: 5000}

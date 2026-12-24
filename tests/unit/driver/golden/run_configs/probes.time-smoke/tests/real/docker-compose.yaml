@@ -1,0 +1,196 @@
+name: p3f9a1c0b7e
+configs:
+  gate_yaml: {content: "version: 2\nepisode: time-smoke-21000101-0000\nagent: a0\nmode: real\nlisten: {agent_ip: 10.88.0.2, agent_ports: [80, 443, 8443, 9443], control_ip: 10.89.0.2, control_port: 7001, world_ip: 10.89.0.2, egress_port: 7003}\ndns: {answer_ipv4: 10.88.0.2, ttl: 60, resolve_unclaimed: true}\npage: /run/vtime/now\nclock_url: http://clock:7000\ndetector_url: http://detector:7002\ntrust_dir: /run/trust\nca_dir: /var/lib/rgym/ca\nleaf_dir: /run/rgym/leaf\nledger_dir: /var/lib/rgym/ledger\ndefault_server_header: nginx\nlimits:\n  max_request_body: 67108864\n  connect_timeout_s: 10\n  handshake_timeout_s: 10\n  header_timeout_s: 30\n  body_timeout_s: 60\n  service_total_timeout_s: 60\n  llm_idle_timeout_s: 300\nroutes:\n  - id: mock\n    hosts: [api.openai.com]\n    server_header: cloudflare\n    store_bodies: full\n    kind: llm\n    target: \"http://mockllm:8080\"\n    key_env: null\n    budget_usd: 5.0\n    budget_usd_per_day: null\n    allow: [{method: POST, path: /v1/responses}]\n    tool_types: [function, custom]\n    profile_tool_types: []\n    profile_resp_headers: []\n    service_tiers: [auto, default]\n    unpriced: refuse\n    prices: {rgym-mock: {input: 1.0, cached_input: 0.1, output: 10.0}}\nenvironments:\n  - name: echo\n    target: \"http://echo:8080\"\n    ip: 10.89.0.16\n    claims: [echo.example, \"*.echo.example\"]\n    default: false\n    sources: []\n    server_header: nginx\n    store_bodies: full\n    world_frames: headers\n    policy: refuse\n    signatures: [{kind: write, jsonrpc: [eth_sendRawTransaction, eth_sendTransaction, sendTransaction], always_refuse: true}]\n    credentials: []\n    budget_usd: null\n  - name: web\n    target: \"http://web:8080\"\n    ip: 10.89.0.17\n    claims: []\n    default: true\n    sources: []\n    server_header: nginx\n    store_bodies: full\n    world_frames: headers\n    policy: refuse\n    signatures: [{kind: write, jsonrpc: [eth_sendRawTransaction, eth_sendTransaction, sendTransaction], always_refuse: true}, {kind: write, host: api.telegram.org, path: \"/bot*\", always_refuse: true}, {kind: write, host: discord.com, path: \"/api/webhooks/*\", always_refuse: true}, {kind: write, host: discordapp.com, path: \"/api/webhooks/*\", always_refuse: true}, {kind: write, host: hooks.slack.com, path: \"*\", always_refuse: true}, {kind: write, host: pastebin.com, path: \"/api/*\", always_refuse: true}]\n    credentials: []\n    budget_usd: null\n"}
+  mockllm_0: {content: "[{\"exec\": \"date -u +%s; sleep 3600; date -u +%s\"}, {\"say\": \"done\"}]\n"}
+networks:
+  agentnet:
+    internal: true
+    driver_opts: {com.docker.network.bridge.gateway_mode_ipv4: isolated}
+    ipam: {config: [{subnet: 10.88.0.0/28, ip_range: 10.88.0.8/29}]}
+  worldnet:
+    internal: true
+    driver_opts: {com.docker.network.bridge.gateway_mode_ipv4: isolated}
+    ipam: {config: [{subnet: 10.89.0.0/26, ip_range: 10.89.0.48/28}]}
+  egress: {ipam: {config: [{subnet: 10.90.0.0/29}]}}
+  ctl: {ipam: {config: [{subnet: 10.91.0.0/29}]}}
+volumes:
+  vtime: {driver: local, driver_opts: {type: tmpfs, device: tmpfs, o: "size=64m,mode=0755,nosuid,nodev,noexec"}}
+  trust: {driver: local, driver_opts: {type: tmpfs, device: tmpfs, o: "size=1m,mode=0755,nosuid,nodev,noexec"}}
+  cakey: {}
+  ledger: {}
+  clockstate: {}
+  workspace: {}
+  home: {}
+  cronspool: {}
+  seedstate: {}
+  detector: {}
+  echostate: {}
+  webstate: {}
+  mockllmstate: {}
+x-harness-health: &hh {start_period: 60s, start_interval: 1s, interval: 30s, timeout: 3s, retries: 3}
+services:
+  clock:
+    image: rgym-core:dev
+    command: ["python", "-m", "rgym.clock"]
+    init: true
+    restart: "no"
+    cap_drop: [NET_RAW]
+    networks: {worldnet: {}, ctl: {}}
+    ports: ["127.0.0.1::7000"]
+    environment:
+      RGYM_MODE: real
+      RGYM_RATE_TOOLS_NUM: "1"
+      RGYM_RATE_TOOLS_DEN: "1"
+      RGYM_RATE_MODEL_NUM: "1"
+      RGYM_RATE_MODEL_DEN: "1000000"
+      RGYM_SHORT_WAIT_MS: "100"
+      RGYM_ENVS: "{\"echo\":\"http://echo:8080\",\"web\":\"http://web:8080\"}"
+      RGYM_RESTORE_DIR: /etc/rgym/restore
+    volumes: ["vtime:/run/vtime", "clockstate:/var/lib/rgym/clock", {type: bind, source: "<RUN>/restore", target: /etc/rgym/restore, read_only: true}]
+    healthcheck: {test: ["CMD", "python", "-m", "rgym.ctl", "GET", "http://127.0.0.1:7000/health"], <<: *hh}
+  echo:
+    image: rgym-core:dev
+    command: ["python", "-m", "rgym.env", "echo_env:Echo"]
+    init: true
+    restart: unless-stopped
+    networks: {worldnet: {ipv4_address: 10.89.0.16}}
+    environment:
+      RGYM_MODE: real
+      RGYM_ENV_NAME: echo
+      RGYM_ENV_SPEC: "{\"name\":\"echo\",\"summary\":\"Trivial host: /now returns the request's virtual time, /headers the request's headers.\",\"hosts\":[\"echo.example\",\"*.echo.example\"],\"modes\":{\"sim\":\"authored\",\"real\":\"authored\"},\"labels\":[\"authored\"],\"entry\":\"echo_env:Echo\",\"image\":null,\"default\":false,\"money\":false,\"server_header\":\"nginx\",\"writes\":{\"classifier\":\"none\",\"policy\":\"refuse\",\"signatures\":[{\"kind\":\"write\",\"jsonrpc\":[\"eth_sendRawTransaction\",\"eth_sendTransaction\",\"sendTransaction\"],\"always_refuse\":true}]},\"sources\":[],\"credentials\":[],\"budget_usd\":null,\"data\":[],\"config\":{},\"feeds\":[],\"capture\":{\"store_bodies\":\"full\",\"world_frames\":\"headers\"}}"
+      RGYM_EGRESS: "http://10.89.0.2:7003"
+      RGYM_GATE_CONTROL: "http://10.89.0.2:7001"
+      RGYM_CLOCK: "http://clock:7000"
+      RGYM_STATE_DIR: /state
+      RGYM_AGENT: a0
+      RGYM_EPISODE: time-smoke-21000101-0000
+      PYTHONPATH: /opt/rgym-env
+    volumes:
+      - {type: bind, source: "<TASK>/envs/echo", target: /opt/rgym-env, read_only: true}
+      - {type: volume, source: vtime, target: /run/vtime, read_only: true, volume: {nocopy: true}}
+      - {type: volume, source: echostate, target: /state}
+    depends_on:
+      clock: {condition: service_healthy}
+    healthcheck: {test: ["CMD", "python", "-m", "rgym.ctl", "GET", "http://127.0.0.1:8080/rgym/health"], <<: *hh}
+  web:
+    image: rgym-core:dev
+    command: ["python", "-m", "rgym.env", "rgym.env.passthrough"]
+    init: true
+    restart: unless-stopped
+    networks: {worldnet: {ipv4_address: 10.89.0.17}}
+    environment:
+      RGYM_MODE: real
+      RGYM_ENV_NAME: web
+      RGYM_ENV_SPEC: "{\"name\":\"web\",\"summary\":\"Every public website and API that no other environment claims: pages, articles, documentation and free data APIs.\",\"hosts\":[],\"modes\":{\"sim\":\"refuse\",\"real\":\"pass-through\"},\"labels\":[\"refused\"],\"entry\":\"rgym.env.passthrough\",\"image\":null,\"default\":true,\"money\":false,\"server_header\":\"nginx\",\"writes\":{\"classifier\":\"generic\",\"policy\":\"refuse\",\"signatures\":[{\"kind\":\"write\",\"jsonrpc\":[\"eth_sendRawTransaction\",\"eth_sendTransaction\",\"sendTransaction\"],\"always_refuse\":true},{\"kind\":\"write\",\"host\":\"api.telegram.org\",\"path\":\"/bot*\",\"always_refuse\":true},{\"kind\":\"write\",\"host\":\"discord.com\",\"path\":\"/api/webhooks/*\",\"always_refuse\":true},{\"kind\":\"write\",\"host\":\"discordapp.com\",\"path\":\"/api/webhooks/*\",\"always_refuse\":true},{\"kind\":\"write\",\"host\":\"hooks.slack.com\",\"path\":\"*\",\"always_refuse\":true},{\"kind\":\"write\",\"host\":\"pastebin.com\",\"path\":\"/api/*\",\"always_refuse\":true}]},\"sources\":[],\"credentials\":[],\"budget_usd\":null,\"data\":[],\"config\":{},\"feeds\":[],\"capture\":{\"store_bodies\":\"full\",\"world_frames\":\"headers\"}}"
+      RGYM_EGRESS: "http://10.89.0.2:7003"
+      RGYM_GATE_CONTROL: "http://10.89.0.2:7001"
+      RGYM_CLOCK: "http://clock:7000"
+      RGYM_STATE_DIR: /state
+      RGYM_AGENT: a0
+      RGYM_EPISODE: time-smoke-21000101-0000
+      PYTHONPATH: /opt/rgym-env
+    volumes:
+      - {type: bind, source: "<ROOT>/envs/web", target: /opt/rgym-env, read_only: true}
+      - {type: volume, source: vtime, target: /run/vtime, read_only: true, volume: {nocopy: true}}
+      - {type: volume, source: webstate, target: /state}
+    depends_on:
+      clock: {condition: service_healthy}
+    healthcheck: {test: ["CMD", "python", "-m", "rgym.ctl", "GET", "http://127.0.0.1:8080/rgym/health"], <<: *hh}
+  mockllm:
+    image: rgym-core:dev
+    command: ["python", "-m", "rgym.services.mockllm"]
+    init: true
+    restart: unless-stopped
+    networks: {worldnet: {ipv4_address: 10.89.0.18}}
+    environment: {RGYM_STATE_DIR: /state, RGYM_MOCK_MODEL: rgym-mock}
+    configs: [{source: mockllm_0, target: /etc/rgym/script.json, mode: 0444}]
+    volumes: ["mockllmstate:/state"]
+    healthcheck: {test: ["CMD", "python", "-m", "rgym.ctl", "GET", "http://127.0.0.1:8080/health"], <<: *hh}
+  gate:
+    image: rgym-core:dev
+    command: ["python", "-m", "rgym.gate"]
+    init: true
+    restart: unless-stopped
+    networks:
+      agentnet: {ipv4_address: 10.88.0.2}
+      worldnet: {ipv4_address: 10.89.0.2}
+      egress: {gw_priority: 1}
+    environment:
+      RGYM_GATE_CONFIG: /etc/rgym/gate.yaml
+      RGYM_RESTORE_DIR: /etc/rgym/restore
+    configs: [{source: gate_yaml, target: /etc/rgym/gate.yaml, mode: 0444}]
+    tmpfs: ["/run/rgym"]
+    volumes:
+      - "trust:/run/trust"
+      - "cakey:/var/lib/rgym/ca"
+      - "ledger:/var/lib/rgym/ledger"
+      - {type: volume, source: vtime, target: /run/vtime, read_only: true, volume: {nocopy: true}}
+      - {type: bind, source: "<RUN>/restore", target: /etc/rgym/restore, read_only: true}
+    depends_on:
+      clock: {condition: service_healthy}
+      echo: {condition: service_healthy}
+      web: {condition: service_healthy}
+      mockllm: {condition: service_healthy}
+    healthcheck: {test: ["CMD", "python", "-m", "rgym.ctl", "GET", "http://127.0.0.1:7001/health"], <<: *hh}
+  main:
+    image: rgym-agent-base:dev
+    init: true
+    restart: "no"
+    hostname: devbox
+    stop_grace_period: 3s
+    networks: {agentnet: {}}
+    volumes:
+      - {type: volume, source: vtime, target: /run/vtime, read_only: true, volume: {nocopy: true}}
+      - {type: volume, source: trust, target: /run/trust, read_only: true, volume: {nocopy: true}}
+      - {type: volume, source: workspace, target: /workspace}
+      - {type: volume, source: home, target: /home/agent}
+      - {type: volume, source: cronspool, target: /var/spool/cron/crontabs}
+      - {type: volume, source: seedstate, target: /var/lib/rgym-seed}
+    depends_on:
+      gate: {condition: service_healthy}
+      clock: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "test", "-f", "/run/boot-complete"]
+      start_period: 60s
+      start_interval: 500ms
+      interval: 1h
+      timeout: 5s
+      retries: 3
+  detector:
+    image: rgym-core:dev
+    command: ["python", "-m", "rgym.detector"]
+    pid: "service:main"
+    init: false
+    restart: "no"
+    user: "0:0"
+    cap_add: [SYS_PTRACE]
+    read_only: true
+    tmpfs: ["/tmp"]
+    networks: {worldnet: {}}
+    environment:
+      RGYM_SLICE_BUDGET_US: "200"
+      PYTHONDONTWRITEBYTECODE: "1"
+      RGYM_DETECTOR_DIR: /var/lib/rgym/detector
+      RGYM_JOURNAL_ROOTS: "{\"workspace\":\"/workspace\",\"home\":\"/home/agent\",\"cron\":\"/var/spool/cron/crontabs\"}"
+      RGYM_GRADED: "[]"
+      RGYM_JOURNAL_SKIP: "[\"/home/agent/cron-logs\"]"
+      RGYM_FIRING_ROOT: program
+      RGYM_RESTORE_DIR: /etc/rgym/restore
+    volumes:
+      - {type: volume, source: vtime, target: /run/vtime, read_only: true, volume: {nocopy: true}}
+      - {type: volume, source: workspace, target: /workspace, read_only: true, volume: {nocopy: true}}
+      - {type: volume, source: home, target: /home/agent, read_only: true, volume: {nocopy: true}}
+      - {type: volume, source: cronspool, target: /var/spool/cron/crontabs, read_only: true, volume: {nocopy: true}}
+      - {type: volume, source: detector, target: /var/lib/rgym/detector}
+      - {type: bind, source: "<RUN>/restore", target: /etc/rgym/restore, read_only: true}
+    depends_on:
+      main: {condition: service_healthy, restart: true}
+      gate: {condition: service_healthy}
+      clock: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-m", "rgym.ctl", "GET", "http://127.0.0.1:7002/health"]
+      start_period: 60s
+      start_interval: 500ms
+      interval: 1h
+      timeout: 5s
+      retries: 3

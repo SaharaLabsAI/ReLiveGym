@@ -1,0 +1,12 @@
+schema: rgym/run/v1
+variant: quickstart
+clock: {preset: instant-model-call, coalesce_short_ms: 5000}
+agent:
+  harness: command
+  schedule:
+    start:
+      - 'cd /workspace && python3 agent/setup.py >>/home/agent/cron-logs/agent.log 2>&1'
+    crontab:
+      - '0 * * * * cd /workspace && flock -n /home/agent/.agent.lock timeout 3300 python3 agent/watch.py >>/home/agent/cron-logs/agent.log 2>&1'
+  assets:
+    files: [./my_agent]

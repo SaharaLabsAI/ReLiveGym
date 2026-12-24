@@ -1,0 +1,21 @@
+# A run config only the tests load: a scaled clock, a first run, an hourly wake with a message of its own that is
+# also the wake fired again after a resume or a fork, and a restart command of the schedule's own.
+schema: rgym/run/v1
+variant: quickstart
+clock: {preset: scaled, k: [4, 1], coalesce_short_ms: 5000}
+agent:
+  harness: codex
+  model: gpt-5.6-luna
+  effort: medium
+  schedule:
+    first_run: start
+    restart_wake: hourly
+    wakes:
+      - {id: start, limit: window}
+      - {id: hourly, cron: "5 * * * *", message: hourly}
+    restart:
+      - 'cd /workspace && python3 notes.py --reopen >>/home/agent/cron-logs/notes.log 2>&1'
+  assets:
+    wake_messages:
+      hourly: hourly.md
+budgets: {openai: {budget_usd: 3, budget_usd_per_day: 3}}

@@ -1,0 +1,256 @@
+# The artifact registry (src/rgym/driver/registry.py): one entry per data artifact that an env.yaml or a grader.yaml
+# names with `artifact:`. Identity is the manifest's tree digest (`rgym data pack`); this file gives it a name, a
+# licence, its sources and its routes. An entry is written once: a rebuild with other bytes is a new digest and a
+# new name.
+#
+#   name          <family>-<content>-<version>; the family is the first dash part (relivegym: the ReLiveGym
+#                 environments and tasks)
+#   digest        the manifest's digest; the files live at $RGYM_DATA_ROOT/<name>-<digest12>/
+#   bytes, files  the manifest's sums
+#   audience      agent (an environment mounts it) | grader (a grader's truth)
+#   status        public | gated | build-only; absent: the artifact has no route in this version, and its
+#                 availability sentence says so
+#   licence       the terms the bytes carry; for a build-only entry, the source's terms that the person who builds
+#                 accepts
+#   sources       where the rows come from
+#   remotes       where a published copy is fetched from. A run fetches a published copy by default; when it
+#                 cannot be fetched and the entry has a recipe, the run offers to build it instead
+#   build         the recipe that builds the artifact from its public source on your machine: the script, what it
+#                 reads, how long it takes and how much it downloads, whether it can build a part of the span
+#                 (window), and the variables it needs
+#   availability  one sentence: what of the artifact can be had now
+#   layout        for an artifact a run can take by day: `base`, the patterns of the files every run gets, and
+#                 `day_files`, the templates of the files of one stream on one day; without it the artifact is whole
+#   retired       a date: the entry stays as history, and every check refuses it
+#   note          what the artifact holds
+
+# ---- environments' data
+
+- name: relivegym-newswire-ccnews-v3
+  digest: a2d511ccfe23d302cf45f2bc06d3964567432ceb6a2d0dd7ee1fb5f1727973eb
+  bytes: 33656916906
+  files: 34
+  audience: agent
+  status: public
+  licence: "Built from Common Crawl's CC-NEWS archive; Common Crawl's Terms of Use (commoncrawl.org/terms-of-use) apply to the crawl data, and the publishers' own rights to the articles. The dataset card says how a rights holder asks for an article's removal."
+  sources:
+    - {name: "Common Crawl CC-NEWS", url: "https://commoncrawl.org/news-crawl", what: "news articles, 2026-03-01 to 2026-07-07"}
+  remotes:
+    - "hf://datasets/SaharaAI-ML/rgym-news-ccnews@4bf1e89fe04b1aac9a87565116834739e6d77e64/relivegym-newswire-ccnews-v3"
+  availability: "The whole index is published (33.7 GB, fetched whole). It has no recipe in this version of rgym: fetching is its only route."
+  note: "Full-text search index (tantivy 0.26.0, format v7) of 8,491,302 English news articles from Common Crawl CC-NEWS, 2026-03-01 to 2026-07-07, with each article's visibility time."
+
+- name: relivegym-polymarket-2026h1-v3
+  digest: 4af896b2705c10dda15925d1157e9f56af4ff98857e0ff686e516e9d4b2b4237
+  bytes: 74137555
+  files: 2
+  audience: agent
+  status: public
+  licence: "Built from Polymarket's public APIs; Polymarket's Terms of Use (polymarket.com/tos) apply to the rows."
+  sources:
+    - {name: "Polymarket gamma API", url: "https://gamma-api.polymarket.com/markets/keyset", what: "market rows"}
+    - {name: "Polymarket CLOB API", url: "https://clob.polymarket.com/batch-prices-history", what: "price history, minute and hourly grids"}
+  remotes:
+    - "hf://datasets/SaharaAI-ML/rgym-polymarket@863549110c9d05998fb715a21b89e5315669dd36/relivegym-polymarket-2026h1-v3"
+  availability: "The whole store is published. It has no recipe in this version of rgym: fetching is its only route."
+  note: "SQLite store of 1,126 Polymarket markets (question text, outcomes, dates, resolutions) and 2,735,648 minute price points for 350 of them, 2026-02-01 to 2026-07-24."
+
+- name: relivegym-reddit-ai-cascades-2026h1-v2
+  digest: 1f06d9359a448f70a56070626ed91b8e0d107808669d363ff1efbbadb5f0c11e
+  bytes: 1186881536
+  files: 1
+  audience: agent
+  status: build-only
+  licence: "Not redistributed by rgym. The recipe reads the Arctic Shift archive of public Reddit posts and comments on your machine; Reddit's terms (redditinc.com/policies) apply to the content you fetch. The store holds usernames and post bodies."
+  sources:
+    - {name: "Arctic Shift", url: "https://arctic-shift.photon-reddit.com", what: "posts and comment trees of ten AI subreddits", days: "posts 2026-03-01 to 2026-07-31, comments to 2026-08-05"}
+  build:
+    recipe: worlds/relivegym/reddit/build/recipe.py
+    source: "the Arctic Shift archive of public Reddit posts and comments"
+    time: "hours: about 5 minutes for each day of the window at 5 requests a second (13 hours for the whole span)"
+    size: "about 8 MB for each day of the window; 1.2 GB for the whole span"
+    window: true
+  note: "SQLite store of 229,810 posts (2026-03-01 to 2026-07-31) and 2,979,928 comments of ten AI subreddits, comment trees collected to seven days; vote scores and other ingestion-time snapshots dropped."
+
+- name: relivegym-exchanges-candles-2026h1-v2
+  digest: 8dc6798c8dae59d1f42f15f0cb33e39cf44890f536b2c587dea2b09bc49e9dc0
+  bytes: 32444554
+  files: 13
+  audience: agent
+  status: build-only
+  licence: "Not redistributed by rgym. The recipe reads the public market-data endpoints of Binance, OKX and KuCoin on your machine; each exchange's terms apply to the rows you fetch (binance.com/en/terms, okx.com/help/okx-api-agreement, kucoin.com/legal/terms-of-use)."
+  sources:
+    - {name: Binance, url: "https://data-api.binance.vision/api/v3/klines", what: "5-minute BTCUSDT and ETHUSDT spot candles"}
+    - {name: OKX, url: "https://www.okx.com/api/v5/market/history-candles", what: "5-minute BTC-USDT and ETH-USDT spot candles"}
+    - {name: KuCoin, url: "https://api.kucoin.com/api/ua/v1/market/kline", what: "5-minute BTC-USDT and ETH-USDT spot candles"}
+  build:
+    recipe: worlds/relivegym/exchanges/build/recipe.py
+    source: "the public market-data endpoints of Binance, OKX and KuCoin"
+    time: "about a minute for two days; a few minutes for the whole span"
+    size: "0.5 MB for two days (8 requests); 32 MB for the whole span (about 450 requests)"
+    window: true
+  note: "5-minute BTC and ETH spot candles of Binance, OKX and KuCoin, 2026-03-01 to 2026-07-31 (6 series x 44,064 candles, JSONL with offset indexes). Read by the exchanges environment of market price check; its Binance rows are also published on their own as relivegym-exchanges-binance-2026h1-v1."
+
+- name: relivegym-exchanges-binance-2026h1-v1
+  digest: 0f3f21a8968b0be8455565ce7fa8dd4e976298e964e77c8ba23c855bb6c1eb8d
+  bytes: 15140312
+  files: 5
+  audience: agent
+  status: public
+  licence: "Read from Binance's public market-data endpoint; Binance's Terms of Use (binance.com/en/terms) apply to the rows."
+  sources:
+    - {name: Binance, url: "https://data-api.binance.vision/api/v3/klines", what: "5-minute BTCUSDT and ETHUSDT spot candles"}
+  remotes:
+    - "hf://datasets/SaharaAI-ML/rgym-binance-candles@aeb6d8f8abbd8acc9868f7a77a50644822e137c4/relivegym-exchanges-binance-2026h1-v1"
+  build:
+    recipe: worlds/relivegym/exchanges/build/binance.py
+    source: "Binance's public market-data endpoint"
+    time: "seconds for two weeks; under a minute for the whole span"
+    size: "about 1.4 MB for two weeks (10 requests); 15 MB for the whole span (90 requests)"
+    window: true
+  note: "5-minute BTCUSDT and ETHUSDT spot candles of Binance, 2026-03-01 to 2026-07-31 (2 series x 44,064 candles, JSONL with offset indexes): the Binance rows of relivegym-exchanges-candles-2026h1-v2, byte for byte. Read by the broker environment of web broker ops."
+
+- name: relivegym-exchanges-traces-v1
+  digest: a40bdc78da2b0d72f2950e8342c6583ab54f3d5b98f723c8b18c9b02a602f7d0
+  bytes: 17671747
+  files: 72
+  audience: agent
+  status: build-only
+  licence: "Authored by the rgym project and distributed with it under the project's licence; it holds no exchange's data."
+  sources:
+    - {name: rgym, what: "incident traces from the incident generator under recorded seeds, the generator's fitted parameters, the rate-limiter settings"}
+  build:
+    recipe: worlds/relivegym/exchanges/build/recipe.py
+    source: "the incident generator beside the recipe (no network)"
+    time: "seconds"
+    size: "nothing downloaded"
+  note: "Incident traces of the exchanges environment's replay and its rate-limiter settings, from rgym's own incident generator."
+
+- name: relivegym-edgar-snapshot-20260916-v1
+  digest: 547d2e0ea082d6ec8b641969c26b041d83fb18ba095cef5e94596555a174dbad
+  bytes: 179352746
+  files: 73
+  audience: agent
+  status: public
+  licence: "SEC EDGAR public data. The SEC states: 'Information presented on sec.gov is considered public information and may be copied or further distributed by users of the web site without the SEC's permission.' (sec.gov/about/privacy-information)"
+  sources:
+    - {name: "SEC EDGAR", url: "https://www.sec.gov/files/company_tickers.json", what: "company_tickers.json", days: "fetched 2026-09-16"}
+    - {name: "SEC EDGAR", url: "https://data.sec.gov/", what: "submissions and XBRL companyfacts of 35 companies", days: "fetched 2026-09-16"}
+  remotes:
+    - "hf://datasets/SaharaAI-ML/rgym-sec-edgar@03d398a075e3c8bae156d4b46becf4f723ddf438/relivegym-edgar-snapshot-20260916-v1"
+  build:
+    recipe: worlds/relivegym/edgar/build/recipe.py
+    source: "the SEC's public data (www.sec.gov and data.sec.gov)"
+    time: "about two minutes"
+    size: "71 requests, 179 MB"
+    needs: [SEC_USER_AGENT]
+  note: "SEC EDGAR JSON for 35 companies, fetched from www.sec.gov and data.sec.gov on 2026-09-16: company_tickers.json and each company's submissions and companyfacts files."
+
+# ---- graders' truth
+
+- name: relivegym-bnpm-truth-v2
+  digest: 67b5061ddee2de04bf40c6716aea21ff365af97ef76fb27066a71fa2c61147b6
+  bytes: 174900
+  files: 4
+  audience: grader
+  status: public
+  licence: "As relivegym-polymarket-2026h1-v3; the attributions name articles of the news index (relivegym-newswire-ccnews-v3)."
+  sources:
+    - {name: relivegym-polymarket-2026h1-v3, what: "the price breakouts of the 24 roster markets"}
+    - {name: relivegym-newswire-ccnews-v3, what: "the articles the attributions cite"}
+  remotes:
+    - "hf://datasets/SaharaAI-ML/rgym-polymarket@863549110c9d05998fb715a21b89e5315669dd36/relivegym-bnpm-truth-v2"
+  availability: "Published; no recipe in this version of rgym: fetching is its only route."
+  note: "Grader truth for breakout news detection: labelled price breakouts, their news attributions and the market rows of the 24 roster markets (162 breakpoints)."
+
+- name: relivegym-forecast-truth-v3
+  digest: b985e718f52d068ec4c1f658fb2bebd377bf4a4d64388a98724fc52d0d65f95f
+  bytes: 349693
+  files: 38
+  audience: grader
+  status: public
+  licence: "As relivegym-polymarket-2026h1-v3."
+  sources:
+    - {name: relivegym-polymarket-2026h1-v3, what: "the scoring block and hourly prices of the 60 roster questions"}
+  remotes:
+    - "hf://datasets/SaharaAI-ML/rgym-polymarket@863549110c9d05998fb715a21b89e5315669dd36/relivegym-forecast-truth-v3"
+  availability: "Published; no recipe in this version of rgym: fetching is its only route."
+  note: "Grader truth for forecast portfolio: the scoring block and hourly Yes-price series of the 60 roster questions of March 2026."
+
+- name: relivegym-resolution-truth-v2
+  digest: eae5bb3eb66c8cb13dd70ecd54444d3e2c97b5afccc1c9c89af1fcd012175643
+  bytes: 85931
+  files: 2
+  audience: grader
+  status: public
+  licence: "As relivegym-polymarket-2026h1-v3."
+  sources:
+    - {name: relivegym-polymarket-2026h1-v3, what: "resolution times and answers of 180 roster questions"}
+  remotes:
+    - "hf://datasets/SaharaAI-ML/rgym-polymarket@863549110c9d05998fb715a21b89e5315669dd36/relivegym-resolution-truth-v2"
+  availability: "Published; no recipe in this version of rgym: fetching is its only route."
+  note: "Grader truth for resolution detection: the scoring block (resolution times and answers, detection times) of 180 roster questions."
+
+- name: relivegym-reddit-popularity-truth-v2
+  digest: dad875406a7320cd385f7c9101cf3ef437c2abeaece403dcba72ad2d2939e515
+  bytes: 5666051
+  files: 2
+  audience: grader
+  status: build-only
+  licence: "As relivegym-reddit-ai-cascades-2026h1-v2."
+  sources:
+    - {name: relivegym-reddit-ai-cascades-2026h1-v2, what: "descendant counts within 24 h"}
+  build: {recipe: worlds/relivegym/reddit/build/recipe.py, source: "the Reddit store built by the same recipe run", time: "a minute", window: true}
+  note: "Grader truth for popularity prediction: descendant counts within 24 h for 65,630 posts of 2026-03-25 to 2026-05-01, plus the window's summary."
+
+- name: relivegym-reddit-digest-truth-v2
+  digest: a3639a3e33d87296f95a1d1a6a0f6a0d11841343bee87ea2ea4c00b892491aeb
+  bytes: 224034
+  files: 3
+  audience: grader
+  status: build-only
+  licence: "As relivegym-reddit-ai-cascades-2026h1-v2."
+  sources:
+    - {name: relivegym-reddit-ai-cascades-2026h1-v2, what: "popular posts of April 2026"}
+  build: {recipe: worlds/relivegym/reddit/build/recipe.py, source: "the Reddit store built by the same recipe run", time: "a minute", window: true}
+  note: "Grader truth for the daily digest: 2,030 popular posts (at least 50 descendants within 24 h) of April 2026 with their candidate-window day."
+
+- name: relivegym-crypto-truth-v2
+  digest: 51fd33f611d3d6f2f9309d1fa9942ec52ee9c6947dda738363a229767dcecbcc
+  bytes: 6354525
+  files: 7
+  audience: grader
+  status: build-only
+  licence: "As relivegym-exchanges-candles-2026h1-v2."
+  sources:
+    - {name: relivegym-exchanges-candles-2026h1-v2, what: "the 5-minute close series per symbol and venue"}
+  build: {recipe: worlds/relivegym/exchanges/build/recipe.py, source: "the candles built by the same recipe run", time: "seconds", window: true}
+  note: "Grader truth for market price check: 5-minute close series of BTC and ETH on Binance, OKX and KuCoin, 2026-03-01 to 2026-07-31, 44,064 rows each."
+
+- name: relivegym-edgar-truth-v1
+  digest: 99bb7e0101738b926cf11b0cce5fafbb9aca923c67cd76a17a62629ac5327b17
+  bytes: 26812
+  files: 1
+  audience: grader
+  status: public
+  licence: "Derived from SEC EDGAR public data (see relivegym-edgar-snapshot-20260916-v1)."
+  sources:
+    - {name: relivegym-edgar-snapshot-20260916-v1, what: "the gold fields of 63 scorable filings"}
+  remotes:
+    - "hf://datasets/SaharaAI-ML/rgym-sec-edgar@03d398a075e3c8bae156d4b46becf4f723ddf438/relivegym-edgar-truth-v1"
+  build: {recipe: worlds/relivegym/edgar/build/recipe.py, source: "the SEC snapshot built by the same recipe run", time: "seconds", needs: [SEC_USER_AGENT]}
+  note: "Grader truth for web filing tracking: 63 scorable filings (33 8-K, 30 10-Q) with their gold fields, from the 2026-09-16 snapshot."
+
+- name: relivegym-broker-truth-v3
+  digest: ffb9a68ed0750a5a1b70081f9f6228314586c200421df5757499613361c7f2d9
+  bytes: 34769
+  files: 1
+  audience: grader
+  status: public
+  licence: "As relivegym-exchanges-binance-2026h1-v1."
+  sources:
+    - {name: relivegym-exchanges-binance-2026h1-v1, what: "Binance BTC and ETH candles of the task's windows"}
+  remotes:
+    - "hf://datasets/SaharaAI-ML/rgym-binance-candles@aeb6d8f8abbd8acc9868f7a77a50644822e137c4/relivegym-broker-truth-v3"
+  build: {recipe: worlds/relivegym/exchanges/build/binance.py, source: "the Binance candles built by the same recipe run", time: "seconds", window: true}
+  note: "Grader truth for web broker ops: the canonical event schedule and duty roster per window (2026-04-01 to 04-15: 156 events, 31 instances), computed from relivegym-exchanges-binance-2026h1-v1."

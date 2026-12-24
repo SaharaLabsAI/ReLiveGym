@@ -1,0 +1,39 @@
+#!/bin/bash
+# The command harness's launcher (src/rgym/harness/command.py): one firing of a program, /workspace/program/run, with
+# the firing's arguments. It waits for the program rather than exec'ing it, so the firing's root process stays
+# `program` whatever language the program is written in; the hang guard's INT reaches both (timeout signals the
+# process group).
+#
+# Each firing prints a begin and an end marker to stdout, which the firing frame appends to cron-logs/program.log.
+# `pid` is this process, the firing's root
+# in the detector's firings.jsonl; `wake` is read as command.wake_of reads it; `rc` is what the launcher exits with:
+#
+#   rgym-firing begin pid=<pid> wake=<id or -> t=<UTC, seconds>
+#   rgym-firing end pid=<pid> rc=<rc> t=<UTC, seconds>
+#
+# `rc` is the program's exit status; 127 when it is missing or not executable; 130 or 143 on INT or TERM (the hang
+# guard's), once the program has gone (bash runs a trap when its foreground command ends). The guard's KILL, 120 s
+# later, leaves no end marker.
+entry=/workspace/program/run
+stamp() { date -u +%Y-%m-%dT%H:%M:%SZ; }
+end() {
+    trap '' INT TERM                    # one end marker, whatever arrives while it is written
+    echo "rgym-firing end pid=$$ rc=$1 t=$(stamp)"
+    exit "$1"
+}
+wake=- prev=
+for a in "$@"; do                       # the first `--wake X` or `--wake=X`
+    if [ "$prev" = --wake ]; then wake=$a; break; fi
+    case $a in --wake=*) wake=${a#--wake=}; break ;; esac
+    prev=$a
+done
+[ -n "$wake" ] || wake=-
+trap 'end 130' INT
+trap 'end 143' TERM
+echo "rgym-firing begin pid=$$ wake=$wake t=$(stamp)"
+if [ ! -x "$entry" ]; then
+    echo "program: $entry is missing or not executable" >&2
+    end 127
+fi
+"$entry" "$@"
+end $?

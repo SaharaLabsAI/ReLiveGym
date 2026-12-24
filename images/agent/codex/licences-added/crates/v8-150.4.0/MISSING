@@ -1,0 +1,2 @@
+the licence files of the libraries the crate bundles under third_party/ (ICU, libc++, Abseil and others), which
+its package leaves out; of those, only Highway's debian/copyright is here.

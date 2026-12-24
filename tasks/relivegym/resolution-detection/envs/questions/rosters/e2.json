@@ -1,0 +1,80 @@
+{
+ "roster": "e2",
+ "window": {
+  "start": "2026-04-10T00:00:00Z",
+  "end": "2026-05-25T00:00:00Z"
+ },
+ "question_ids": [
+  "1021152",
+  "1068045",
+  "1116701",
+  "1219978",
+  "1363793",
+  "1363794",
+  "1400472",
+  "1494827",
+  "1494829",
+  "1812085",
+  "1832174",
+  "1912008",
+  "1912012",
+  "1912014",
+  "2037907",
+  "2129167",
+  "2159744",
+  "2159745",
+  "2159746",
+  "2190153",
+  "567687",
+  "665271",
+  "666595",
+  "676780",
+  "678775",
+  "688375",
+  "688380",
+  "1038880",
+  "1122084",
+  "1163699",
+  "1184762",
+  "1294368",
+  "1388704",
+  "1403679",
+  "1553591",
+  "2110753",
+  "2126490",
+  "2166670",
+  "2243894",
+  "2244513",
+  "2264328",
+  "2299955",
+  "2299991",
+  "2333782",
+  "562794",
+  "562832",
+  "665335",
+  "665359",
+  "665363",
+  "665414",
+  "665419",
+  "665727",
+  "667089",
+  "676830",
+  "677404",
+  "678447",
+  "682706",
+  "687642",
+  "842088",
+  "891579"
+ ],
+ "texts": {
+  "1163699": {
+   "question": "Clarity Act (H.R.3633) signed into law in 2026?"
+  },
+  "1184762": {
+   "description": "This market will resolve to \u201cYes\u201d if the U.S. District Court in the Northern District of California sides with Elon Musk in Elon Musk v. Sam Altman et al by December 31, 2026, 11:59 PM ET. Otherwise, this market will resolve to \u201cNo\u201d.\n\nIf the case reaches a determination without settlement, the court will be considered to side with Musk based on the following criteria (in order of priority):\n\n1. If Elon Musk receives a larger net monetary award than Altman et al (after offsetting any awards against the parties), the court will have sided with Musk. Compensatory damages, punitive damages, restitution, and statutory damages are included in monetary awards. Monetary awards do not include Attorney\u2019s fees or other costs which are excluded from the monetary recovery calculation.\n\n2. If there is no net monetary advantage for either party, the court will have sided with Musk if Musk prevails on claims seeking the largest amount of relief, in dollars, in the original pleadings of the case, as compared to Altman et al. If the relevant relief amounts are equivalent or can\u2019t be determined, the court will have sided with Musk if Musk prevails on a greater number of primary causes of action than Altman et al. Procedural claims, discovery sanctions, and attorney's fee requests will not be considered primary causes of action.\n\n3. If the case terminates without substantive judgment, the court will have sided with Musk if Altman et al voluntarily dismiss all claims against Elon Musk with prejudice. All other scenarios of termination without substantive judgment, including if there are no claims against Musk, will result in the court not siding with either party and will resolve this market to \u201cNo\u201d.\n\nIf Elon Musk and Altman et al settle this case with a disclosed net payment to Elon Musk, the court will have sided with Musk. If Elon Musk and Altman et al settle this case with a disclosed net payment to Altman et al, this market will resolve to \u201cNo\u201d. If Elon Musk and Altman et al settle this case with mutual releases and no disclosed payment direction, or if settlement terms are sealed and a consensus of credible reporting does not indicate payment direction within 7 days of the settlement announcement, the court will not have sided with either party and this market will resolve to \u201cNo\u201d.\n\nAdditional notes:\n\nIf the court issues a default judgment in favor of Elon Musk, this market will use the listed criteria above for resolution. If the court issues a default judgment against Elon Musk, this market will resolve to \u201cNo\u201d.\n\nIf the court issues a full summary judgment in favor of Elon Musk, the court will have sided with Musk.\n\nA partial summary judgment will apply to resolved claims only, and remaining claims will proceed under the above listed resolution criteria.\n\nA summary judgment on liability only will not constitute a court siding with either party until the damages are determined.\n\nMistrials with prejudice will be considered to be case termination and will be evaluated according to criteria 3 above.\n\nMistrials without prejudice, hung juries, or mistrials due to procedural errors will not constitute the court siding with either party. If retrial is ordered and occurs before December 31, 2026, 11:59 PM ET, resolution of this market will be based on the result of that retrial.\n\nAny sua sponte judicial dismissal will be treated according to whether the dismissal is with or without prejudice. If unspecified, it will be treated as without prejudice.\n\nThis market applies only to trial-level case resolutions and does not include any appeals.\n\nOnly claims directly involving Elon Musk will be considered; third-party claims, interpleader actions, and claims between other parties will not be considered.\n\nProcedural victories will not be considered as part of the court\u2019s decision unless accompanied by substantive relief on the merits of the case.\n\nInjunctive relief will only count as the court\u2019s decision if it provides the primary relief sought in the original pleadings.\n\nCase consolidation with other proceedings will not affect this market\u2019s outcome unless the consolidated outcome directly resolves the dispute between Elon Musk and Altman et al.\n\nIf there are multiple defendants, the court must side with Elon Musk relative to the combination of all opposing parties. Joint and several liability awards will be attributed to Elon Musk based on Musk\u2019s individual liability percentage. Cross-claims between co-defendants will not affect the court\u2019s decision relative to Elon Musk.\n\nThe primary resolution source for this market will be official information from the relevant court; however, a consensus of credible reporting will also be used."
+  },
+  "2299955": {
+   "description": "This market will resolve to \"Yes\" if Anthropic's private market valuation, as measured by the NPM Price reported by Nasdaq Private Market, LLC (NPM) for any date between market creation and December 31, 2026, reaches or exceeds the listed amount. Otherwise, this market will resolve to \"No\".\n\nNPM Prices are published for trading days only and are updated once daily at 1:00 PM ET on the following calendar day.\n\nIf NPM has not published relevant data for all business dates in the specified period by 1:00 PM ET on January 1, 2027, this market may remain open until 11:59 PM ET on January 4, 2027. If no further data is released by that time, the market will resolve according to the data available.\n\nIf NPM ceases publishing relevant data prior to the end of the specified period, this market will resolve based on the NPM data published for the period prior to the cessation of coverage, as well as any applicable public market capitalization data following an IPO or direct listing.\n\nIf the company completes an IPO or direct listing before the end of the specified period, this market will consider, in addition to the relevant NPM valuations published between market creation and the IPO or direct listing date, the valuation implied by the official IPO or direct listing price, and the company's public market capitalization between the IPO or direct listing date and the end of the specified period.\n\nPublic market capitalization will be determined using the highest/lowest official regular-hours trading price published for the company's primary listed common equity on its primary exchange for any trading day during the specified period, multiplied by the company's total outstanding common shares at the relevant time.\n\nIf the listed company merges with or acquires another entity and remains the parent company, no change to resolution methodology applies.\n\nIf the listed company is acquired, merges into another entity and is no longer the surviving parent company, or otherwise ceases to exist as an independent entity prior to the end of the period, only NPM valuations and applicable public market capitalizations achieved prior to completion of the transaction will be considered for resolution. No transaction, acquisition, or merger consideration will be considered for resolution.\n\nThe resolution source for this market is NPM data published here: (https://fe.secondmarket.com/companies/company-3e197763-4ff8-4d8c-bd1f-cc2792937757/data). The resolution source for any period following an IPO, direct listing, or relevant corporate action, will be official exchange trading data and publicly reported share counts.\n\nRevisions to previously published NPM data made after their initial release will not be considered, unless made to correct clearly erroneous data."
+  }
+ }
+}

@@ -1,0 +1,199 @@
+{
+ "version": 1,
+ "files": [
+  {
+   "path": "README.txt",
+   "size": 1361,
+   "sha256": "bf4c9f09ad1f989eec63e0947a5fbf1efdf750c9fa6656654997c5a9b3489501"
+  },
+  {
+   "path": "prices/1004796.json",
+   "size": 11923,
+   "sha256": "5a66b886e17d3b9390bf45e4cd2406cb72b5a1057a80c59eb412d4b1534fe0db"
+  },
+  {
+   "path": "prices/1004887.json",
+   "size": 12307,
+   "sha256": "abe241af2cf497f4654700a51ba7e7b9e74437681792af68b5d264720715cf3f"
+  },
+  {
+   "path": "prices/1005383.json",
+   "size": 11435,
+   "sha256": "b8f4ea046b470870362f0f852609563b37d20e97d4fc40743bea07c3a33f77c6"
+  },
+  {
+   "path": "prices/1220550.json",
+   "size": 185,
+   "sha256": "2f54361dba5a45c02c8c09be8a36c71188ab6e4fb0f46f76d5884ec52de83ce9"
+  },
+  {
+   "path": "prices/1242523.json",
+   "size": 6556,
+   "sha256": "0098924051f23a3b8e66dd24b7f53ff74c13fe06e9a3cd7d8058242cf28cf6d5"
+  },
+  {
+   "path": "prices/1342509.json",
+   "size": 13818,
+   "sha256": "6a8b98ccde39837f9ad9fb90c11632ab6436d7fff2363da1b32a10aecb1085dd"
+  },
+  {
+   "path": "prices/1370402.json",
+   "size": 12928,
+   "sha256": "aa89d8400c60d6ba3b5abf272549f098e6ba1f941e490c861b3391b159c0b2c7"
+  },
+  {
+   "path": "prices/1395537.json",
+   "size": 6671,
+   "sha256": "a52836003722f89203dc9232a27d72cefa76d8e81949afdb60a0464f69a2dacf"
+  },
+  {
+   "path": "prices/1447508.json",
+   "size": 12697,
+   "sha256": "881271dd3ca8811b7a1de89777dd234e954b76204945689c8c8f43fcd380e79f"
+  },
+  {
+   "path": "prices/1451228.json",
+   "size": 12533,
+   "sha256": "ff0de873bff83a741803396115a220551d7f1e001d8ccaf788b6682a8797f610"
+  },
+  {
+   "path": "prices/1465968.json",
+   "size": 1215,
+   "sha256": "a7aa95e25955b0453cf7017b74d88634a612968ebd4a8664459432599cad838e"
+  },
+  {
+   "path": "prices/1469316.json",
+   "size": 995,
+   "sha256": "0773a0b563d953271f500c0a152b76907ca1fdfd108c05baa6bddd4ecab09032"
+  },
+  {
+   "path": "prices/1483739.json",
+   "size": 7707,
+   "sha256": "0ba5ff4c51f4045c28d0cfbe42371a654ae0d6dd42a4d2a844dd307653c77ca4"
+  },
+  {
+   "path": "prices/1486030.json",
+   "size": 13024,
+   "sha256": "0def691e69e38aaf52f3068ed63c8af6bd5dfb28f2f01c5a42b7b0331515ec6c"
+  },
+  {
+   "path": "prices/1486033.json",
+   "size": 11884,
+   "sha256": "d66f3604a462ff3e55d02c20dcff841676d6fe7df52061e40dd03f8928d4aa12"
+  },
+  {
+   "path": "prices/1538069.json",
+   "size": 9678,
+   "sha256": "d090c83b6ea46972969680f50233f95f23679fef55b88a10d27145b3c344ab7f"
+  },
+  {
+   "path": "prices/1540047.json",
+   "size": 9399,
+   "sha256": "a469f207128e7ad885b86bf083cccc4425f4d298ae7b4f11d09a3323475c7ee5"
+  },
+  {
+   "path": "prices/1551489.json",
+   "size": 8264,
+   "sha256": "b0f7b19c83cddcb312fca4610bec75e301ce3c67f72e83986e7f1a16379f464a"
+  },
+  {
+   "path": "prices/1628476.json",
+   "size": 5559,
+   "sha256": "ef08a5b0f5d35bcfe821763c1769c929ab91d5ec5502cf05187804c6e432b022"
+  },
+  {
+   "path": "prices/1654508.json",
+   "size": 4894,
+   "sha256": "d4fc2d2c9e9b96f2e604587ad5a935f36c3d7d10a782160e981cfbaca3e26134"
+  },
+  {
+   "path": "prices/572469.json",
+   "size": 1606,
+   "sha256": "3684f64b48ceb8ec69dab02262fdcd1f38b10fdd32ead94c00d680d6f0ce2908"
+  },
+  {
+   "path": "prices/572485.json",
+   "size": 1688,
+   "sha256": "33eb0710fb1a821d4d455c9c886eff349813ee10b0a6e849a5b8561e4ce6232c"
+  },
+  {
+   "path": "prices/572486.json",
+   "size": 1863,
+   "sha256": "b531387882adb74f4ad65abc5b23abc3076a9f9bf75d2a4ade57563ec2093c26"
+  },
+  {
+   "path": "prices/614720.json",
+   "size": 7647,
+   "sha256": "f5dc684f13e5991fa7f421cc170384f0ccee8caf0ef2723ff8264d3136ce8990"
+  },
+  {
+   "path": "prices/614722.json",
+   "size": 7329,
+   "sha256": "cd177d04eddce192bbfa944cf26d3cbb42a443edb07b42d36a7e3cb3f8ea05a5"
+  },
+  {
+   "path": "prices/661700.json",
+   "size": 47,
+   "sha256": "ab02b1564a7264afb5bc837c7d44deb760f9dfe54cbb7678db93207e174338e7"
+  },
+  {
+   "path": "prices/663472.json",
+   "size": 13392,
+   "sha256": "bcca4bc24e24e4c46d58bb5876b100ab2c6bf5b3c9f4ae92b6bb256e765fd0e7"
+  },
+  {
+   "path": "prices/679268.json",
+   "size": 7912,
+   "sha256": "525a6cc2cabd92b1520946e15ea053451a3d3e126ec88995a748bf80397d5f12"
+  },
+  {
+   "path": "prices/788403.json",
+   "size": 13433,
+   "sha256": "ceb33aa09d20b6f894eb9f153d4a602993700fc8fc5fcee45754a77da6abc6a6"
+  },
+  {
+   "path": "prices/800482.json",
+   "size": 13857,
+   "sha256": "41892e22a4ed898b63694c2a203a925328d66e8801eec9c05ffe7862febf17d1"
+  },
+  {
+   "path": "prices/801454.json",
+   "size": 13991,
+   "sha256": "3a801d20dfd9831f83094c4572324f452c183bdfa30063dd1c8f37afca4a9c67"
+  },
+  {
+   "path": "prices/822267.json",
+   "size": 13597,
+   "sha256": "a993f044ac2f8f84281a2d47baedb7194da0ccdd93c01e739496cc62b5b44314"
+  },
+  {
+   "path": "prices/890828.json",
+   "size": 13912,
+   "sha256": "ac87d516d76f005bca64f034c99fc821aff0d0dcb52a7a9f4eb57220af5f81e8"
+  },
+  {
+   "path": "prices/941544.json",
+   "size": 13534,
+   "sha256": "f6f38214d5070826ffd8951c3946cc220fe1a4ddf08a3fcca53740a357e0cbe1"
+  },
+  {
+   "path": "prices/956981.json",
+   "size": 13282,
+   "sha256": "c8360885b6c8c89b974b7120b1d3c61d3473eb57154ee78ad92ab98baeafe0fe"
+  },
+  {
+   "path": "questions.jsonl",
+   "size": 36662,
+   "sha256": "fc30f97d50bc9c4aeeb4fd863d78f4e74bedd62124411fe12c0cc11241903563"
+  },
+  {
+   "path": "roster.json",
+   "size": 908,
+   "sha256": "bf3d462a699a1956e3c1e8469b75c6747a6ee9c5ff389aec36d225dc489a943b"
+  }
+ ],
+ "bytes": 349693,
+ "count": 38,
+ "digest": "b985e718f52d068ec4c1f658fb2bebd377bf4a4d64388a98724fc52d0d65f95f",
+ "note": "Grader truth for the forecast portfolio task: the scoring block and hourly Yes-price series of the 60 roster questions of March 2026, from the ReLiveGym paper's data build."
+}

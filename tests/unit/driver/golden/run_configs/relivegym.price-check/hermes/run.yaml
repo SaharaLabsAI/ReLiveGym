@@ -1,0 +1,69 @@
+schema: rgym/run/v1
+name: price-check
+task: relivegym/price-check
+task_path: <TASK>
+variant: s001
+mode: sim
+window: {start: '2026-03-01T00:00:00Z', end: '2026-03-15T00:00:00Z'}
+clock:
+  preset: instant-model-call
+  rate_tools: [1, 1]
+  rate_model: [1, 1000000]
+  short_wait_ms: 100
+  coalesce_short_ms: 5000
+  at_end: end
+agent:
+  harness: hermes
+  model: gpt-5.6-luna
+  effort: medium
+  provider: openai
+  features: []
+  image: rgym-agent-relivegym.price-check-hermes:dev
+  id: a0
+  hostname: devbox
+  cron: true
+  schedule:
+    first_run: [start]
+    wakes:
+    - {id: start, cron: null, limit: window, message: start, message_file: null, model: null, effort: null, workdir: /workspace, instruction: null}
+    start: []
+    crontab: []
+    restart: []
+    thread: fresh
+    restart_wake: null
+    workdir_crontabs: false
+  assets:
+    instruction: null
+    files: []
+    wake_messages: {}
+    digest: null
+environments: {}
+budgets:
+  openai: {budget_usd: 20, budget_usd_per_day: 20}
+writes: {}
+checkpoints: {every: 1d, at: '00:00Z'}
+providers:
+  openai:
+    api: openai
+    hosts: [api.openai.com]
+    target: https://api.openai.com
+    base_path: /v1
+    allow:
+    - {method: POST, path: /v1/responses}
+    - {method: POST, path: /v1/chat/completions}
+    key: {env: OPENAI_API_KEY, scheme: bearer}
+    tool_types: [function, custom]
+    service_tiers: [auto, default]
+    server_header: cloudflare
+    store_bodies: full
+    unpriced: refuse
+    prices:
+      gpt-6-astra: {input: 10.0, cached_input: 1.0, output: 50.0}
+      gpt-6.1-sol: {input: 2.0, cached_input: 0.1, output: 10.0}
+      gpt-6-luna: {input: 0.1, cached_input: 0.01, output: 0.5}
+      gpt-5.6-luna: {input: 0.2, cached_input: 0.02, output: 1.2}
+      gpt-5.6-terra: {input: 2.0, cached_input: 0.2, output: 12.0}
+      gpt-5.6-sol: {input: 5.0, cached_input: 0.5, output: 30.0}
+      gpt-5.4: {input: 2.5, cached_input: 0.25, output: 15.0}
+      gpt-5.4-mini: {input: 0.75, cached_input: 0.075, output: 4.5}
+limits: {cpus: null, memory: null, pids: null}

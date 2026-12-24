@@ -1,0 +1,4 @@
+schema: rgym/grader/v1
+data:
+  - name: closes
+    artifact: relivegym-crypto-truth-v2

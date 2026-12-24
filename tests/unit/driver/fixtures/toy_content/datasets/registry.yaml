@@ -1,0 +1,50 @@
+# The registry of a toy content root, for the tests of recipes and local builds (tests/unit/driver/test_recipes.py).
+# All four entries are built by one recipe, worlds/toy/letters/build/recipe.py, which asks no source.
+#
+# The first three digests are made up: nothing the recipe builds has them, so each build of those artifacts is a
+# local build. The last is the digest of the bytes the recipe writes in every run, so that artifact comes out as
+# the registered one.
+
+- name: toy-letters-rows-v1
+  digest: "1111111111111111111111111111111111111111111111111111111111111111"
+  bytes: 1000
+  files: 11
+  audience: agent
+  status: build-only
+  licence: "Made up for the tests."
+  sources: [{name: "the toy rules", what: "worlds/toy/letters/rules.py"}]
+  build: {recipe: worlds/toy/letters/build/recipe.py, source: "the toy rules", time: "a moment", size: "nothing is downloaded", window: true}
+  note: "Four rows a day, 2026-03-01 to 2026-03-10."
+
+- name: toy-letters-truth-v1
+  digest: "2222222222222222222222222222222222222222222222222222222222222222"
+  bytes: 100
+  files: 1
+  audience: grader
+  status: build-only
+  licence: "Made up for the tests."
+  sources: [{name: "the toy rules", what: "worlds/toy/letters/rules.py"}]
+  build: {recipe: worlds/toy/letters/build/recipe.py, source: "the toy rules", time: "a moment", size: "nothing is downloaded", window: true}
+  note: "What a grader expects for each day of the rows."
+
+- name: toy-letters-late-truth-v1
+  digest: "3333333333333333333333333333333333333333333333333333333333333333"
+  bytes: 10
+  files: 1
+  audience: grader
+  status: build-only
+  licence: "Made up for the tests."
+  sources: [{name: "the toy rules", what: "worlds/toy/letters/rules.py"}]
+  build: {recipe: worlds/toy/letters/build/recipe.py, source: "the toy rules", time: "a moment", size: "nothing is downloaded", window: true}
+  note: "A second truth, for 2026-03-05 only."
+
+- name: toy-letters-notes-v1
+  digest: a26f884c99a8d07652b94a9f04866b98ec2c9cfe88700ca83775a8e98b98458f
+  bytes: 48
+  files: 1
+  audience: agent
+  status: build-only
+  licence: "Made up for the tests."
+  sources: [{name: "the toy rules", what: "worlds/toy/letters/rules.py"}]
+  build: {recipe: worlds/toy/letters/build/recipe.py, source: "the toy rules", time: "a moment", size: "nothing is downloaded", window: true}
+  note: "The alphabet the rows use."

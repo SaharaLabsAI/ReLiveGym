@@ -1,0 +1,98 @@
+# The keys of rgym's file formats, as data: one entry per mapping level, listing every key that level accepts in
+# the order an unknown-key message lists them; any other key is an error. `<name>` stands for a map keyed by a
+# user-chosen name. The loaders' key tables are tested against this file (test_env_yaml.py).
+
+rgym/env/v1:
+  top: [schema, name, summary, hosts, modes, span, labels, entry, image, default, money, server_header, writes,
+        sources, credentials, data, fetch, config, feeds, model, sidecars, host_env, restart_loses]
+  modes: [sim, real]
+  span: [start, end]
+  writes: [classifier, policy, signatures, require_browser]
+  writes.signatures[]: [kind, host, method, path, body, jsonrpc, ws, always_refuse]
+  credentials[]: [host, header, key_env, usd_per_request]
+  data[]: [name, mount, artifact, manifest, optional]
+  fetch.<name>.<name>: [streams, from, to, default]   # <data entry>.<part>; streams: a list of names, or "*"
+  feeds[]: [path, summary]
+  sidecars[]: [name, image, command, port, mounts, env, user]
+  sidecars[].mounts[]: [host_var, target]
+
+rgym/world/v1:
+  top: [schema, environments, models, providers, services, default_server_header]
+  # the levels below `top` are those of `world` in rgym/task/v1
+
+rgym/task/v1:
+  top: [schema, name, summary, world, assets, commitments, grader, variants, defaults]
+  world: [environments, models, providers, services, default_server_header]
+  world.environments.<name>: [use, hosts, config, writes, capture, budget_usd, data, span]
+  world.environments.<name>.writes: [policy]
+  world.environments.<name>.capture: [store_bodies, world_frames]
+  world.environments.<name>.data[]: [name, mount, artifact, manifest]      # `optional` stays the environment's
+  world.environments.<name>.span: [start, end]
+  world.services.<name>: [module, files, env]
+  assets: [instruction, files, wake_messages, tools, features, run_file]
+  # assets.instruction, a variant's assets.instruction and a wake's instruction: a path, or a map
+  # {default: path, <harness>: path}
+  assets.tools: [mcp_servers]
+  assets.tools.mcp_servers.<name>: [command, args, env, startup_timeout_sec, tool_timeout_sec]
+  assets.run_file: [path, config]
+  commitments[]: [id, file, env, kind]                                     # kind: one name, or a list of names
+  grader: [path]
+  variants.<name>: [window, environments, assets, writes, defaults]
+  variants.<name>.window: [start, end]
+  variants.<name>.environments.<name>: [config]
+  variants.<name>.assets: [instruction, files, wake_messages, tools, features]
+  variants.<name>.defaults: [schedule, budget_usd, budget_usd_per_day, clock, checkpoints, limits]
+  # in a variant's defaults `schedule: null` and `checkpoints: null` remove the task's default
+  defaults: [variant, run_config, schedule, budget_usd, budget_usd_per_day, clock, checkpoints, limits]
+  # `schedule`, `clock`, `checkpoints` and `limits` have the levels of rgym/run/v1
+
+rgym/run/v1:
+  top: [schema, name, task, task_path, world_file, variant, mode, window, clock, agent, environments, budgets,
+        writes, checkpoints, providers, limits]
+  window: [start, end]
+  clock: [preset, k, rate_tools, rate_model, short_wait_ms, coalesce_short_ms, at_end]
+  agent: [harness, model, effort, provider, features, image, id, hostname, cron, firing_root, run_command,
+          resume_command, schedule, assets]
+  agent.schedule: [first_run, wakes, start, crontab, restart, thread, restart_wake, workdir_crontabs]
+  agent.schedule.wakes[]: [id, cron, limit, message, message_file, model, effort, workdir, instruction]
+  agent.assets: [instruction, files, wake_messages, digest]
+  environments.<name>: [config, data]
+  environments.<name>.data.<name>: [parts]
+  # environments.<name>.data.<entry>: false (only an entry the environment marks `optional: true`), or
+  # {parts: {<part>: true}} for a part of the entry's fetch block whose default is false
+  # `checkpoints: null`: none but the final one. `agent.schedule: null`: nothing is started
+  budgets.<name>: [budget_usd, budget_usd_per_day]
+  checkpoints: [every, at]
+  limits: [cpus, memory, pids]
+  # providers.<name> has the keys of rgym/provider/v1 without `schema` and `name`
+
+rgym/provider/v1:
+  top: [schema, name, api, hosts, target, base_path, allow, key, tool_types, service_tiers, server_header,
+        store_bodies, unpriced, prices, stands_in_for, url]
+  allow[]: [method, path]
+  key: [env, scheme]                      # or the word `none`
+  prices.<model>: [input, cached_input, output, cache_write_5m, cache_write_1h]
+
+rgym/grader/v1:                           # <task>/grader/grader.yaml
+  top: [schema, data]
+  data[]: [name, mount, artifact, manifest, env, data]     # artifact (+ manifest), or env + data
+
+# Written by rgym into a run directory, not by a user: runs/<run>/schedule.json
+rgym/schedule/v1:
+  top: [schema, harness, crontab, start, restart, workdir_crontabs]
+  crontab: [installed, header, lines]
+  crontab.lines[]: [line, wake]
+  start[]: [wake, workdir, command]
+  restart[]: [wake, workdir, command]
+
+# The labels an environment's answers may carry, with the modes each is valid in.
+labels:
+  live: [real]
+  recorded: [sim]
+  history: [sim]
+  archive: [sim]
+  filtered: [sim]
+  overlay: [sim, real]
+  authored: [sim, real]
+  refused: [sim, real]
+  simulated: [sim, real]

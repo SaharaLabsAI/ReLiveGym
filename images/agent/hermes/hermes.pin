@@ -1,0 +1,15 @@
+# The pinned Hermes Agent: sourced by the hermes
+# target of images/agent/Dockerfile. COMMIT is fetched from REPO by its hash (content-addressed, as codex.Dockerfile
+# does) and patched with patches/*.patch. Hermes runs on Python 3.14 only (pyproject.toml: every dependency carries
+# `python_version >= '3.14'`), so the interpreter and uv are upstream's own pins at that commit (pm/lock.json:
+# python-build-standalone 3.14.9+20261021, uv 0.13.5), with their sha256. Values read 2026-11-22. A bump changes
+# this file only, then reruns the pin check and the harness probes before a run uses it.
+REPO=https://github.com/NousResearch/hermes-agent.git
+COMMIT=88a1c1f4b19d1bc2b9fe8db870dee9ba0803fad5
+PY_RELEASE=20261021
+PY_VERSION=3.14.9
+PY_SHA256_ARM64=847895ba727440b012207bb0192282d7e182eb991ae5c7bb5c35c6a12a99e732
+PY_SHA256_X64=dfa4c5a40c47f338f41658017be550c72247c391e6bfb1fa4da03ebc8451abdf
+UV_VERSION=0.13.5
+UV_SHA256_ARM64=4bb69cf95ed13f23713bb7bc09f241896ea0c75b7c557e615a20604b82f9c403
+UV_SHA256_X64=f68d291c75783122dad58ab77def0e13f3233f358731db5d6d7e8715603b928f

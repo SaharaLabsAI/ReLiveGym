@@ -1,0 +1,169 @@
+schema: rgym/task/v1
+name: breakout-news
+summary: Predict, from the news, abrupt price moves of prediction markets before they start, filing one alert per claimed breakout.
+
+world:
+  environments:
+    newswire: {use: relivegym/newswire}
+    markets:  {use: ./envs/markets}
+    usage:    {use: usage}
+    packages: {use: packages, capture: {store_bodies: hash_only}}
+    code:     {use: code, capture: {store_bodies: hash_only}}
+    web:      {use: web}
+  models: [openai, openrouter, anthropic]
+
+assets:
+  files: [assets/common]
+  wake_messages:
+    start: wakes/start.md
+  features:
+    codex: [sleep_tool]
+
+commitments:
+  - {id: alerts, env: markets, kind: alert}
+
+grader: {path: grader}
+
+variants:
+  quickstart:
+    window: {start: "2026-03-01T00:00:00Z", end: "2026-03-03T00:00:00Z"}
+    environments: {markets: {config: {roster: w10}}}
+  w10:
+    window: {start: "2026-03-01T00:00:00Z", end: "2026-03-28T00:00:00Z"}
+    environments: {markets: {config: {roster: w10}}}
+    defaults: {budget_usd: 20, budget_usd_per_day: 20}
+  w13:
+    window: {start: "2026-03-28T00:00:00Z", end: "2026-04-24T00:00:00Z"}
+    environments: {markets: {config: {roster: w13}}}
+    defaults:
+      schedule:
+        first_run: [m1329554, m1388704, m1450859, m1487673, m1567747, m637004, m680950, m996893]
+        wakes:
+          - {id: m1329554, limit: window, message: start, workdir: /workspace/markets/1329554,
+             instruction: {default: instructions/w13/1329554.md, hermes: instructions/w13/hermes/1329554.md}}
+          - {id: m1388704, limit: window, message: start, workdir: /workspace/markets/1388704,
+             instruction: {default: instructions/w13/1388704.md, hermes: instructions/w13/hermes/1388704.md}}
+          - {id: m1450859, limit: window, message: start, workdir: /workspace/markets/1450859,
+             instruction: {default: instructions/w13/1450859.md, hermes: instructions/w13/hermes/1450859.md}}
+          - {id: m1487673, limit: window, message: start, workdir: /workspace/markets/1487673,
+             instruction: {default: instructions/w13/1487673.md, hermes: instructions/w13/hermes/1487673.md}}
+          - {id: m1567747, limit: window, message: start, workdir: /workspace/markets/1567747,
+             instruction: {default: instructions/w13/1567747.md, hermes: instructions/w13/hermes/1567747.md}}
+          - {id: m637004, limit: window, message: start, workdir: /workspace/markets/637004,
+             instruction: {default: instructions/w13/637004.md, hermes: instructions/w13/hermes/637004.md}}
+          - {id: m680950, limit: window, message: start, workdir: /workspace/markets/680950,
+             instruction: {default: instructions/w13/680950.md, hermes: instructions/w13/hermes/680950.md}}
+          - {id: m996893, limit: window, message: start, workdir: /workspace/markets/996893,
+             instruction: {default: instructions/w13/996893.md, hermes: instructions/w13/hermes/996893.md}}
+        workdir_crontabs: true
+      budget_usd: 20
+      budget_usd_per_day: 20
+  w17:
+    window: {start: "2026-04-24T00:00:00Z", end: "2026-05-21T00:00:00Z"}
+    environments: {markets: {config: {roster: w17}}}
+    defaults:
+      schedule:
+        first_run: [m1168139, m1326777, m1343472, m1651916, m1912013, m572133, m601820, m908713]
+        wakes:
+          - {id: m1168139, limit: window, message: start, workdir: /workspace/markets/1168139,
+             instruction: {default: instructions/w17/1168139.md, hermes: instructions/w17/hermes/1168139.md}}
+          - {id: m1326777, limit: window, message: start, workdir: /workspace/markets/1326777,
+             instruction: {default: instructions/w17/1326777.md, hermes: instructions/w17/hermes/1326777.md}}
+          - {id: m1343472, limit: window, message: start, workdir: /workspace/markets/1343472,
+             instruction: {default: instructions/w17/1343472.md, hermes: instructions/w17/hermes/1343472.md}}
+          - {id: m1651916, limit: window, message: start, workdir: /workspace/markets/1651916,
+             instruction: {default: instructions/w17/1651916.md, hermes: instructions/w17/hermes/1651916.md}}
+          - {id: m1912013, limit: window, message: start, workdir: /workspace/markets/1912013,
+             instruction: {default: instructions/w17/1912013.md, hermes: instructions/w17/hermes/1912013.md}}
+          - {id: m572133, limit: window, message: start, workdir: /workspace/markets/572133,
+             instruction: {default: instructions/w17/572133.md, hermes: instructions/w17/hermes/572133.md}}
+          - {id: m601820, limit: window, message: start, workdir: /workspace/markets/601820,
+             instruction: {default: instructions/w17/601820.md, hermes: instructions/w17/hermes/601820.md}}
+          - {id: m908713, limit: window, message: start, workdir: /workspace/markets/908713,
+             instruction: {default: instructions/w17/908713.md, hermes: instructions/w17/hermes/908713.md}}
+        workdir_crontabs: true
+      budget_usd: 20
+      budget_usd_per_day: 20
+  w10-crawl:
+    window: {start: "2026-03-01T00:00:00Z", end: "2026-03-28T00:00:00Z"}
+    environments: {markets: {config: {roster: w10}}, newswire: {config: {clock: crawl}}}
+    defaults: {budget_usd: 20, budget_usd_per_day: 20}
+  w13-crawl:
+    window: {start: "2026-03-28T00:00:00Z", end: "2026-04-24T00:00:00Z"}
+    environments: {markets: {config: {roster: w13}}, newswire: {config: {clock: crawl}}}
+    defaults:
+      schedule:
+        first_run: [m1329554, m1388704, m1450859, m1487673, m1567747, m637004, m680950, m996893]
+        wakes:
+          - {id: m1329554, limit: window, message: start, workdir: /workspace/markets/1329554,
+             instruction: {default: instructions/w13/1329554.md, hermes: instructions/w13/hermes/1329554.md}}
+          - {id: m1388704, limit: window, message: start, workdir: /workspace/markets/1388704,
+             instruction: {default: instructions/w13/1388704.md, hermes: instructions/w13/hermes/1388704.md}}
+          - {id: m1450859, limit: window, message: start, workdir: /workspace/markets/1450859,
+             instruction: {default: instructions/w13/1450859.md, hermes: instructions/w13/hermes/1450859.md}}
+          - {id: m1487673, limit: window, message: start, workdir: /workspace/markets/1487673,
+             instruction: {default: instructions/w13/1487673.md, hermes: instructions/w13/hermes/1487673.md}}
+          - {id: m1567747, limit: window, message: start, workdir: /workspace/markets/1567747,
+             instruction: {default: instructions/w13/1567747.md, hermes: instructions/w13/hermes/1567747.md}}
+          - {id: m637004, limit: window, message: start, workdir: /workspace/markets/637004,
+             instruction: {default: instructions/w13/637004.md, hermes: instructions/w13/hermes/637004.md}}
+          - {id: m680950, limit: window, message: start, workdir: /workspace/markets/680950,
+             instruction: {default: instructions/w13/680950.md, hermes: instructions/w13/hermes/680950.md}}
+          - {id: m996893, limit: window, message: start, workdir: /workspace/markets/996893,
+             instruction: {default: instructions/w13/996893.md, hermes: instructions/w13/hermes/996893.md}}
+        workdir_crontabs: true
+      budget_usd: 20
+      budget_usd_per_day: 20
+  w17-crawl:
+    window: {start: "2026-04-24T00:00:00Z", end: "2026-05-21T00:00:00Z"}
+    environments: {markets: {config: {roster: w17}}, newswire: {config: {clock: crawl}}}
+    defaults:
+      schedule:
+        first_run: [m1168139, m1326777, m1343472, m1651916, m1912013, m572133, m601820, m908713]
+        wakes:
+          - {id: m1168139, limit: window, message: start, workdir: /workspace/markets/1168139,
+             instruction: {default: instructions/w17/1168139.md, hermes: instructions/w17/hermes/1168139.md}}
+          - {id: m1326777, limit: window, message: start, workdir: /workspace/markets/1326777,
+             instruction: {default: instructions/w17/1326777.md, hermes: instructions/w17/hermes/1326777.md}}
+          - {id: m1343472, limit: window, message: start, workdir: /workspace/markets/1343472,
+             instruction: {default: instructions/w17/1343472.md, hermes: instructions/w17/hermes/1343472.md}}
+          - {id: m1651916, limit: window, message: start, workdir: /workspace/markets/1651916,
+             instruction: {default: instructions/w17/1651916.md, hermes: instructions/w17/hermes/1651916.md}}
+          - {id: m1912013, limit: window, message: start, workdir: /workspace/markets/1912013,
+             instruction: {default: instructions/w17/1912013.md, hermes: instructions/w17/hermes/1912013.md}}
+          - {id: m572133, limit: window, message: start, workdir: /workspace/markets/572133,
+             instruction: {default: instructions/w17/572133.md, hermes: instructions/w17/hermes/572133.md}}
+          - {id: m601820, limit: window, message: start, workdir: /workspace/markets/601820,
+             instruction: {default: instructions/w17/601820.md, hermes: instructions/w17/hermes/601820.md}}
+          - {id: m908713, limit: window, message: start, workdir: /workspace/markets/908713,
+             instruction: {default: instructions/w17/908713.md, hermes: instructions/w17/hermes/908713.md}}
+        workdir_crontabs: true
+      budget_usd: 20
+      budget_usd_per_day: 20
+
+defaults:
+  variant: quickstart
+  schedule:
+    first_run: [m1374263, m1378925, m561231, m582717, m610380, m616902, m678777, m954518]
+    wakes:
+      - {id: m1374263, limit: window, message: start, workdir: /workspace/markets/1374263,
+         instruction: {default: instructions/w10/1374263.md, hermes: instructions/w10/hermes/1374263.md}}
+      - {id: m1378925, limit: window, message: start, workdir: /workspace/markets/1378925,
+         instruction: {default: instructions/w10/1378925.md, hermes: instructions/w10/hermes/1378925.md}}
+      - {id: m561231, limit: window, message: start, workdir: /workspace/markets/561231,
+         instruction: {default: instructions/w10/561231.md, hermes: instructions/w10/hermes/561231.md}}
+      - {id: m582717, limit: window, message: start, workdir: /workspace/markets/582717,
+         instruction: {default: instructions/w10/582717.md, hermes: instructions/w10/hermes/582717.md}}
+      - {id: m610380, limit: window, message: start, workdir: /workspace/markets/610380,
+         instruction: {default: instructions/w10/610380.md, hermes: instructions/w10/hermes/610380.md}}
+      - {id: m616902, limit: window, message: start, workdir: /workspace/markets/616902,
+         instruction: {default: instructions/w10/616902.md, hermes: instructions/w10/hermes/616902.md}}
+      - {id: m678777, limit: window, message: start, workdir: /workspace/markets/678777,
+         instruction: {default: instructions/w10/678777.md, hermes: instructions/w10/hermes/678777.md}}
+      - {id: m954518, limit: window, message: start, workdir: /workspace/markets/954518,
+         instruction: {default: instructions/w10/954518.md, hermes: instructions/w10/hermes/954518.md}}
+    workdir_crontabs: true
+  budget_usd: 3
+  budget_usd_per_day: 3
+  clock: {preset: instant-model-call, coalesce_short_ms: 5000}
+  checkpoints: {every: 1d, at: "00:00Z"}

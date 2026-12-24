@@ -1,0 +1,374 @@
+{
+ "version": 1,
+ "files": [
+  {
+   "path": "company_tickers.json",
+   "size": 797759,
+   "sha256": "82cd5fd9ccffda811b93ba76070460dd41429c02c00e726f83deb71f553c6cff"
+  },
+  {
+   "path": "companyfacts/CIK0000002488.json",
+   "size": 3672449,
+   "sha256": "21a29c75076d90fced568785d855fc427a15c7458bc0bb153a9dedd88ad3349e"
+  },
+  {
+   "path": "companyfacts/CIK0000018230.json",
+   "size": 5868239,
+   "sha256": "01ddc6ffa741f0a7da440e2949b2ed19cec14fab35435a398e3f3d0100019715"
+  },
+  {
+   "path": "companyfacts/CIK0000019617.json",
+   "size": 7943288,
+   "sha256": "b543f950ac2a1479bf5b11b3dfa6dca87aa6d13dbf760a59173fde627aa9b366"
+  },
+  {
+   "path": "companyfacts/CIK0000021344.json",
+   "size": 5028478,
+   "sha256": "53d363a9aa3071406cda9857654358f4dca42e174a1defb8cc1ce9ad2a4c9e40"
+  },
+  {
+   "path": "companyfacts/CIK0000050863.json",
+   "size": 4311809,
+   "sha256": "70056711b8b04d3a27e4a42b6d86e26f85ddaa3d59e480039d66ccfb353eb0b8"
+  },
+  {
+   "path": "companyfacts/CIK0000051143.json",
+   "size": 5650571,
+   "sha256": "1660477fa5713e5749c3038cf22b3c776414acfc6e1e721d1772c91101dc5e5c"
+  },
+  {
+   "path": "companyfacts/CIK0000070858.json",
+   "size": 6862713,
+   "sha256": "d8370bb82f9c64199f0210f892b066363689cc4fb329ededa62e2c23d20cd690"
+  },
+  {
+   "path": "companyfacts/CIK0000072971.json",
+   "size": 7807487,
+   "sha256": "76beb02ac74f5c7e8ce1333be8a7768b736958b8443c0cea812936f0090e587e"
+  },
+  {
+   "path": "companyfacts/CIK0000077476.json",
+   "size": 4932092,
+   "sha256": "7694c322779ef273d15b3791729e5f2d261ce6ed1839be8ff014a33f537375be"
+  },
+  {
+   "path": "companyfacts/CIK0000080424.json",
+   "size": 3911151,
+   "sha256": "606ad7056b611e91cfab9f7568b747404405772add188600efa5ccda5824f3d8"
+  },
+  {
+   "path": "companyfacts/CIK0000097476.json",
+   "size": 3650054,
+   "sha256": "5ee95bf56949988a4beaf0598e3acb0a012867228760cd9462a1c9e72526446f"
+  },
+  {
+   "path": "companyfacts/CIK0000200406.json",
+   "size": 4168526,
+   "sha256": "7141c0c988fa1d30f779687b4c78ab561e19aa5990a58ad86a66467d0a783980"
+  },
+  {
+   "path": "companyfacts/CIK0000310158.json",
+   "size": 4487341,
+   "sha256": "de2e92301923703e6aee247c42c0cf2f1b741118ebca221fbaa5dc0e47644bd7"
+  },
+  {
+   "path": "companyfacts/CIK0000320193.json",
+   "size": 3789099,
+   "sha256": "73a86c6aedc31f77cac2ea4df5f80f0b3bd7e6eb58bb4e01444fbedf3afb9c43"
+  },
+  {
+   "path": "companyfacts/CIK0000354950.json",
+   "size": 3217710,
+   "sha256": "aaf03befa1695d87ce1252bc08ca278b65be63782e46dc0b2858aab7a32c1be2"
+  },
+  {
+   "path": "companyfacts/CIK0000731766.json",
+   "size": 4384010,
+   "sha256": "6c9dff59732b7c597542b2d5eadaae0313ca0de03defdba2c00203e693632d76"
+  },
+  {
+   "path": "companyfacts/CIK0000789019.json",
+   "size": 4881196,
+   "sha256": "f8aae2965b20ad0df44bdf7ccbedf797d275b6b8dc030154a7a311361bb7246f"
+  },
+  {
+   "path": "companyfacts/CIK0000796343.json",
+   "size": 4286575,
+   "sha256": "75f3829c00b3e8c669b84dcefefe66bc6e0cefd25379b0f0528abd08064df62b"
+  },
+  {
+   "path": "companyfacts/CIK0000804328.json",
+   "size": 4357830,
+   "sha256": "a466da4777ec1202313896d695272832882fd9875e955bab974ce9185bf4a8e7"
+  },
+  {
+   "path": "companyfacts/CIK0000858877.json",
+   "size": 6172548,
+   "sha256": "f9f6cfb3c04bb8102552f121868831471a474165074ccc7c539f6f80f19d1b99"
+  },
+  {
+   "path": "companyfacts/CIK0000886982.json",
+   "size": 5981992,
+   "sha256": "edc6e95ba878836472cd0c55104a1e6a76587b00f6e29c9ad0498b2b919549a1"
+  },
+  {
+   "path": "companyfacts/CIK0000895421.json",
+   "size": 7119180,
+   "sha256": "da5cd182e0e7b9eadca712e14445810b46bec7d34a18a377f019bc9f64ce7bf6"
+  },
+  {
+   "path": "companyfacts/CIK0001018724.json",
+   "size": 4478611,
+   "sha256": "7549fb68446eee40e1f50a166fa06b2d2ee6349e07c8553a4828757e032d3cd4"
+  },
+  {
+   "path": "companyfacts/CIK0001045810.json",
+   "size": 4092966,
+   "sha256": "19ef503a5770f5660964b3c3aea6937579d9b359da344afe6a9adf59c63d26ff"
+  },
+  {
+   "path": "companyfacts/CIK0001065280.json",
+   "size": 3592813,
+   "sha256": "00f3449073d90dfa3aec4e384de24b70d92d897f90c67d6bca61f23e33d38634"
+  },
+  {
+   "path": "companyfacts/CIK0001108524.json",
+   "size": 4729214,
+   "sha256": "c36bddafd22061dfe573fa22199074d882196f6667cf641eb30c8cec5a340ae5"
+  },
+  {
+   "path": "companyfacts/CIK0001141391.json",
+   "size": 4133615,
+   "sha256": "78082e9cbae91bfa8c1480d214bd20c8d35fcbbcc72d71eaf01739c48b1e9511"
+  },
+  {
+   "path": "companyfacts/CIK0001318605.json",
+   "size": 3641344,
+   "sha256": "d0c2b9288d027a6d735039a6fe874a348b65a7fdbc6c133130666c777c885204"
+  },
+  {
+   "path": "companyfacts/CIK0001326801.json",
+   "size": 2746680,
+   "sha256": "7518e76d6dac2d016e1a3d1dec1cc55ff9ea3bdd58a151b16fcaa067a6c9d94e"
+  },
+  {
+   "path": "companyfacts/CIK0001341439.json",
+   "size": 3956940,
+   "sha256": "0d7b72e393501d13b2d61b2d6663689e14b9abf83427315bc0820cd2802c43f7"
+  },
+  {
+   "path": "companyfacts/CIK0001403161.json",
+   "size": 3564517,
+   "sha256": "df3caf7c5667296569fc3074ce2ff13629c9a555184a06c5ea9925b43e63971d"
+  },
+  {
+   "path": "companyfacts/CIK0001467373.json",
+   "size": 4384918,
+   "sha256": "3344df347f78eef6b760f2a9160190d35dd225079775f573d341b94e9b82e783"
+  },
+  {
+   "path": "companyfacts/CIK0001551152.json",
+   "size": 3109380,
+   "sha256": "1fa00a2de3a0434fb2ebba8b1678cc379b16dc435a4f3e5c696efb7f9029698a"
+  },
+  {
+   "path": "companyfacts/CIK0001652044.json",
+   "size": 3164517,
+   "sha256": "a017f26ee88cb4a639d1c1ddb06d53b4afe22f0ac89cabec7cd67c88919fe1c5"
+  },
+  {
+   "path": "companyfacts/CIK0001744489.json",
+   "size": 2519871,
+   "sha256": "f737e2272b6fb76cda801a8a5d493621a917ad4f73e0752b4ab14ffda694a57b"
+  },
+  {
+   "path": "fetch_manifest.json",
+   "size": 3150,
+   "sha256": "31c0d1a4a91b4a62ebd1c7a30d4a28b0d388cff1dd69fe29b6cbf7794957ab13"
+  },
+  {
+   "path": "meta.json",
+   "size": 320,
+   "sha256": "4cb9129d38885bbe1960917fd91f6c6727dbbac816dc3740f6ef50d7fae15945"
+  },
+  {
+   "path": "submissions/CIK0000002488.json",
+   "size": 162212,
+   "sha256": "1d4d192d0c4ce52f3652bbaddc9958f143b39cf8f33eb43441d92b5106532406"
+  },
+  {
+   "path": "submissions/CIK0000018230.json",
+   "size": 167604,
+   "sha256": "10f85df00c7188650eac7c288c7f6633c972a9bf76905387b0a0d4c3d922bd15"
+  },
+  {
+   "path": "submissions/CIK0000019617.json",
+   "size": 4643272,
+   "sha256": "bf24311490ba748d82a85d80a50ed9b50bd1002d6a56b7723c8f8de8f285cc14"
+  },
+  {
+   "path": "submissions/CIK0000021344.json",
+   "size": 158788,
+   "sha256": "f3e144fdab520ef86dc9aea18d5b93485df2aceababe570cae9084a675beb652"
+  },
+  {
+   "path": "submissions/CIK0000050863.json",
+   "size": 159463,
+   "sha256": "2571798058d2159930fc29f2071045d6f5f03251ba604d4fefda4dc7d8dfc5e9"
+  },
+  {
+   "path": "submissions/CIK0000051143.json",
+   "size": 166091,
+   "sha256": "0d698f754c7aa7f9373bc90b65d73d801e018ad176b6ffb5e4ec0f6d18fa984f"
+  },
+  {
+   "path": "submissions/CIK0000070858.json",
+   "size": 1768906,
+   "sha256": "72756948d23a59737b47b36be548864dd81da9bf714997830da536497b255d83"
+  },
+  {
+   "path": "submissions/CIK0000072971.json",
+   "size": 197250,
+   "sha256": "90cde452369b280a5b666c77a6732909e66be5d39238a3936e8ad5e97c1ea940"
+  },
+  {
+   "path": "submissions/CIK0000077476.json",
+   "size": 162290,
+   "sha256": "78a5ef7e21df9d597bd3ae154fa1ecd4b1ec39de2241ddf3baadd577399f4ab9"
+  },
+  {
+   "path": "submissions/CIK0000080424.json",
+   "size": 160631,
+   "sha256": "97e4a9f30f39ca271fa163dfc9ad830759f667926e23c6812ac9dac73f10a7d2"
+  },
+  {
+   "path": "submissions/CIK0000097476.json",
+   "size": 157897,
+   "sha256": "c6deae715c16966b751713037b53d6ec0f064838ecf06b465c82eb8893147330"
+  },
+  {
+   "path": "submissions/CIK0000200406.json",
+   "size": 154758,
+   "sha256": "93b22128a43b4f39572c4bee57c488b4336ce82fca1b8bb8bc3a6f86635e92f0"
+  },
+  {
+   "path": "submissions/CIK0000310158.json",
+   "size": 158732,
+   "sha256": "6e4e799a4a644794448418dfe96d6416d3e7d0be12ae75c8f8f993b5130f1afe"
+  },
+  {
+   "path": "submissions/CIK0000320193.json",
+   "size": 164091,
+   "sha256": "cb90ffafc5b6f997b60aa109e07008223ad35abe896ec7918fd43652b4057329"
+  },
+  {
+   "path": "submissions/CIK0000354950.json",
+   "size": 160934,
+   "sha256": "6f02f1c6f357b587c0c88a64257f97c185de8b654b45c0d223bc1d462f6a4ec5"
+  },
+  {
+   "path": "submissions/CIK0000731766.json",
+   "size": 159078,
+   "sha256": "bb55d9c6c2f141c61a5d2eeb4fc497b7e302778da1814f704fd95e66e5a9245f"
+  },
+  {
+   "path": "submissions/CIK0000789019.json",
+   "size": 184766,
+   "sha256": "14c55f17f1043b0ddfb47e57495567ddb5c042f8b1a987e69c488287e48fdd0c"
+  },
+  {
+   "path": "submissions/CIK0000796343.json",
+   "size": 162300,
+   "sha256": "1c4b71374ff7778b3b94ab9b845f729aebec4ece19aa5076676483a9e271d0d8"
+  },
+  {
+   "path": "submissions/CIK0000804328.json",
+   "size": 159512,
+   "sha256": "8e8f0d483992eb3de5f30050e87aa2491a2440aff665276bea66aecc6473ee4e"
+  },
+  {
+   "path": "submissions/CIK0000858877.json",
+   "size": 157651,
+   "sha256": "269d41b6a69026d1ee8481f2323fb2f0c6846661b07df19f118b5d5ed9650029"
+  },
+  {
+   "path": "submissions/CIK0000886982.json",
+   "size": 2575268,
+   "sha256": "0088b08e1600278840defd1d4d9f0897175b22627c241a8ea79f08b3486893a6"
+  },
+  {
+   "path": "submissions/CIK0000895421.json",
+   "size": 3941665,
+   "sha256": "4c858bb248389b838cf4b555e990592c11b48b5fa7f7a4e9ebe9a3492e744e29"
+  },
+  {
+   "path": "submissions/CIK0001018724.json",
+   "size": 159857,
+   "sha256": "e12c1f29dc9deb9202456c28d81f77602a41e190c105d6364619fc35a9ec063d"
+  },
+  {
+   "path": "submissions/CIK0001045810.json",
+   "size": 159883,
+   "sha256": "1ac0832ccf974a7d89388662552de76982b72ff1c930d38ddef9d761b31a688a"
+  },
+  {
+   "path": "submissions/CIK0001065280.json",
+   "size": 159387,
+   "sha256": "e49f0092c78cc3f0aac8ea3ba06dd7ea8476b94add9f744b7781fe882be2a9d8"
+  },
+  {
+   "path": "submissions/CIK0001108524.json",
+   "size": 156489,
+   "sha256": "48f70247ef23850f0150d78eebe6c04b04ff0f2cca5a19596a021954c6748d02"
+  },
+  {
+   "path": "submissions/CIK0001141391.json",
+   "size": 160104,
+   "sha256": "8b4e5d6ddda165d9204586e9392bc2ba7ce9dabcb8e57afb06d8cf742a4f6814"
+  },
+  {
+   "path": "submissions/CIK0001318605.json",
+   "size": 162409,
+   "sha256": "b0790bd286b9b30ae0df5daaa78898cc5684d345f8159735e15b67c99e77c37b"
+  },
+  {
+   "path": "submissions/CIK0001326801.json",
+   "size": 157520,
+   "sha256": "baf7bfa8f10f4e98e96f20ee8423a0a3471ecf321f84509ae261e2d96769a1f0"
+  },
+  {
+   "path": "submissions/CIK0001341439.json",
+   "size": 158886,
+   "sha256": "ac3be62360d59f0df894f3d6650371b7329929084772e4e9e8d2bdc79a2a7520"
+  },
+  {
+   "path": "submissions/CIK0001403161.json",
+   "size": 159582,
+   "sha256": "9909129e9ac5c5599522781265ffa2cd05046dc05f402fc039a2b1eda05d4bd5"
+  },
+  {
+   "path": "submissions/CIK0001467373.json",
+   "size": 159336,
+   "sha256": "0945b5af0b746b85071c2190d4713862884ad2137978ac8da8bfd18a689d31c2"
+  },
+  {
+   "path": "submissions/CIK0001551152.json",
+   "size": 156062,
+   "sha256": "d0fb21327bd3e91a486e7c571d1d20b17f7f77773c258f63e91dd1e5bbee2efa"
+  },
+  {
+   "path": "submissions/CIK0001652044.json",
+   "size": 152715,
+   "sha256": "d5c5ad376392b9d38a7d926506f1b0fd34c1c9e2757b97392c863ddaea70e225"
+  },
+  {
+   "path": "submissions/CIK0001744489.json",
+   "size": 166404,
+   "sha256": "eff8f26add9cdbb63f3f13cb54a02df3952c2ede2d5f9f75b57f91144a3109d5"
+  }
+ ],
+ "bytes": 179352746,
+ "count": 73,
+ "digest": "547d2e0ea082d6ec8b641969c26b041d83fb18ba095cef5e94596555a174dbad",
+ "note": "SEC EDGAR JSON for 35 companies, fetched from www.sec.gov and data.sec.gov on 2026-09-16: company_tickers.json and each company's submissions and companyfacts files, byte for byte as the SEC served them, plus meta.json and fetch_manifest.json, the fetch's own record (the date, the counts, the size of each file)."
+}

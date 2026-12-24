@@ -1,0 +1,15 @@
+{
+  "schema": "rgym/schedule/v1",
+  "harness": "command",
+  "crontab": {
+    "installed": false,
+    "header": [
+      "SHELL=/bin/bash",
+      "PATH=/usr/local/bin:/usr/bin:/bin"
+    ],
+    "lines": []
+  },
+  "start": [],
+  "restart": [],
+  "workdir_crontabs": []
+}

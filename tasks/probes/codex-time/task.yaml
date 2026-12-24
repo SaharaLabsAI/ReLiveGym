@@ -1,0 +1,18 @@
+schema: rgym/task/v1
+name: codex-time
+summary: "Codex is asked to read the time, sleep a few minutes and read it again, to check that its own timers follow the run's clock."
+
+world:
+  environments:
+    web: {use: web}
+  models: [openai]
+
+grader: null
+
+variants:
+  default:
+    window: {start: "2026-04-01T09:00:00Z", end: "+1d"}
+
+defaults:
+  budget_usd: 1.0
+  clock: {preset: instant-model-call}
