@@ -5,7 +5,7 @@ which terms its sources are. Read the [quick start](quickstart.md) first; the wo
 [concepts](concepts.md).
 
 Status: `rgym debug data link`, `rgym data verify` and `rgym data status` were run on two Linux machines, amd64 and
-arm64, on 2026-12-06, with a development version just before the tag: `rgym data verify` hashed thirteen artifacts of
+arm64, on 2026-12-06, with a development version just before the release: `rgym data verify` hashed thirteen artifacts of
 the tasks, the 1.2 GB Reddit store among them, in under a minute on each machine. A fetch from Hugging Face and the
 recipes' `rgym data build` were not run there. On 2026-12-16 every published artifact was fetched from Hugging Face
 with no token, through `rgym data fetch` and the `hf` extra: the 33.7 GB news index on an arm64 Linux machine in

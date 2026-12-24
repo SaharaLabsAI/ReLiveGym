@@ -6,7 +6,7 @@ task, environment, world and harness.
 
 ## Tasks
 
-A task's name is `<group>/<name>`. The eight tasks of the ReLiveGym paper (<TO FILL: the paper's citation>) are in
+A task's name is `<group>/<name>`. The eight tasks of the [ReLiveGym paper](https://arxiv.org/abs/2610.00710) are in
 the group `relivegym`, each in the folder `tasks/relivegym/<name>/` of rgym:
 
 | the paper's name | rgym name |
@@ -240,7 +240,7 @@ A path that leads into the tasks folder of an installed content package is that 
 - **Local tags** end in `:dev`: `rgym build` makes `rgym-core:dev` ([rgym build](cli.md#rgym-build)).
 - **A run uses the local tags only.** rgym 0.1.0 builds every image on your machine and pulls none.
 - **Published images** live under `ghcr.io/saharalabsai`, such as `ghcr.io/saharalabsai/rgym-core`, tagged with the
-  rgym version. The images published for 0.1.0: <TO FILL: the images published>. `rgym doctor` says
+  rgym version. `rgym doctor` says
   whether this install has matching published images; nothing in 0.1.0 uses them.
 - **The agent's image of a run** is `agent.image` when the run config gives one. Otherwise it is the task's layer on
   the harness when the task has `agent/Dockerfile`, else the harness's image. Under `command` it is the task's layer

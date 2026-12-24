@@ -5,7 +5,7 @@ starts your program on a schedule and grades the run, and `rgym bash --task` giv
 Read the [quick start](quickstart.md) and [Concepts](concepts.md) first. The examples use the task
 `relivegym/price-check` ([its card](../tasks/relivegym/price-check/README.md)).
 
-Status: on 2026-12-06, with a development version just before the tag, on two Linux machines (amd64 and arm64), we
+Status: on 2026-12-06, with a development version just before the release, on two Linux machines (amd64 and arm64), we
 ran the price check's `command` template by the copy route below, on the task's layer on the agent base image, with
 the sketch on this page as its program: its two files written from the code blocks below, unchanged. The start line
 and the 48 hourly cron lines of the two days ran, the program called no model, and the run was graded: score 1.0,

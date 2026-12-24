@@ -7,7 +7,7 @@ of [the contract](environments.md#the-contract), which this page puts into code.
 The code and the tests on this page are the files of `examples/garden`, byte for byte, and rgym's own unit tests
 check that they agree and that the garden answers in process. The transcript in [Run it in a world](#run-it-in-a-world)
 is the garden's part of the quick start's first example, which we ran in a world on two Linux machines with a
-development version just before the tag.
+development version just before the release.
 
 ## The garden
 

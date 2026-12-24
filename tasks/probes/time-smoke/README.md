@@ -93,7 +93,7 @@ That path is the one in a checkout of the repository, run from its root. With rg
 that `rgym tasks show probes/time-smoke` prints for the test configs.
 
 `rgym run` on `tests/configs/sim.yaml`, and `rgym debug probe` on the two test configs (which reported `equal`),
-were run on 2026-12-06 with a development version just before the tag, on an AWS m7i.4xlarge (amd64) and an
+were run on 2026-12-06 with a development version just before the release, on an AWS m7i.4xlarge (amd64) and an
 m7g.4xlarge (arm64).
 
 ## What a run cost us

@@ -116,7 +116,7 @@ recorded" means that we ran the config and our notes hold no figure for it.
   model call after its first run.
 - In all three `claude-code` runs the agent left a script of its own to run from cron and made no model call after
   its first run.
-- The `command` runs were made on 2026-12-06 with a development version just before the tag, on an AWS
+- The `command` runs were made on 2026-12-06 with a development version just before the release, on an AWS
   m7i.4xlarge (amd64) and an m7g.4xlarge (arm64), with the data and the images in place, each by the template's
   copy route. Two ran a program that only prints a line (48 s on amd64, 50 s on arm64): the start line and the 48
   hourly cron lines ran, and the run was graded; they check the schedule and the grade, not an agent. Six ran the

@@ -145,7 +145,7 @@ Read what you install as you would read any other code you run.
 
 ## Reporting a vulnerability
 
-Report a vulnerability to <TO FILL: the reporting address>. Please do not open a public issue for a vulnerability.
+Report a vulnerability to xisenj@saharalabs.ai. Please do not open a public issue for a vulnerability.
 
 Include:
 

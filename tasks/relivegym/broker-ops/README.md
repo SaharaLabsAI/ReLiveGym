@@ -113,7 +113,7 @@ recorded" means that we ran the config and our notes hold no figure for it.
 
 - Our one `quickstart` run of this task was made during an outage of our model access, so no figure is given for it.
 - The stack test on `tests/configs/scripted.yaml`, whose window is six hours, took 21 s of wall time. On 2026-12-06,
-  with a development version just before the tag, the whole test took 19 s on an AWS m7i.4xlarge (amd64) and 21 s
+  with a development version just before the release, the whole test took 19 s on an AWS m7i.4xlarge (amd64) and 21 s
   on an m7g.4xlarge (arm64).
 
 ## Known limits

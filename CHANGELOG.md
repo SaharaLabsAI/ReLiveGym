@@ -1,8 +1,8 @@
 # Changelog
 
-Every release of rgym, newest first, one section per release. A date reads `<TO FILL>` until it is known.
+Every release of rgym, newest first, one section per release.
 
-## 0.1.0, <TO FILL: the release date>
+## 0.1.0, 2026-12-23
 
 First public release.
 
@@ -28,7 +28,8 @@ It contains:
   harness for a program of your own, with the agent base image's `program` launcher that marks each firing.
 - Five utility environments: `web`, `packages`, `code`, `search` and `usage`.
 - The ReLiveGym environments `relivegym/exchanges`, `relivegym/edgar`, `relivegym/reddit` and `relivegym/newswire`,
-  and eight tasks with their task cards: the tasks of the ReLiveGym paper (<TO FILL: the paper's citation>).
+  and eight tasks with their task cards: the tasks of the
+  [ReLiveGym paper](https://arxiv.org/abs/2610.00710).
 - The published data of five ReLiveGym tasks, in four public dataset repositories of the Hugging Face organisation
   `SaharaAI-ML`: the CC-NEWS index and the Polymarket store with their tasks' truth (breakout news, forecast
   portfolio, resolution detection), the SEC snapshot (filing tracking) and Binance's candles (broker ops). A run
@@ -51,10 +52,9 @@ It contains:
   environment images and grader. Their base images are pinned by digest, and each image carries the licence texts
   of what it bundles under `/usr/share/licenses/`. rgym builds every image it uses on your machine and pulls none.
   Claude Code is in no published image: `rgym build --harness claude-code` downloads it on your machine.
-- Images published at `ghcr.io/saharalabsai` under this version: <TO FILL: the images published, and
-  their architectures>.
 
-Run on Ubuntu 24.04 with Docker Engine 29.10, on amd64 and arm64, with a development version just before the tag.
+Run on Ubuntu 24.04 with Docker Engine 29.10, on amd64 and arm64, with a development version just before the
+release.
 
 ### Not in this release
 

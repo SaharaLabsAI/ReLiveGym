@@ -11,6 +11,9 @@ rgym does not drive the agent step by step. The agent decides when to wake, with
 as it would in a live deployment, and it calls ordinary URLs. So an off-the-shelf harness such as Codex or Claude
 Code, or a program of your own, runs as it is.
 
+Looking for the code of the [ReLiveGym paper](https://arxiv.org/abs/2610.00710)? It is on the branch
+[`paper-code`](https://github.com/SaharaLabsAI/ReLiveGym/tree/paper-code).
+
 ```console
 $ pip install "rgym[hf] @ git+https://github.com/SaharaLabsAI/ReLiveGym"   # from git: not on PyPI
 $ rgym doctor                                       # checks Docker, disk, the data root, keys, images
@@ -36,16 +39,15 @@ Each of these shows in the two examples below.
    reads the run's record and the truth data, and writes the score. Example 2 ends with a score, on data built on
    your machine.
 
-How long each example takes, measured on 2026-12-06 with a development version of rgym just before the tag, on
+How long each example takes, measured on 2026-12-06 with a development version of rgym just before the release, on
 the two Linux machines named below:
 
 - **Example 1.** With the two images it needs on the machine, `rgym bash` reaches the shell's prompt in about 9 s
   (8.7 to 8.9 s); when the two images are built from Docker's build cache after the question, the builds add about
   1 s. `sleep 3d` returns in about 0.03 s. The whole session, typed by a script, takes about 11 s, of which about
-  1.6 s is the clean-up at `exit`. A first build of the two images on a machine with an empty build cache was not
-  timed: <TO FILL: a cold first build of the core and agent base images>.
-- **Example 2.** Not timed with this version: <TO FILL: wall time of example 2>. One run of ours before this
-  release took 27.5 minutes from start to window end
+  1.6 s is the clean-up at `exit`. A first build of the two images on a machine with an empty build cache
+  takes longer.
+- **Example 2.** One run of ours before this release took 27.5 minutes from start to window end
   ([its card](tasks/relivegym/price-check/README.md#what-a-run-cost-us)). The same task and window run by the
   `command` template with a program that only prints a line (it checks the schedule and the grade, not an agent),
   data and images in place, took 48 to 50 s.
@@ -57,7 +59,7 @@ the two Linux machines named below:
 
 Platforms 0.1.0 was run on: Ubuntu 24.04 with Docker Engine 29.10 and Compose 5.8, on an AWS m7i.4xlarge (amd64)
 and an m7g.4xlarge (arm64), each with 16 vCPUs and 64 GB, on 2026-12-06, with a development version of rgym just
-before the release. <TO FILL: macOS on Apple silicon with Docker Desktop>.
+before the release.
 
 ## Install
 
@@ -110,7 +112,7 @@ It is a world of two environments: `garden`, one garden bed at `https://garden.e
 no data; and the default environment `web`, which refuses every other host. On first use, rgym lists the images it
 needs, the core image and the agent base image, asks once, and then builds both on your machine.
 
-We ran this example as shown on two Linux machines with a development version just before the tag; the run's name
+We ran this example as shown on two Linux machines with a development version just before the release; the run's name
 and the seconds in the output differ from run to run.
 
 ```console
@@ -177,7 +179,7 @@ it costs. The budget caps model spend at $3.
 | harnesses | four built-in harnesses, `codex`, `claude-code`, `opencode` and `hermes`, and the `command` harness for your own program |
 | utility environments | `web` (the default environment), `packages`, `code`, `search` and `usage` |
 | ReLiveGym environments | `relivegym/newswire`, `relivegym/reddit`, `relivegym/exchanges` and `relivegym/edgar` |
-| ReLiveGym tasks | eight tasks: `relivegym/price-check`, `relivegym/broker-ops`, `relivegym/filing-tracking`, `relivegym/popularity-prediction`, `relivegym/daily-digest`, `relivegym/breakout-news`, `relivegym/forecast-portfolio` and `relivegym/resolution-detection`, the tasks of the ReLiveGym paper (<TO FILL: the paper's citation>). The last three need a news index that has neither a published copy nor a recipe in this release ([Tasks](docs/tasks.md)) |
+| ReLiveGym tasks | eight tasks: `relivegym/price-check`, `relivegym/broker-ops`, `relivegym/filing-tracking`, `relivegym/popularity-prediction`, `relivegym/daily-digest`, `relivegym/breakout-news`, `relivegym/forecast-portfolio` and `relivegym/resolution-detection`, the tasks of the [ReLiveGym paper](https://arxiv.org/abs/2610.00710). The last three need a news index that has neither a published copy nor a recipe in this release ([Tasks](docs/tasks.md)) |
 | probe tasks | `probes/time-smoke`, `probes/time`, `probes/browser` and `probes/codex-time`: they check that a harness, its waits and a browser follow the run's clock ([the probes](docs/tasks.md#the-probes)) |
 | one example world | `examples/garden` |
 
@@ -229,8 +231,7 @@ grader images it lacks after its question. As Docker reports them on the two mac
 
 Images published under a release's version live at `ghcr.io/saharalabsai`, for example
 `ghcr.io/saharalabsai/rgym-core`; `rgym doctor` reports whether they exist for your version, and nothing in 0.1.0
-pulls them. The images published for 0.1.0, and their architectures: <TO FILL: the images published,
-and their architectures>. Data that may be published is kept in dataset repositories of the Hugging Face
+pulls them. Data that may be published is kept in dataset repositories of the Hugging Face
 organisation `https://huggingface.co/SaharaAI-ML`.
 
 ## Contributing, security, changes
@@ -245,6 +246,13 @@ rgym is licensed under the [Apache License 2.0](LICENSE). [NOTICE](NOTICE) names
 third-party software that rgym's images contain, with the licence of each. Claude Code is not part of rgym or of
 its published images: `rgym build --harness claude-code` downloads it on your machine.
 
-To cite rgym, use [CITATION.cff](CITATION.cff). The ReLiveGym tasks come from <TO FILL: the paper's citation>. The paper's
-original code is on this repository's branch
-[`paper-code`](https://github.com/SaharaLabsAI/ReLiveGym/tree/paper-code).
+If you use rgym or its ReLiveGym tasks, please cite the paper ([CITATION.cff](CITATION.cff)):
+
+```bibtex
+@article{jin2026relivegym,
+  title={ReLiveGym: Evaluating Long-Lived Agents over Weeks of Replayed Reality},
+  author={Jin, Xisen and Li, Jingheng and Chen, Zhenglun and Du, Junyi and Ren, Xiang},
+  journal={arXiv preprint arXiv:2610.00710},
+  year={2026}
+}
+```

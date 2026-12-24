@@ -60,8 +60,7 @@ Pick the one that matches what you want to do.
 - Output shown under a command is illustrative unless the page says it was run: it follows the 0.1.0 command line,
   and names, times and figures in it differ from run to run. Lines that start `rgym:` go to standard error.
 - "Measured" figures come from runs on two Linux machines on 2026-12-06, with a development version of rgym just
-  before the tag: Ubuntu 24.04 with Docker Engine 29.10, on an AWS m7i.4xlarge (amd64) and an m7g.4xlarge (arm64),
+  before the release: Ubuntu 24.04 with Docker Engine 29.10, on an AWS m7i.4xlarge (amd64) and an m7g.4xlarge (arm64),
   each with 16 vCPUs and 64 GB, unless a page names another run.
-- `<TO FILL: …>` marks a value that was not settled when the page was written.
 - The examples use one task, `relivegym/price-check`, one harness and model, `codex` with `gpt-5.6-luna`, and one
   run name, `demo-run`. `<model>` stands for a model of your choice.

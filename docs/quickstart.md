@@ -9,7 +9,7 @@ We ran example 1 as shown on 2026-12-06, with a development version of rgym just
 machines: Ubuntu 24.04 with Docker Engine 29.10, on an AWS m7i.4xlarge (amd64) and an m7g.4xlarge (arm64), each with
 16 vCPUs and 64 GB. The timings and sizes on this page come from those machines unless a figure says otherwise. The
 output of example 2 is illustrative: it follows the 0.1.0 command line, and we have not run that example with a
-model in this version: <TO FILL: confirmation that example 2 was run, with its wall time>. Times, sizes and
+model in this version. Times, sizes and
 spend depend on your machine and your run.
 
 ## Requirements
@@ -19,10 +19,10 @@ spend depend on your machine and your run.
 | Docker Engine 28 or later, with BuildKit and the Compose plugin 2.33.1 or later | both examples | rgym's internal networks use a gateway mode added in Engine 28, and the compose files it writes use a network setting Compose accepts from 2.33.1. Docker Desktop on macOS includes BuildKit and Compose |
 | Python 3.12 or later, with `pip` | installing rgym | |
 | git | installing rgym | `pip` fetches rgym from its git repository |
-| Linux on arm64 or amd64, or macOS with Docker Desktop | both examples | Windows through WSL2 is untested. Platforms 0.1.0 was run on: Ubuntu 24.04 on amd64 and arm64, with Docker Engine 29.10 and Compose 5.8 (the two machines above). <TO FILL: macOS on Apple silicon with Docker Desktop> |
+| Linux on arm64 or amd64, or macOS with Docker Desktop | both examples | Windows through WSL2 is untested. Platforms 0.1.0 was run on: Ubuntu 24.04 on amd64 and arm64, with Docker Engine 29.10 and Compose 5.8 (the two machines above). |
 | an API key of a model provider | example 2 only | `OPENAI_API_KEY` for the run shown here |
 | network access to three exchanges' public market-data endpoints | example 2 only | its data is built on your machine; [Data](data.md#what-each-recipe-calls) lists the hosts |
-| free disk and memory | both examples | images, as Docker reports them on the two machines above: example 1's two images 1.1 GB on amd64 (core 418 MB, agent base 658 MB) and 1.1 GB on arm64 (444 MB, 683 MB); the Codex image of example 2 is built on the agent base and adds 0.57 GB on amd64 and 0.51 GB on arm64 (Docker reports it as 1.23 GB and 1.19 GB, the agent base included), compiled in a build image of 0.70 GB and 0.66 GB. Memory: the Codex compile peaked at 20.4 GB (amd64) and 21.6 GB (arm64) at six parallel jobs, and goes on with one job where six do not fit ([Harnesses](harnesses.md#codex)). <TO FILL: measured memory needs of a run, and the disk a Codex compile's build cache takes> |
+| free disk and memory | both examples | images, as Docker reports them on the two machines above: example 1's two images 1.1 GB on amd64 (core 418 MB, agent base 658 MB) and 1.1 GB on arm64 (444 MB, 683 MB); the Codex image of example 2 is built on the agent base and adds 0.57 GB on amd64 and 0.51 GB on arm64 (Docker reports it as 1.23 GB and 1.19 GB, the agent base included), compiled in a build image of 0.70 GB and 0.66 GB. Memory: the Codex compile peaked at 20.4 GB (amd64) and 21.6 GB (arm64) at six parallel jobs, and goes on with one job where six do not fit ([Harnesses](harnesses.md#codex)). |
 
 Run the `rgym` command on the Docker host itself, not on a machine that talks to a remote Docker Engine. The runner
 reaches each run's clock on a loopback port and hands folders of your machine to the containers as mounts.
@@ -85,7 +85,7 @@ the limits each check uses.
 |---|---|
 | Docker Engine, BuildKit, Compose plugin | rgym builds images with BuildKit and starts each run's containers with Compose |
 | where Docker runs | the `rgym` command must run on the Docker host itself: a `DOCKER_HOST` or docker context that points at another machine fails this check |
-| architecture | Docker's machine must be arm64 or amd64, the two architectures rgym's images build for; 0.1.0 was run on both. Published images, which 0.1.0 does not use, are for: <TO FILL: the architectures images are published for> |
+| architecture | Docker's machine must be arm64 or amd64, the two architectures rgym's images build for; 0.1.0 was run on both. |
 | free disk | images and data are stored on this machine |
 | memory of Docker's machine | on macOS, Docker runs in a virtual machine with its own memory; building a harness from source needs enough of it |
 | file dates past 2126 | the time library, which makes every process of the agent's container read the run's clock, writes file times about a hundred years ahead. The file system that holds Docker's volumes must store such dates. The check needs the core image, so it is a `warn` until that image is on your machine |
@@ -107,8 +107,7 @@ builds it from scratch.
 The first time you run this, rgym lists the images it needs, the core image and the agent base image, and asks once
 before it builds them on your machine. Press Enter or answer `y`. `--yes` skips the question. It builds the two one
 after another and prints `rgym: building <tag>` before each. From Docker's build cache the two builds took about
-1 s on the machines named at the top of this page; a first build with an empty cache takes longer: <TO FILL: a
-cold first build of the core and agent base images>. The output below starts after the builds.
+1 s on the machines named at the top of this page; a first build with an empty cache takes longer. The output below starts after the builds.
 
 The session as we ran it; the run's name and the seconds differ from run to run:
 
@@ -413,8 +412,8 @@ removes a viewer that was left running.
   agent base image 658 MB or 683 MB, the Codex image 1.23 GB or 1.19 GB (the agent base included, so 0.57 GB or
   0.51 GB more on disk), and the image Codex is compiled in 0.70 GB or 0.66 GB. The data build downloads about
   0.5 MB from the three exchanges in 8 requests, which took 3.8 s once (2026-12-05, on one machine of ours; rgym's
-  own estimate before a build says about a minute), and writes the incident traces (17.7 MB) with no network;
-  <TO FILL: disk used by the quick-start data build>. Compiling Codex, the `docker build` that
+  own estimate before a build says about a minute), and writes the incident traces (17.7 MB) with no network.
+  Compiling Codex, the `docker build` that
   `rgym build --harness codex` prints for you to run ([Build the Codex image](#build-the-codex-image)), took about
   19 minutes (amd64) and 33 minutes (arm64), with a memory peak of 20.4 GB and 21.6 GB.
 

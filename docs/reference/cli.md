@@ -30,7 +30,7 @@ with a harness and then its check: [the probes](../tasks.md#the-probes) say how 
 
 **Status of this page.** A unit test checks that the commands and flags on this page are those the 0.1.0 parser
 takes, and the other way round. Most commands were run on two Linux machines, amd64 and arm64, on 2026-12-06, with a
-development version just before the tag; the output shown under a command is illustrative unless it says otherwise.
+development version just before the release; the output shown under a command is illustrative unless it says otherwise.
 
 **Images.** rgym 0.1.0 builds every image it uses on your machine and pulls none. `rgym run`, `rgym bash` and
 `rgym fork` list the images a run lacks among the things it needs, and build them after the question: the core

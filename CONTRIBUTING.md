@@ -87,7 +87,7 @@ $ shim/tests/run.sh
 The repository runs no automated tests on its hosting site. Before each tag, maintainers run the unit tests, the
 time library's suite and the stack tests by hand, on `linux/arm64` and `linux/amd64`. For 0.1.0 they ran on
 2026-12-06 on Ubuntu 24.04 with Docker Engine 29.10, on an AWS m7i.4xlarge (amd64) and an m7g.4xlarge (arm64), with a
-development version just before the tag. If you have no Docker host, say so in your change: a maintainer runs the
+development version just before the release. If you have no Docker host, say so in your change: a maintainer runs the
 Docker tests for you.
 
 ## Checks before a change is merged
@@ -152,7 +152,6 @@ no images are published.
 - When a change adds or changes a key, a command, a flag or a message, the same change updates the documentation.
   The references are in `docs/reference/`: the file formats, the run config, the command line, providers and
   names.
-- Contribution terms: <TO FILL: contribution terms, if any>.
 
 Open the change as a pull request on `https://github.com/SaharaLabsAI/ReLiveGym`. Say what you ran: the unit tests, the
 Docker tests and on which platform, the probes.

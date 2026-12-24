@@ -6,7 +6,7 @@ how to write your own. Read the [quick start](quickstart.md) and [Concepts](conc
 
 ## The eight tasks
 
-The eight tasks are the tasks of the ReLiveGym paper (<TO FILL: the paper's citation>). Each has a task card, its
+The eight tasks are the tasks of the [ReLiveGym paper](https://arxiv.org/abs/2610.00710). Each has a task card, its
 `README.md`, with what it measures, how it is scored, its data, its variants and its known limits.
 
 | task | the paper's name | what it measures |
@@ -48,8 +48,7 @@ copy carries its source's terms on its dataset card ([Sources and licences](data
   grader's truth with it. Such a local build has its own digest, the run's record marks it, and its score is not a
   benchmark score ([Local builds](data.md#local-builds)). Measured build times: the candle recipe built the price
   check's two `quickstart` days of candles in 3.8 s with 8 requests (once, on 2026-12-05, on one machine of ours,
-  through the recipe's own command line). <TO FILL: build times of the other tasks' quickstart data, which no run
-  has measured>.
+  through the recipe's own command line).
 - **Built in place of a published copy.** When the copy of broker-ops' or filing-tracking's data cannot be fetched,
   the run says why and asks whether to build it instead (the SEC recipe needs `SEC_USER_AGENT`, your name and a
   contact address, which the SEC asks of every client). The three news tasks have no recipe: when their copy cannot
@@ -67,7 +66,7 @@ What a first run asks, where data lives, the hosts each recipe calls and the sou
 A run builds the images of its task that are missing: the task's layer on the run's harness, the images of its own
 environments, and its grader. `rgym build --task TASK` builds them ahead, with the layer for every harness the task's
 configs name. We timed `rgym build --only core --task TASK`, which builds the core image and the task's images, for
-each task on 2026-12-06, with a development version just before the tag, on an AWS m7i.4xlarge (amd64) and an
+each task on 2026-12-06, with a development version just before the release, on an AWS m7i.4xlarge (amd64) and an
 m7g.4xlarge (arm64), with the harness images already built and Docker's build cache warm from earlier builds:
 
 | task | amd64 | arm64 | what takes the time |
@@ -126,7 +125,7 @@ The differential probe, which runs one world twice, once in `real` mode and once
 agent's container observes, is not a probe task: it is `rgym debug probe REAL.yaml SIM.yaml`
 ([rgym debug](reference/cli.md#rgym-debug)). It is experimental, since it uses `real` mode
 ([sim and real](time.md#sim-and-real)). On the two test configs of `probes/time-smoke` it reported `equal` on
-2026-12-06, on amd64 and arm64 Linux machines, with a development version just before the tag.
+2026-12-06, on amd64 and arm64 Linux machines, with a development version just before the release.
 
 ## Running a task
 

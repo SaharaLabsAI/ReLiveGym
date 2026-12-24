@@ -40,7 +40,7 @@ rgym-agent-codex:dev needs rgym-codex-glibc:0.160.0 in the local image store; bu
 ```
 
 Run that command there, then `rgym build --harness codex` again. On 2026-12-06, with a development version just
-before the tag, the compile's `docker build` took about 19 minutes on an AWS m7i.4xlarge (amd64, 16 vCPUs, 64 GB)
+before the release, the compile's `docker build` took about 19 minutes on an AWS m7i.4xlarge (amd64, 16 vCPUs, 64 GB)
 and about 33 minutes on an m7g.4xlarge (arm64, the same size), with a memory peak of 20.4 GB and 21.6 GB at six
 parallel jobs, the Dockerfile's default. Where six jobs do not fit in memory, the compile goes on with one job;
 the Dockerfile records about 48 minutes on an 8 GB, 12-CPU Docker Desktop machine. When the harness image is

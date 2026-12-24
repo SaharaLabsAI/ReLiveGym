@@ -12,7 +12,7 @@ requests and their reviews, and any other place where someone acts on the projec
 
 ## Reporting
 
-Report behaviour that breaks these rules to <TO FILL: the contact>.
+Report behaviour that breaks these rules to xisenj@saharalabs.ai.
 
 ## See also
 

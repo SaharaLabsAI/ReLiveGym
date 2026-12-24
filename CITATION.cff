@@ -1,19 +1,27 @@
-# How to cite rgym. A value marked TO FILL is not settled.
+# How to cite rgym: please cite the ReLiveGym paper.
 cff-version: 1.2.0
-message: "If you use rgym in your work, please cite it as below."
-title: "<TO FILL: title>"
+message: "If you use rgym in your work, please cite the ReLiveGym paper."
+title: "rgym"
 authors:
-  - name: "<TO FILL: authors>"
+  - name: "Sahara AI"
 version: 0.1.0
 license: Apache-2.0
-date-released: "<TO FILL: the release date>"
+date-released: "2026-12-23"
 repository-code: "https://github.com/SaharaLabsAI/ReLiveGym"
 preferred-citation:
-  type: generic
-  title: "<TO FILL: the paper's title>"
+  type: article
+  title: "ReLiveGym: Evaluating Long-Lived Agents over Weeks of Replayed Reality"
   authors:
-    - name: "<TO FILL: the paper's authors>"
-  year: "<TO FILL: the paper's year>"
-  identifiers:
-    - type: other
-      value: "<TO FILL: the paper's identifiers>"
+    - family-names: "Jin"
+      given-names: "Xisen"
+    - family-names: "Li"
+      given-names: "Jingheng"
+    - family-names: "Chen"
+      given-names: "Zhenglun"
+    - family-names: "Du"
+      given-names: "Junyi"
+    - family-names: "Ren"
+      given-names: "Xiang"
+  journal: "arXiv preprint arXiv:2610.00710"
+  year: 2026
+  url: "https://arxiv.org/abs/2610.00710"
