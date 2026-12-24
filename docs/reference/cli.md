@@ -554,10 +554,10 @@ Checks your machine and prints one line per check on standard output: `ok`, `war
 Keys are named, never shown: a line says whether the variable is set and where (the shell, `.env`, or
 `RGYM_UPSTREAM_<NAME>`), not its value.
 
-**Images and versions.** A release is a git tag, `v0.1.0`, and its images are published under the same version:
+**Images and versions.** A release has a plain version, `0.1.0`, and its images are published under the same version:
 `ghcr.io/saharalabsai/rgym-core:0.1.0`. For an install of a release, `rgym doctor` looks for the core and agent base
 images on your machine and then asks the registry (`docker manifest inspect`) whether they are published for your
-architecture. An install from a commit that is not a release tag has a development version, such as `0.1.1.dev0`:
+architecture. An install between releases can have a development version, such as `0.1.1.dev0`:
 no images are published for it, and `rgym doctor` says that it builds them locally. When the core image is on your
 machine, the throw-away container below also reads the rgym version installed in it; one that differs from the
 command's is a `warn` with the command that rebuilds it, `rgym build --only core`.

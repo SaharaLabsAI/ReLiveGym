@@ -348,7 +348,7 @@ Each repository holds one folder per artifact, named as the artifact, and `manif
   start makes no Hugging Face call. Install rgym with its `hf` extra to have it from the start:
 
   ```console
-  $ pip install "rgym[hf] @ git+https://github.com/SaharaLabsAI/ReLiveGym@v0.1.0"
+  $ pip install "rgym[hf] @ git+https://github.com/SaharaLabsAI/ReLiveGym"
   ```
 
   Without it, a run builds from its recipe what it would have fetched, and its row says so; an artifact with no

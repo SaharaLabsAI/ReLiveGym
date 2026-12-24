@@ -39,11 +39,11 @@ window's end follows from its journal.
 ## The folder
 
 An installed rgym holds the example too, which is how `rgym bash --world examples/garden` finds it. To read and change
-its files, clone the repository at the release's tag, with rgym installed as in the
+its files, clone the repository, with rgym installed as in the
 [quick start](quickstart.md#install), and work from the example's folder:
 
 ```console
-$ git clone --branch v0.1.0 https://github.com/SaharaLabsAI/ReLiveGym
+$ git clone https://github.com/SaharaLabsAI/ReLiveGym
 $ cd ReLiveGym/examples/garden
 ```
 

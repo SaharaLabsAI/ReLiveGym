@@ -39,7 +39,7 @@ moves. download() never reports a row as "not at the remote": a row that is abse
 incomplete download.
 
 The Hugging Face remote:
-- The package is optional (the `hf` extra: `pip install "rgym[hf] @ git+https://github.com/SaharaLabsAI/ReLiveGym@<tag>"`)
+- The package is optional (the `hf` extra: `pip install "rgym[hf] @ git+https://github.com/SaharaLabsAI/ReLiveGym"`)
   and is imported the first time an hf:// URL is opened, not before. Two variables are set in this process before
   that import, because the client reads both when it is imported: HF_HUB_DISABLE_PROGRESS_BARS=1, and
   HF_XET_CACHE=<data folder>/.staging/xet-<pid> unless the user set one, so that the client's chunk cache lies on

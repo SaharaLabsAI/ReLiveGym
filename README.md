@@ -12,7 +12,7 @@ as it would in a live deployment, and it calls ordinary URLs. So an off-the-shel
 Code, or a program of your own, runs as it is.
 
 ```console
-$ pip install "rgym[hf] @ git+https://github.com/SaharaLabsAI/ReLiveGym@v0.1.0"   # from git, at a tag: not on PyPI
+$ pip install "rgym[hf] @ git+https://github.com/SaharaLabsAI/ReLiveGym"   # from git: not on PyPI
 $ rgym doctor                                       # checks Docker, disk, the data root, keys, images
 $ rgym bash --world examples/garden                 # a shell in a toy world: no key, no data
 agent@devbox:/workspace$ sleep 3d; date -u          # returns at once; the date is three days later
@@ -44,7 +44,7 @@ the two Linux machines named below:
   1 s. `sleep 3d` returns in about 0.03 s. The whole session, typed by a script, takes about 11 s, of which about
   1.6 s is the clean-up at `exit`. A first build of the two images on a machine with an empty build cache was not
   timed: <TO FILL: a cold first build of the core and agent base images>.
-- **Example 2.** Not timed at the tag: <TO FILL: wall time of example 2 at the tag>. One run of ours before this
+- **Example 2.** Not timed with this version: <TO FILL: wall time of example 2>. One run of ours before this
   release took 27.5 minutes from start to window end
   ([its card](tasks/relivegym/price-check/README.md#what-a-run-cost-us)). The same task and window run by the
   `command` template with a program that only prints a line (it checks the schedule and the grade, not an agent),
@@ -57,12 +57,12 @@ the two Linux machines named below:
 
 Platforms 0.1.0 was run on: Ubuntu 24.04 with Docker Engine 29.10 and Compose 5.8, on an AWS m7i.4xlarge (amd64)
 and an m7g.4xlarge (arm64), each with 16 vCPUs and 64 GB, on 2026-12-06, with a development version of rgym just
-before the tag. <TO FILL: macOS on Apple silicon with Docker Desktop>.
+before the release. <TO FILL: macOS on Apple silicon with Docker Desktop>.
 
 ## Install
 
 ```console
-$ pip install "rgym[hf] @ git+https://github.com/SaharaLabsAI/ReLiveGym@v0.1.0"
+$ pip install "rgym[hf] @ git+https://github.com/SaharaLabsAI/ReLiveGym"
 ```
 
 rgym is not published on PyPI: install it from the git URL above. A package named `rgym` on PyPI, if one appears, is
@@ -144,7 +144,7 @@ image. The compile took about 19 minutes (amd64) and 33 minutes (arm64) on the m
 the image is refused with the command that builds it, and the
 [quick start](docs/quickstart.md#build-the-codex-image) gives the steps.
 
-Illustrative output. It follows the 0.1.0 command line; we have not run this example with a model at the tag.
+Illustrative output. It follows the 0.1.0 command line; we have not run this example with a model in this version.
 
 ```console
 $ export OPENAI_API_KEY=<your key>
@@ -229,7 +229,7 @@ grader images it lacks after its question. As Docker reports them on the two mac
 
 Images published under a release's version live at `ghcr.io/saharalabsai`, for example
 `ghcr.io/saharalabsai/rgym-core`; `rgym doctor` reports whether they exist for your version, and nothing in 0.1.0
-pulls them. The images published at `v0.1.0`, and their architectures: <TO FILL: the images published at the tag,
+pulls them. The images published for 0.1.0, and their architectures: <TO FILL: the images published,
 and their architectures>. Data that may be published is kept in dataset repositories of the Hugging Face
 organisation `https://huggingface.co/SaharaAI-ML`.
 

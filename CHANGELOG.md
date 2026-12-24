@@ -6,10 +6,10 @@ Every release of rgym, newest first, one section per release. A date reads `<TO 
 
 First public release.
 
-Install it with `pip` from the git repository at its tag:
+Install it with `pip` from the git repository:
 
 ```console
-$ pip install "rgym[hf] @ git+https://github.com/SaharaLabsAI/ReLiveGym@v0.1.0"
+$ pip install "rgym[hf] @ git+https://github.com/SaharaLabsAI/ReLiveGym"
 ```
 
 rgym is not published on PyPI. Install it from the git URL above. Docker is the only infrastructure it needs.
@@ -51,7 +51,7 @@ It contains:
   environment images and grader. Their base images are pinned by digest, and each image carries the licence texts
   of what it bundles under `/usr/share/licenses/`. rgym builds every image it uses on your machine and pulls none.
   Claude Code is in no published image: `rgym build --harness claude-code` downloads it on your machine.
-- Images published at `ghcr.io/saharalabsai` under this version: <TO FILL: the images published at the tag, and
+- Images published at `ghcr.io/saharalabsai` under this version: <TO FILL: the images published, and
   their architectures>.
 
 Run on Ubuntu 24.04 with Docker Engine 29.10, on amd64 and arm64, with a development version just before the tag.

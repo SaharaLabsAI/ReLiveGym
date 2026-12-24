@@ -5,11 +5,11 @@ of one task with Codex and a model. Read the [front page](../README.md) first fo
 such as [run](concepts.md#run), [environment](concepts.md#environment) and [gate](concepts.md#gate), are defined in
 [Concepts](concepts.md).
 
-We ran example 1 as shown on 2026-12-06, with a development version of rgym just before the tag, on two Linux
+We ran example 1 as shown on 2026-12-06, with a development version of rgym just before the release, on two Linux
 machines: Ubuntu 24.04 with Docker Engine 29.10, on an AWS m7i.4xlarge (amd64) and an m7g.4xlarge (arm64), each with
 16 vCPUs and 64 GB. The timings and sizes on this page come from those machines unless a figure says otherwise. The
 output of example 2 is illustrative: it follows the 0.1.0 command line, and we have not run that example with a
-model at the tag: <TO FILL: confirmation that example 2 was run at the tag, with its wall time>. Times, sizes and
+model in this version: <TO FILL: confirmation that example 2 was run, with its wall time>. Times, sizes and
 spend depend on your machine and your run.
 
 ## Requirements
@@ -30,7 +30,7 @@ reaches each run's clock on a loopback port and hands folders of your machine to
 ## Install
 
 ```console
-$ pip install "rgym[hf] @ git+https://github.com/SaharaLabsAI/ReLiveGym@v0.1.0"
+$ pip install "rgym[hf] @ git+https://github.com/SaharaLabsAI/ReLiveGym"
 ```
 
 rgym is not published on PyPI. Install it from the git URL above, preferably into a virtual environment. The `hf`
@@ -402,9 +402,9 @@ removes a viewer that was left running.
   prices in rgym's price table and enforces both caps; `--budget USD` sets both.
   [Providers](reference/providers.md#budgets) explains budgets.
 - **Time.** Measured on the two machines named at the top of this page, with a development version just before the
-  tag. Example 1: about 9 s to the prompt with the images in place (about 1 s more when the two images are built
+  release. Example 1: about 9 s to the prompt with the images in place (about 1 s more when the two images are built
   from Docker's build cache), `sleep 3d` back in about 0.03 s, about 11 s for the whole session typed by a script,
-  about 1.6 s to clean up at `exit`. Example 2 was not timed at the tag; one run of the `quickstart` config before
+  about 1.6 s to clean up at `exit`. Example 2 was not timed with this version; one run of the `quickstart` config before
   the release took 27.5 minutes. The same window under the `command` template, with a program that only prints a
   line (it checks the schedule and the grade, not an agent) and the data and images in place, took 48 s (amd64)
   and 50 s (arm64). The task's layers for the five harnesses and its grader built in seconds on top of images

@@ -127,7 +127,7 @@ user installs and runs Claude Code under their own agreement with Anthropic, wit
 
 For maintainers. Publishing needs write access to the organisation's packages at `ghcr.io/saharalabsai`
 (`docker login ghcr.io`). Each architecture is built on a native host, one arm64 and one amd64, from a checkout of
-the release tag; the two builds are then joined into one multi-architecture tag per image. Every image is tagged
+the same commit; the two builds are then joined into one multi-architecture tag per image. Every image is tagged
 with the rgym version, since the core image holds the `rgym` package and must match the installed command; each
 harness image also gets a tag with the harness version.
 
@@ -140,7 +140,7 @@ harness image also gets a tag with the harness version.
 
 ```console
 $ VERSION=0.1.0 REG=ghcr.io/saharalabsai
-$ git clone --branch v$VERSION https://github.com/SaharaLabsAI/ReLiveGym && cd ReLiveGym
+$ git clone https://github.com/SaharaLabsAI/ReLiveGym && cd ReLiveGym
 $ ARCH=$(docker version --format '{{.Server.Arch}}')          # arm64 or amd64
 $ docker build -f images/core/Dockerfile --build-arg RGYM_PUBLISH=1 --build-arg RGYM_VERSION=$VERSION \
     -t $REG/rgym-core:$VERSION-$ARCH .

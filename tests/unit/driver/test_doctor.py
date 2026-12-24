@@ -208,16 +208,10 @@ def test_the_hf_extra_is_asked_for_only_when_a_registry_names_a_hugging_face_rem
             raise metadata.PackageNotFoundError(name)
         return real(name)
     monkeypatch.setattr(doctor.metadata, "version", no_hub)
-    monkeypatch.setattr(roots, "version", lambda: "0.1.0")
     _, out, _ = machine(capsys)
     assert ('warn  1 registry entry names a Hugging Face remote, and huggingface_hub 1.2 or later is not installed: '
-            'install rgym with the hf extra, pip install "rgym[hf] @ git+https://github.com/SaharaLabsAI/ReLiveGym@v0.1.0"'
-            ) in out
-    # an untagged install keeps its rgym: only the package is advised
-    monkeypatch.setattr(roots, "version", lambda: "0.1.1.dev0")
-    _, out, _ = machine(capsys)
-    assert 'pip install "huggingface_hub>=1.2"' in out
-    assert "rgym[hf]" not in out
+            'pip install "huggingface_hub>=1.2"') in out
+    assert "rgym[hf]" not in out   # the installed rgym stays as it is: only the package is advised
     monkeypatch.setattr(registry, "merged", lambda beside=None: {})
     _, out, _ = machine(capsys)
     assert "ok    the hf extra is not needed" in out

@@ -72,7 +72,6 @@ from rgym import roots
 from rgym.driver import dotenv, images
 
 REGISTRY = "ghcr.io/saharalabsai"            # where the images of a release are published
-GIT_URL = "https://github.com/SaharaLabsAI/ReLiveGym"   # rgym is installed from git, at a release's tag
 ENGINE_MIN = 28
 # The compose files rgym writes set a network's gw_priority, which Compose accepts from 2.33.1 on
 COMPOSE_MIN = (2, 33, 1)
@@ -411,7 +410,7 @@ def _keys() -> Iterator[Check]:
             yield Check(f"key:{var}", "ok", f"{var} is set{'' if found == 'in the shell' else ' ' + found}")
 
 
-def _hf_extra(version: str | None) -> Check:
+def _hf_extra() -> Check:
     from rgym.driver import registry, remotes
     try:
         entries = registry.merged()
@@ -428,9 +427,8 @@ def _hf_extra(version: str | None) -> Check:
         have = None
     if have is None or remotes._version_tuple(have) < remotes.HUB_MIN:
         need = ".".join(str(x) for x in remotes.HUB_MIN)
-        # An untagged install (a checkout, or a commit's) keeps its rgym: only the package goes in beside it
-        how = (f'install rgym with the hf extra, pip install "rgym[hf] @ git+{GIT_URL}@v{version}"'
-               if is_release(version) else f'pip install "huggingface_hub>={need}"')
+        # The installed rgym stays as it is: only the package goes in beside it
+        how = f'pip install "huggingface_hub>={need}"'
         return Check("hf-extra", "warn", f"{named}, and huggingface_hub {need} or later is not installed"
                                          + (f" ({have} is)" if have else "") + ": " + how)
     token = remotes.token_var()
@@ -555,7 +553,7 @@ def checks() -> Iterator[Check]:
     yield _disk_data(here)
     yield _file_dates(docker_up, core, probe)
     yield from _keys()
-    yield _hf_extra(version)
+    yield _hf_extra()
     if not docker_up:
         yield Check("images", "warn", f"images: {NOT_ASKED}")
         return

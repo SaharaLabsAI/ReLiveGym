@@ -144,11 +144,11 @@ DATASETS_DIR = _HERE / "datasets"       # datasets/registry.yaml    -> the packa
   development version `0.1.0.dev0` counts as `0.1.0`. A module without `RGYM_VERSIONS` is taken to work with every
   version. The range is not a pip dependency. Do not list rgym under `dependencies`: rgym is not published on PyPI,
   so pip would look the name up there.
-- **Install** a package with pip from its own git repository, at a tag, after rgym:
+- **Install** a package with pip from its own git repository, after rgym:
 
   ```console
-  $ pip install "git+https://github.com/SaharaLabsAI/ReLiveGym@v0.1.0"
-  $ pip install "git+https://git.example.org/acme/acme-content@v1.0.0"
+  $ pip install "git+https://github.com/SaharaLabsAI/ReLiveGym"
+  $ pip install "git+https://git.example.org/acme/acme-content"
   ```
 
 - **Trust.** A content package is code you chose to install. Its environments run in containers behind the gate,
@@ -240,7 +240,7 @@ A path that leads into the tasks folder of an installed content package is that 
 - **Local tags** end in `:dev`: `rgym build` makes `rgym-core:dev` ([rgym build](cli.md#rgym-build)).
 - **A run uses the local tags only.** rgym 0.1.0 builds every image on your machine and pulls none.
 - **Published images** live under `ghcr.io/saharalabsai`, such as `ghcr.io/saharalabsai/rgym-core`, tagged with the
-  rgym version. The images published at `v0.1.0`: <TO FILL: the images published at the tag>. `rgym doctor` says
+  rgym version. The images published for 0.1.0: <TO FILL: the images published>. `rgym doctor` says
   whether this install has matching published images; nothing in 0.1.0 uses them.
 - **The agent's image of a run** is `agent.image` when the run config gives one. Otherwise it is the task's layer on
   the harness when the task has `agent/Dockerfile`, else the harness's image. Under `command` it is the task's layer
