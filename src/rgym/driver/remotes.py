@@ -17,6 +17,8 @@ A registry entry lists its `remotes` as URLs, tried in order. Two forms are read
     remote.record()                     -> dict     {"url", "commit"}: where bytes came from, for a record
     remote.missing(rows)                -> [path] | None   the rows the remote does not hold at their manifest
                                                     size; None when it cannot tell without downloading
+    remote.bundles(rows)                -> [Bundle]  the bundles that hold some of the rows (below), each with its
+                                                    size and those rows; [] when every row is a file of its own
     remote.download(rows, staging, jobs=N) -> Path  fetch the rows; returns the folder under which each
                                                     row's path now lies. A second call resumes
 
@@ -28,15 +30,17 @@ are a manifest's, so dot-files and empty files are fetched like any other.
 
 RemoteError carries a `kind`:
     "no-handler"   nothing here reads the URL (an unknown scheme, a branch in place of a commit, the client not
-                   installed); raised by open_remote
+                   installed); raised by open_remote. Or nothing here reads the remote's bundles.json
     "auth"         the remote refuses access (a private or gated repository, no token or the wrong one)
     "not-found"    the remote has no such commit, or no such folder
     "network"      the remote cannot be reached, or (`answered`) it answered with an error of its own; `host`
                    names it
     "incomplete"   a download ended without every row in place; calling download() again resumes
-missing() is the first request sent to a remote, so "auth", "not-found" and "network" show there before any byte
-moves. download() never reports a row as "not at the remote": a row that is absent after it returns is an
-incomplete download.
+    "faulty"       a bundle arrived at its full size twice, and is no readable .tar or lacks a file that
+                   bundles.json says it holds; calling download() again does not help
+missing() is the first request sent to a remote, so "auth", "not-found" and "network" show there before any file
+of the artifact moves. download() never reports a row as "not at the remote": a row that is absent after it returns
+is an incomplete download.
 
 The Hugging Face remote:
 - The package is optional (the `hf` extra: `pip install "rgym[hf] @ git+https://github.com/SaharaLabsAI/ReLiveGym"`)
@@ -48,6 +52,21 @@ The Hugging Face remote:
 - The revision is the URL's commit and nothing else. Files are asked for by their exact repository paths
   (`glob.escape`d, since the client matches patterns), at most PATTERNS_PER_CALL a call, into `<staging>/hf`,
   where they land at `<staging>/hf/<folder>/<path>`.
+- **Bundles.** An artifact of many small files may be published as plain `.tar` files that each hold a part of
+  them. `<folder>/bundles.json` then says which file is in which bundle, every path relative to <folder>:
+
+      {"schema": "rgym/bundles/v1",
+       "bundles": {"bundles/2026-05.tar": {"bytes": N, "sha256": "<hex>", "files": ["book/2026-05-01.parquet", ...]}}}
+
+  A file in no bundle is a plain file beside them. missing() reads bundles.json when its listing shows one, and
+  counts a file as held when its bundle is in the listing at the size bundles.json gives; a folder with no
+  bundles.json costs no further request. download() brings one bundle at a time to `<staging>/hf/.cache/bundles/`,
+  unpacks the rows asked for to where a plain file would land, and deletes the bundle. A caller that asks for a
+  bundle's rows in several calls downloads it several times, so it asks for them in one (bundles()). Only a
+  regular file whose name in the bundle is the path of a row asked for is unpacked, and of the tar only its bytes
+  are used: no link, no mode, and no other path. The bundle's own sha256 is not checked, since the caller hashes
+  every file. A row that an earlier call unpacked is not unpacked again. A bundle that does not give every row asked
+  for is downloaded once more, and is then called faulty.
 - A token is sent only when HF_TOKEN is set, in the shell or in `.env` of the current folder. It is read as every
   key variable is (src/rgym/driver/dotenv.py), so RGYM_UPSTREAM_HF_TOKEN, a token for rgym alone, is used in its
   place when that is set; token_var() names the one in use. Otherwise the client is called with `token=False`: a
@@ -70,6 +89,7 @@ from __future__ import annotations
 
 import atexit
 import glob
+import json
 import logging
 import os
 import re
@@ -77,6 +97,8 @@ import shutil
 import socket
 import ssl
 import sys
+import tarfile
+import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
@@ -87,16 +109,19 @@ from urllib.parse import unquote, urlsplit
 from rgym.driver import dotenv
 from rgym.recipe import version as _rgym_version      # the installed rgym's version
 
-__all__ = ["Row", "rows", "Remote", "RemoteError", "open_remote", "HubRemote", "FolderRemote", "remove_chunk_cache",
-           "token_var", "KINDS", "TOKEN_VAR", "HUB_MIN", "NEEDS_HUB", "PATTERNS_PER_CALL", "QUOTA_LINE"]
+__all__ = ["Row", "rows", "Bundle", "Remote", "RemoteError", "open_remote", "HubRemote", "FolderRemote",
+           "remove_chunk_cache", "token_var", "KINDS", "TOKEN_VAR", "HUB_MIN", "NEEDS_HUB", "PATTERNS_PER_CALL",
+           "QUOTA_LINE", "BUNDLES", "BUNDLES_SCHEMA"]
 
-KINDS = ("no-handler", "auth", "not-found", "network", "incomplete")
+KINDS = ("no-handler", "auth", "not-found", "network", "incomplete", "faulty")
 TOKEN_VAR = "HF_TOKEN"
 HUB_MIN = (1, 2)                        # the first huggingface_hub that waits by itself when the request quota is full
 NEEDS_HUB = ("fetching from Hugging Face needs the huggingface_hub package (1.2 or later): "
              "pip install \"huggingface_hub>=1.2\"")
 HUB_HOST = "huggingface.co"
 PATTERNS_PER_CALL = 1000                # exact paths handed to one snapshot_download call
+BUNDLES = "bundles.json"                # in the artifact's folder: which file is in which bundle
+BUNDLES_SCHEMA = "rgym/bundles/v1"
 QUOTA_LINE = "Hugging Face's request quota is used up; the download goes on when it resets (within five minutes)"
 QUOTA_EVERY_S = 60.0                    # the quota line is not repeated more often than this
 RE_HUB = re.compile(r"^hf://datasets/(?P<repo>[A-Za-z0-9][A-Za-z0-9._-]*/[A-Za-z0-9][A-Za-z0-9._-]*)"
@@ -116,6 +141,14 @@ class Row:
 def rows(files: Iterable[Mapping[str, Any]]) -> list[Row]:
     """Manifest rows, as a manifest's `files` or a selection's `files` hold them, as Row values."""
     return [Row(f["path"], f["size"], f["sha256"]) for f in files]
+
+
+@dataclass(frozen=True)
+class Bundle:
+    """One .tar of a remote: its path inside the artifact's folder, its size, and the rows asked for that it holds."""
+    path: str
+    size: int
+    rows: Sequence[Row]
 
 
 class RemoteError(Exception):
@@ -141,6 +174,8 @@ class Remote(Protocol):
     def record(self) -> dict[str, Any]: ...
 
     def missing(self, rows: Sequence[Row]) -> list[str] | None: ...
+
+    def bundles(self, rows: Sequence[Row]) -> list[Bundle]: ...
 
     def download(self, rows: Sequence[Row], staging: Path, *, jobs: int) -> Path: ...
 
@@ -191,6 +226,9 @@ class FolderRemote:
         if not self.root.is_dir():
             raise RemoteError("not-found", f"{self.root}: no such folder")
         return [r.path for r in rows if not _present(self.root / r.path, r.size)]
+
+    def bundles(self, rows: Sequence[Row]) -> list[Bundle]:
+        return []                                           # a folder holds each file as it is
 
     def download(self, rows: Sequence[Row], staging: Path, *, jobs: int = 1) -> Path:
         out = Path(staging) / "files"
@@ -282,6 +320,30 @@ def _token() -> str | bool:
     return dotenv.key(TOKEN_VAR) or False
 
 
+def _unpack(tar: Path, wanted: set[str], out: Path) -> str:
+    """Write the regular files of `tar` whose names are in `wanted` under `out`, and take them out of `wanted`.
+    Returns "", or why some are left. An OSError (a full disk) is raised."""
+    try:
+        with tarfile.open(tar, "r:") as archive:
+            for member in archive:
+                if member.size < 0:                         # tarfile would step back and read it for ever
+                    raise tarfile.ReadError("a member has a negative size")
+                if member.name not in wanted or not member.isreg() or member.issparse():
+                    continue
+                target = out / member.name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                with archive.extractfile(member) as src, open(target, "wb") as dst:
+                    shutil.copyfileobj(src, dst, 1 << 20)
+                wanted.remove(member.name)
+                if not wanted:
+                    return ""
+    except OSError:
+        raise
+    except Exception as e:                                  # a damaged header raises more than tarfile's own errors
+        return f"it is not a readable .tar ({_first_line(e)})"
+    return f"it lacks {len(wanted)} of the files that {BUNDLES} says it holds (the first: {min(wanted)})"
+
+
 def token_var() -> str:
     """The variable _token() takes the token from: RGYM_UPSTREAM_HF_TOKEN when that is set, in the shell or in
     `.env`, else HF_TOKEN. For a message; the value is never part of one."""
@@ -306,6 +368,8 @@ class HubRemote:
         if self.folder and any(part in ("", ".", "..") for part in self.folder.split("/")):
             raise RemoteError("no-handler", f"{url}: the folder must be a path inside the repository, with no "
                                             "empty, . or .. part")
+        # a file's path -> the path and the size of the bundle that holds it; None until missing() has asked
+        self._bundled: dict[str, tuple[str, int]] | None = None
         _hub()                                              # refuses here when the client is not usable
 
     def label(self) -> str:
@@ -370,7 +434,72 @@ class HubRemote:
                 raise
             else:
                 raise error from e
-        return [r.path for r in rows if listed.get(self._repo_path(r.path)) != r.size]
+        self._bundled = self._read_bundles(hub, token, listed) if self._repo_path(BUNDLES) in listed else {}
+        return [r.path for r in rows
+                if r.path not in self._bundled and listed.get(self._repo_path(r.path)) != r.size]
+
+    def _read_bundles(self, hub: Any, token: str | bool, listed: Mapping[str, int]) -> dict[str, tuple[str, int]]:
+        """bundles.json as {a file's path: (its bundle's path, the bundle's size)}, for the bundles that are in the
+        listing at that size and whose path stays inside the folder."""
+        path = self._repo_path(BUNDLES)
+        try:
+            with tempfile.TemporaryDirectory(prefix="rgym-") as folder:
+                text = Path(self._one_file(hub, path, folder, token)).read_bytes()
+        except Exception as e:
+            host = self._host()
+            raise (self._error(hub, e) or RemoteError("network", f"{host} did not give {path} ({_first_line(e)})",
+                                                      host=host, answered=True)) from e
+        try:
+            index = json.loads(text)
+            if index["schema"] != BUNDLES_SCHEMA:
+                raise ValueError(f"its schema is {index['schema']!r}")
+            held: dict[str, tuple[str, int]] = {}
+            for name, b in index["bundles"].items():
+                size = b["bytes"]
+                if type(size) is not int or size < 0:
+                    raise ValueError(f"{name} has {size!r} bytes")
+                if listed.get(self._repo_path(name)) == size and not {"", ".", ".."} & set(name.split("/")):
+                    held.update(dict.fromkeys(b["files"], (name, size)))
+            return held
+        except (ValueError, KeyError, TypeError, AttributeError) as e:
+            raise RemoteError("no-handler", f"this version of rgym does not read {path} of {self.label()} "
+                                            f"({type(e).__name__}: {_first_line(e)})") from e
+
+    def _one_file(self, hub: Any, path: str, local: str | Path, token: str | bool) -> str:
+        """Download one file of the repository, by its repository path, to `<local>/<path>`."""
+        return hub.hf_hub_download(self.repo, path, repo_type="dataset", revision=self.commit, local_dir=str(local),
+                                   token=token, library_name="rgym", library_version=_rgym_version())
+
+    def bundles(self, rows: Sequence[Row]) -> list[Bundle]:
+        if self._bundled is None:
+            self.missing(())
+        held: dict[tuple[str, int], list[Row]] = {}
+        for r in rows:
+            if r.path in self._bundled:
+                held.setdefault(self._bundled[r.path], []).append(r)
+        return [Bundle(path, size, of) for (path, size), of in sorted(held.items())]
+
+    def _unbundle(self, hub: Any, bundle: Bundle, local: Path, out: Path, token: str | bool) -> None:
+        """Download a bundle, unpack its rows under `out`, and delete it (the module docstring, Bundles)."""
+        folder = local / ".cache" / "bundles"               # not under `out`; .cache: a remote's own files
+        tar = folder / self._repo_path(bundle.path)
+        wanted = {r.path for r in bundle.rows if not _present(out / r.path, r.size)}
+        tries, why = 0, ""
+        while wanted:
+            if tries == 2:
+                raise RemoteError("faulty", f"the published {bundle.path} at {self.label()} is faulty: {why}")
+            tries += 1
+            try:
+                self._one_file(hub, self._repo_path(bundle.path), folder, token)
+                size = tar.stat().st_size
+                if size != bundle.size:
+                    tar.unlink()                            # not kept: the next call downloads it again
+                    raise OSError(f"{bundle.path} arrived with {size} of its {bundle.size} bytes")
+                why = _unpack(tar, wanted, out)
+            except Exception as e:
+                raise (self._error(hub, e) or RemoteError("incomplete", _first_line(e))) from e
+            tar.unlink(missing_ok=True)
+        tar.unlink(missing_ok=True)                         # one that an earlier call left, its rows unpacked
 
     def download(self, rows: Sequence[Row], staging: Path, *, jobs: int = 8) -> Path:
         hub = _hub()
@@ -378,7 +507,9 @@ class HubRemote:
         local.mkdir(parents=True, exist_ok=True)
         out = local / self.folder if self.folder else local
         token = _token()
-        patterns = [glob.escape(self._repo_path(r.path)) for r in rows]
+        bundles = self.bundles(rows)
+        packed = {r.path for b in bundles for r in b.rows}
+        patterns = [glob.escape(self._repo_path(r.path)) for r in rows if r.path not in packed]
         for i in range(0, len(patterns), PATTERNS_PER_CALL):
             try:
                 hub.snapshot_download(self.repo, repo_type="dataset", revision=self.commit, local_dir=str(local),
@@ -386,6 +517,8 @@ class HubRemote:
                                       token=token, library_name="rgym", library_version=_rgym_version())
             except Exception as e:
                 raise (self._error(hub, e) or RemoteError("incomplete", _first_line(e))) from e
+        for bundle in bundles:
+            self._unbundle(hub, bundle, local, out, token)
         absent = [r.path for r in rows if not (out / r.path).is_file()]
         if absent:
             raise RemoteError("incomplete", f"{len(absent)} of {len(rows)} files did not arrive "

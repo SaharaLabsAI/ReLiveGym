@@ -2,9 +2,13 @@
 (tasks/probes/time-smoke) from a copy of the task under the test's tmp_path: the run config is a dict, and the
 copy's task.yaml is a dict too, which a test edits before it loads the run."""
 
+import hashlib
+import io
+import json
 import os
 import shutil
 import sys
+import tarfile
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -153,6 +157,18 @@ def snapshot_download(repo_id, *, repo_type=None, revision=None, local_dir=None,
             (root / path).parent.mkdir(parents=True, exist_ok=True)
             (root / path).write_bytes(data)
     return str(root)
+
+
+def hf_hub_download(repo_id, filename, *, repo_type=None, revision=None, local_dir=None, token=None,
+                    library_name=None, library_version=None):
+    CALLS.append(("hf_hub_download", dict(repo_id=repo_id, filename=filename, repo_type=repo_type,
+                                          revision=revision, local_dir=local_dir, token=token)))
+    if "hf_hub_download" in RAISE:
+        raise RAISE["hf_hub_download"]
+    to = pathlib.Path(local_dir) / filename
+    to.parent.mkdir(parents=True, exist_ok=True)
+    to.write_bytes(REPO[filename])
+    return str(to)
 '''
 STAND_IN_ERRORS = '''
 import types
@@ -170,6 +186,28 @@ class RevisionNotFoundError(HfHubHTTPError): pass
 class EntryNotFoundError(Exception): pass
 class LocalEntryNotFoundError(FileNotFoundError, EntryNotFoundError): pass
 '''
+
+
+@pytest.fixture
+def bundled():
+    """bundled({bundle: {path: bytes}}, *members) -> {path: bytes}: the .tar files and their bundles.json, as a
+    remote's folder holds them. `members` are TarInfo without bytes that are put first into every bundle."""
+    def make(bundles, *members):
+        out, index = {}, {}
+        for name, files in bundles.items():
+            tar = io.BytesIO()
+            with tarfile.open(fileobj=tar, mode="w") as archive:
+                for member in members:
+                    archive.addfile(member)
+                for path, data in files.items():
+                    info = tarfile.TarInfo(path)
+                    info.size = len(data)
+                    archive.addfile(info, io.BytesIO(data))
+            out[name] = tar.getvalue()
+            index[name] = {"bytes": len(out[name]), "sha256": hashlib.sha256(out[name]).hexdigest(),
+                           "files": list(files)}
+        return {**out, "bundles.json": json.dumps({"schema": "rgym/bundles/v1", "bundles": index}).encode()}
+    return make
 
 
 @pytest.fixture

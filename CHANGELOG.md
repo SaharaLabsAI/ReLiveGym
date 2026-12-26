@@ -2,6 +2,28 @@
 
 Every release of rgym, newest first, one section per release.
 
+## 0.1.1, 2026-12-25
+
+- **Published data can come in bundles.** A Hugging Face repository may keep an artifact of many small files as a few
+  `.tar` files with a `bundles.json`. rgym downloads the bundles that hold the files a run needs, unpacks those files
+  and deletes the bundle; the files and their hashes are the same as before
+  ([Data](docs/data.md#where-data-lives)). rgym 0.1.0 does not read bundles: it says that such files are not
+  published. To upgrade:
+
+  ```console
+  $ pip install --upgrade "rgym[hf] @ git+https://github.com/SaharaLabsAI/ReLiveGym"
+  ```
+
+- **The time library works with either layout of glibc's condition variables.** A Debian 12 security update of glibc
+  (`2.36-9+deb12u15`) moved a private field the library reads. An agent image built since then compiles the library
+  with the new headers and runs it on the older glibc, so timed waits on the monotonic clock ended at once: a run
+  with a browser open skipped no idle time. The library now asks the glibc it runs on. Rebuild your images after the
+  upgrade: `rgym build`.
+- **The check for free disk space** no longer counts a part of a file, left by a fetch that was killed, as fetched.
+
+What 0.1.0 lists under "Not in this release" is not in 0.1.1 either, except for its last point: the news index, the
+Polymarket store and the three truth sets are published, and were when 0.1.0 came out.
+
 ## 0.1.0, 2026-12-23
 
 First public release.

@@ -238,10 +238,10 @@ A path that leads into the tasks folder of an installed content package is that 
 | a grader | `rgym-grader-<task tag>` |
 
 - **Local tags** end in `:dev`: `rgym build` makes `rgym-core:dev` ([rgym build](cli.md#rgym-build)).
-- **A run uses the local tags only.** rgym 0.1.0 builds every image on your machine and pulls none.
+- **A run uses the local tags only.** rgym 0.1.1 builds every image on your machine and pulls none.
 - **Published images** live under `ghcr.io/saharalabsai`, such as `ghcr.io/saharalabsai/rgym-core`, tagged with the
   rgym version. `rgym doctor` says
-  whether this install has matching published images; nothing in 0.1.0 uses them.
+  whether this install has matching published images; nothing in 0.1.1 uses them.
 - **The agent's image of a run** is `agent.image` when the run config gives one. Otherwise it is the task's layer on
   the harness when the task has `agent/Dockerfile`, else the harness's image. Under `command` it is the task's layer
   on the agent base, else the agent base.

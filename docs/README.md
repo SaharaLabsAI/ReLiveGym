@@ -4,7 +4,7 @@ rgym runs an agent that works over days or weeks through its whole time window i
 agent runs unchanged in a Docker container whose clock jumps over idle time, against environments that answer with
 their state at that clock's time, and a grader outside the agent's reach scores what it did.
 
-These pages describe release 0.1.0. A page says so where something is experimental, has not been run by us, or is
+These pages describe release 0.1.1. A page says so where something is experimental, has not been run by us, or is
 not in this release.
 
 ## Start here
@@ -57,10 +57,10 @@ Pick the one that matches what you want to do.
 
 - A line that starts with `$` is typed on your machine. A line that starts with `agent@devbox:/workspace$` is
   typed inside the agent's container.
-- Output shown under a command is illustrative unless the page says it was run: it follows the 0.1.0 command line,
+- Output shown under a command is illustrative unless the page says it was run: it follows the 0.1.1 command line,
   and names, times and figures in it differ from run to run. Lines that start `rgym:` go to standard error.
 - "Measured" figures come from runs on two Linux machines on 2026-12-06, with a development version of rgym just
-  before the release: Ubuntu 24.04 with Docker Engine 29.10, on an AWS m7i.4xlarge (amd64) and an m7g.4xlarge (arm64),
+  before release 0.1.0: Ubuntu 24.04 with Docker Engine 29.10, on an AWS m7i.4xlarge (amd64) and an m7g.4xlarge (arm64),
   each with 16 vCPUs and 64 GB, unless a page names another run.
 - The examples use one task, `relivegym/price-check`, one harness and model, `codex` with `gpt-5.6-luna`, and one
   run name, `demo-run`. `<model>` stands for a model of your choice.

@@ -5,7 +5,7 @@ starts your program on a schedule and grades the run, and `rgym bash --task` giv
 Read the [quick start](quickstart.md) and [Concepts](concepts.md) first. The examples use the task
 `relivegym/price-check` ([its card](../tasks/relivegym/price-check/README.md)).
 
-Status: on 2026-12-06, with a development version just before the release, on two Linux machines (amd64 and arm64), we
+Status: on 2026-12-06, with a development version just before release 0.1.0, on two Linux machines (amd64 and arm64), we
 ran the price check's `command` template by the copy route below, on the task's layer on the agent base image, with
 the sketch on this page as its program: its two files written from the code blocks below, unchanged. The start line
 and the 48 hourly cron lines of the two days ran, the program called no model, and the run was graded: score 1.0,
@@ -256,7 +256,7 @@ it.
 
 The agent base image is `rgym-agent-base:dev` on your machine (`rgym build` with no option builds it; 658 MB on
 amd64 and 683 MB on arm64, as Docker reports it). A published copy, where one exists, is
-`ghcr.io/saharalabsai/rgym-agent-base:0.1.0` ([Names](reference/names.md#images) lists what is published); rgym
+`ghcr.io/saharalabsai/rgym-agent-base:0.1.1` ([Names](reference/names.md#images) lists what is published); rgym
 itself pulls none. It is Debian 12 with bash,
 coreutils, cron, git, curl, jq, ripgrep, procps, OpenSSL and CA certificates, Python 3.11 with pip and venv, and
 Node.js 22; a non-root user `agent`; the time zone UTC; the time library; and the launcher `program`.

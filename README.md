@@ -21,7 +21,7 @@ $ rgym bash --world examples/garden                 # a shell in a toy world: no
 agent@devbox:/workspace$ sleep 3d; date -u          # returns at once; the date is three days later
 ```
 
-This is release 0.1.0. These pages document `sim` mode, in which the clock skips idle time. `real` mode, in which
+This is release 0.1.1. These pages document `sim` mode, in which the clock skips idle time. `real` mode, in which
 the clock is the wall clock, is included but experimental ([sim and real](docs/time.md#sim-and-real)).
 
 ## What you will see
@@ -39,7 +39,7 @@ Each of these shows in the two examples below.
    reads the run's record and the truth data, and writes the score. Example 2 ends with a score, on data built on
    your machine.
 
-How long each example takes, measured on 2026-12-06 with a development version of rgym just before the release, on
+How long each example takes, measured on 2026-12-06 with a development version of rgym just before release 0.1.0, on
 the two Linux machines named below:
 
 - **Example 1.** With the two images it needs on the machine, `rgym bash` reaches the shell's prompt in about 9 s
@@ -68,7 +68,7 @@ $ pip install "rgym[hf] @ git+https://github.com/SaharaLabsAI/ReLiveGym"
 ```
 
 rgym is not published on PyPI: install it from the git URL above. A package named `rgym` on PyPI, if one appears, is
-not ours. A release is a git tag. rgym 0.1.0 pulls no image: it builds every image it uses on your machine, by
+not ours. A release is a git tag. rgym 0.1.1 pulls no image: it builds every image it uses on your machine, by
 `rgym build` or after the question before a run ([Images and data](#images-and-data)). The `hf` extra adds the
 Hugging Face client, with which a run fetches the tasks' published data; without it, a run builds from its source
 what a recipe builds and refuses the rest ([Data](docs/data.md#where-data-lives)). Neither example below needs data.
@@ -94,8 +94,8 @@ warn  ANTHROPIC_API_KEY is not set (a run on anthropic needs it)
 ok    OPENAI_API_KEY is set
 warn  OPENROUTER_API_KEY is not set (a run on openrouter needs it)
 ok    huggingface_hub 2.7.0 (the hf extra), for the 9 registry entries with a Hugging Face remote; HF_TOKEN is not set (public data needs none)
-warn  core image rgym-core:dev is not on this machine, and ghcr.io/saharalabsai/rgym-core:0.1.0 is not published: rgym build builds it here, as does the question before a run
-warn  agent base image rgym-agent-base:dev is not on this machine, and ghcr.io/saharalabsai/rgym-agent-base:0.1.0 is not published: rgym build builds it here, as does the question before a run
+warn  core image rgym-core:dev is not on this machine, and ghcr.io/saharalabsai/rgym-core:0.1.1 is not published: rgym build builds it here, as does the question before a run
+warn  agent base image rgym-agent-base:dev is not on this machine, and ghcr.io/saharalabsai/rgym-agent-base:0.1.1 is not published: rgym build builds it here, as does the question before a run
 warn  codex image rgym-agent-codex:dev is not on this machine: rgym build --harness codex (compiled from source: about 20 to 50 minutes)
 warn  opencode image rgym-agent-opencode:dev is not on this machine: rgym build --harness opencode
 warn  claude-code image rgym-agent-claude-code:dev is not on this machine: rgym build --harness claude-code
@@ -112,7 +112,7 @@ It is a world of two environments: `garden`, one garden bed at `https://garden.e
 no data; and the default environment `web`, which refuses every other host. On first use, rgym lists the images it
 needs, the core image and the agent base image, asks once, and then builds both on your machine.
 
-We ran this example as shown on two Linux machines with a development version just before the release; the run's name
+We ran this example as shown on two Linux machines with a development version just before release 0.1.0; the run's name
 and the seconds in the output differ from run to run.
 
 ```console
@@ -146,7 +146,7 @@ image. The compile took about 19 minutes (amd64) and 33 minutes (arm64) on the m
 the image is refused with the command that builds it, and the
 [quick start](docs/quickstart.md#build-the-codex-image) gives the steps.
 
-Illustrative output. It follows the 0.1.0 command line; we have not run this example with a model in this version.
+Illustrative output. It follows the 0.1.1 command line; we have not run this example with a model in this version.
 
 ```console
 $ export OPENAI_API_KEY=<your key>
@@ -199,7 +199,7 @@ it costs. The budget caps model spend at $3.
   it under your own agreement with its vendor.
 - Model access is by API key. Signing in with a consumer plan of a model provider is not in this release.
 - Windows through WSL2 is untested.
-- What 0.1.0 does not include is listed in the [changelog](CHANGELOG.md).
+- What 0.1.1 does not include is listed in the [changelog](CHANGELOG.md).
 
 ## Documentation
 
@@ -223,14 +223,14 @@ The other references cover [task.yaml](docs/reference/task-yaml.md), [env.yaml](
 
 ## Images and data
 
-rgym 0.1.0 builds every image on your machine and pulls none. `rgym build` builds the core image and the agent
+rgym 0.1.1 builds every image on your machine and pulls none. `rgym build` builds the core image and the agent
 base image (`rgym build --harness NAME` a harness's), and a run builds the core, agent base, task, environment and
 grader images it lacks after its question. As Docker reports them on the two machines above, the core image is
 418 MB on amd64 and 444 MB on arm64, the agent base image 658 MB and 683 MB, and the four harness images 0.98 to
 2.19 GB each ([Names](docs/reference/names.md#images) lists the tags).
 
 Images published under a release's version live at `ghcr.io/saharalabsai`, for example
-`ghcr.io/saharalabsai/rgym-core`; `rgym doctor` reports whether they exist for your version, and nothing in 0.1.0
+`ghcr.io/saharalabsai/rgym-core`; `rgym doctor` reports whether they exist for your version, and nothing in 0.1.1
 pulls them. Data that may be published is kept in dataset repositories of the Hugging Face
 organisation `https://huggingface.co/SaharaAI-ML`.
 

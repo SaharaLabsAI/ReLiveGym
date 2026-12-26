@@ -5,10 +5,10 @@ of one task with Codex and a model. Read the [front page](../README.md) first fo
 such as [run](concepts.md#run), [environment](concepts.md#environment) and [gate](concepts.md#gate), are defined in
 [Concepts](concepts.md).
 
-We ran example 1 as shown on 2026-12-06, with a development version of rgym just before the release, on two Linux
+We ran example 1 as shown on 2026-12-06, with a development version of rgym just before release 0.1.0, on two Linux
 machines: Ubuntu 24.04 with Docker Engine 29.10, on an AWS m7i.4xlarge (amd64) and an m7g.4xlarge (arm64), each with
 16 vCPUs and 64 GB. The timings and sizes on this page come from those machines unless a figure says otherwise. The
-output of example 2 is illustrative: it follows the 0.1.0 command line, and we have not run that example with a
+output of example 2 is illustrative: it follows the 0.1.1 command line, and we have not run that example with a
 model in this version. Times, sizes and
 spend depend on your machine and your run.
 
@@ -37,10 +37,10 @@ rgym is not published on PyPI. Install it from the git URL above, preferably int
 extra adds the Hugging Face client, with which a run fetches the tasks' published data
 ([Data](data.md#where-data-lives)).
 
-A release is a git tag. rgym 0.1.0 pulls no image: it builds every image it uses on your machine. A run builds the
+A release is a git tag. rgym 0.1.1 pulls no image: it builds every image it uses on your machine. A run builds the
 core image, the agent base image and a task's images after its question, and `rgym build --harness NAME` builds a
 harness's image. Images published under a release's version live at `ghcr.io/saharalabsai`; `rgym doctor` says
-whether they exist for your version, and nothing in 0.1.0 uses them. [Names](reference/names.md#images) lists the
+whether they exist for your version, and nothing in 0.1.1 uses them. [Names](reference/names.md#images) lists the
 image tags.
 
 ## Check your machine
@@ -68,8 +68,8 @@ warn  ANTHROPIC_API_KEY is not set (a run on anthropic needs it)
 ok    OPENAI_API_KEY is set
 warn  OPENROUTER_API_KEY is not set (a run on openrouter needs it)
 ok    huggingface_hub 2.7.0 (the hf extra), for the 9 registry entries with a Hugging Face remote; HF_TOKEN is not set (public data needs none)
-warn  core image rgym-core:dev is not on this machine, and ghcr.io/saharalabsai/rgym-core:0.1.0 is not published: rgym build builds it here, as does the question before a run
-warn  agent base image rgym-agent-base:dev is not on this machine, and ghcr.io/saharalabsai/rgym-agent-base:0.1.0 is not published: rgym build builds it here, as does the question before a run
+warn  core image rgym-core:dev is not on this machine, and ghcr.io/saharalabsai/rgym-core:0.1.1 is not published: rgym build builds it here, as does the question before a run
+warn  agent base image rgym-agent-base:dev is not on this machine, and ghcr.io/saharalabsai/rgym-agent-base:0.1.1 is not published: rgym build builds it here, as does the question before a run
 warn  codex image rgym-agent-codex:dev is not on this machine: rgym build --harness codex (compiled from source: about 20 to 50 minutes)
 warn  opencode image rgym-agent-opencode:dev is not on this machine: rgym build --harness opencode
 warn  claude-code image rgym-agent-claude-code:dev is not on this machine: rgym build --harness claude-code
@@ -93,7 +93,7 @@ the limits each check uses.
 | free disk for data | a task's data can take several GB |
 | provider keys | which of the three providers' keys are set. A run needs only the key of the provider it uses |
 | the hf extra | asked only when a data registry rgym finds names a Hugging Face remote: fetching from there needs `huggingface_hub` |
-| core image, agent base image | whether they are on your machine, else whether images are published for the version you installed and your architecture. Either way, rgym builds a missing one on your machine: 0.1.0 pulls no image. For the core image, also whether the rgym inside it is the version you installed |
+| core image, agent base image | whether they are on your machine, else whether images are published for the version you installed and your architecture. Either way, rgym builds a missing one on your machine: 0.1.1 pulls no image. For the core image, also whether the rgym inside it is the version you installed |
 | harness images | whether each harness's image is on your machine, else the command that builds it |
 
 ## Example 1: a shell in a world
@@ -422,7 +422,7 @@ measurements of our own runs.
 
 ## Common failures
 
-rgym prints each message on standard error. Each message below is quoted as rgym 0.1.0 defines it, except in the rows
+rgym prints each message on standard error. Each message below is quoted as rgym 0.1.1 defines it, except in the rows
 that say its wording is not fixed.
 
 | what you see | why | what to do |

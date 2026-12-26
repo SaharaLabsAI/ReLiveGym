@@ -5,11 +5,11 @@ which terms its sources are. Read the [quick start](quickstart.md) first; the wo
 [concepts](concepts.md).
 
 Status: `rgym debug data link`, `rgym data verify` and `rgym data status` were run on two Linux machines, amd64 and
-arm64, on 2026-12-06, with a development version just before the release: `rgym data verify` hashed thirteen artifacts of
-the tasks, the 1.2 GB Reddit store among them, in under a minute on each machine. A fetch from Hugging Face and the
-recipes' `rgym data build` were not run there. On 2026-12-16 every published artifact was fetched from Hugging Face
-with no token, through `rgym data fetch` and the `hf` extra: the 33.7 GB news index on an arm64 Linux machine in
-AWS, the eight others on an arm64 Mac. The sizes, request counts and times given for the recipes are
+arm64, on 2026-12-06, with a development version just before release 0.1.0: `rgym data verify` hashed thirteen
+artifacts of the tasks, the 1.2 GB Reddit store among them, in under a minute on each machine. A fetch from Hugging
+Face and the recipes' `rgym data build` were not run there. On 2026-12-16 every published artifact was fetched from
+Hugging Face with no token, through `rgym data fetch` and the `hf` extra: the 33.7 GB news index on an arm64 Linux
+machine in AWS, the eight others on an arm64 Mac. The sizes, request counts and times given for the recipes are
 estimates, counted from page sizes and row counts, except the one measurement the [Tasks](tasks.md#data) page names.
 
 ## What a data artifact is
@@ -166,10 +166,9 @@ Each registry entry has a status, which says which route applies.
 
 Two kinds of entry have no route:
 
-- **An artifact that cannot be had in this release.** In 0.1.0 these are the news index, the Polymarket store, and
-  the three truth sets made from them: forecast portfolio, resolution detection and breakout news.
-  The entry carries one sentence that says so, and a run that needs it and does not find it on your machine is
-  refused with that sentence, whatever `--yes` says:
+- **An artifact that cannot be had in this release.** rgym's own registry has none in 0.1.1; the registry of a
+  content package may. The entry carries one sentence that says so, and a run that needs it and does not find it on
+  your machine is refused with that sentence, whatever `--yes` says:
 
   ```text
   not available: <the entry's availability sentence>
@@ -342,7 +341,34 @@ public:
 | `SaharaAI-ML/rgym-sec-edgar` | `relivegym-edgar-snapshot-20260916-v1`, `relivegym-edgar-truth-v1` |
 | `SaharaAI-ML/rgym-binance-candles` | `relivegym-exchanges-binance-2026h1-v1`, `relivegym-broker-truth-v3` |
 
-Each repository holds one folder per artifact, named as the artifact, and `manifests/` with their manifests.
+Each repository holds one folder per artifact, named as the artifact, and `manifests/` with their manifests. The
+folder holds the files at the paths the manifest gives them.
+
+**Bundles.** An artifact of many small files can be published as bundles instead: plain `.tar` files that each hold a
+part of its files, for example one month. The folder then has a `bundles.json`, which says which file is in which
+bundle:
+
+```json
+{"schema": "rgym/bundles/v1",
+ "bundles": {"bundles/2026-05.tar": {"bytes": 104857600, "sha256": "<64 hex characters>",
+                                     "files": ["book/2026-05-01.parquet", "book/2026-05-02.parquet"]}}}
+```
+
+- Every path is relative to the folder. A file's name inside the `.tar` is its path in the manifest. A file that is
+  in no bundle lies in the folder as before.
+- rgym downloads the bundles that hold the files a run needs, one after another. It unpacks those files, deletes the
+  bundle, and checks each file's hash against the manifest as for any other file. On your machine the artifact is the
+  same folder of files either way.
+- A bundle can hold files the run does not need, so the download can be larger than what is kept. The sizes shown
+  before you are asked count the files that are kept. The line that starts the fetch gives both sizes:
+  `in 3 bundles: 4.4 GB to download`.
+- The free space must also hold the largest bundle, beside the files. rgym checks this once it has asked the
+  repository, before it downloads the data.
+- A bundle that cannot be read, or lacks a file `bundles.json` says it holds, is downloaded once more. If it is still
+  no good, the fetch stops and says that the published bundle is faulty.
+- Only a Hugging Face remote is read this way: a `file://` remote holds every file at its manifest path.
+
+No artifact of this release is published in bundles.
 
 - **Fetching from Hugging Face needs the `huggingface_hub` package,** version 1.2 or later. It is optional: the quick
   start makes no Hugging Face call. Install rgym with its `hf` extra to have it from the start:
@@ -449,7 +475,7 @@ $ rgym data status relivegym/filing-tracking
 | command | what it does | exit codes |
 |---|---|---|
 | `rgym data status [TASK \| NAME] [--variant V] [--config NAME] [--json]` | with `NAME`, one row for that registered artifact; with `TASK`, the data of one run of that task (below); with no argument, one row per artifact that the environments, tasks and graders rgym finds declare (the current folder's `envs/`, `worlds/`, `tasks/` and `examples/`, then the environments and tasks of installed content packages, then rgym's own), with the other entries that declare the same artifact listed under it and the file each comes from, a content package's file with ` of <distribution>` after it and one of rgym's own content with ` of rgym`; an entry that names no artifact, or whose override variable is set, has a row of its own, and a content file that does not load is a row of state `manifest error` with what is wrong. An installed content package that is not loaded has no row: one line on standard error says why, and that the data its content declares is not shown. A row gives the artifact, its status, its state on this machine, and the bytes present of the total. Under it: where the folder is; for an artifact fetched by day, the days present, streams with the same days on one line and days with a gap as several ranges; for a local build, its build id, the day it was built and its window; for an artifact that is not here, the commands that put it in place. The states: `verified` (every file is there, and its stamp says every file was hashed), `present`, `partly present` (a part of the artifact and nothing else: the base files and some days of an artifact fetched by day, or what a fetch that was stopped has brought so far, with the number of files still missing; `partly present, verified` with a stamp), `local build`, `missing`, `mismatch` (the folder holds a file that is not the artifact's, or a file of another size), `manifest error`, `not available` (no route). A linked folder is never `verified`. `--json` prints the rows as JSON. **With a task** (its name, or a path that starts with `./`, `../` or `/`; the argument is tried as an artifact's name first): one row for each data entry a run of the task is given, then one for each truth artifact of its grader. The run is the one `rgym run TASK [--variant V] [--config NAME]` would make: `--config` names one of the task's shipped configs, which may leave an optional entry out or switch a part on, and is by default the task's `defaults.run_config`; with no config, the run is given every entry the task declares. Under a row, for an entry that is fetched by day, the days present of each part, a part the run is not given marked `off by default`; then one line with what the run is given of the entry (the whole artifact, or the days of each part), how much of that is not on your machine, and the command that puts it in place. An entry the config leaves out is named in a last line. With `--json` each row also has `entry`, `truth`, `optional`, `given` (`whole`, `parts`, `files`, `bytes`), `missing` (`files`, `bytes`), `problem` (why the run cannot be given the entry, such as a window of which the artifact holds no day) and `route`: `here`, `fetch`, `build`, `built with` (a recipe that the run starts for another entry builds it too), `local build`, `own folder`, `not available` or `broken` | 0; 1 when a row is `mismatch` or `manifest error`; 2 for a name that is neither an artifact's nor a task's, a task that does not load, a variant or a config the task does not have, a window that lies outside an environment's span (refused in the words of `rgym run`), `--variant` or `--config` without a task |
-| `rgym data fetch NAME [--days FIRST LAST] [--manifest FILE] [--yes] [--jobs N]` | downloads the published copy of an artifact from the first of its remotes that holds the files, and checks every file's hash before it enters the data folder (`--manifest FILE` names the manifest to check against). `--days` (both days included) takes the files every use needs and those days of every stream, for an artifact that can be fetched by day (none of this release's). Prints the size, asks unless `--yes`, fetches 8 files at a time unless `--jobs`, and prints the artifact's folder. A fetch that was stopped resumes. rgym never writes into a linked folder, so a fetch that would add files to one is refused, with the days it lacks | 0 fetched or already there; 1 no published copy, no manifest found for the artifact, a file not at the remote, access refused, a wrong hash, no network, a linked folder that lacks files, two file names that some file systems hold as one; 2 an unknown name, `--days` for an artifact that is not fetched by day or a range in which it holds no day, a bad date, a `--manifest` file that cannot be read or is not the registry's, `--jobs` below 1, input not a terminal and no `--yes` |
+| `rgym data fetch NAME [--days FIRST LAST] [--manifest FILE] [--yes] [--jobs N]` | downloads the published copy of an artifact from the first of its remotes that holds the files, and checks every file's hash before it enters the data folder (`--manifest FILE` names the manifest to check against). `--days` (both days included) takes the files every use needs and those days of every stream, for an artifact that can be fetched by day (none of this release's). Prints the size, asks unless `--yes`, fetches 8 files at a time unless `--jobs` ([bundles](#where-data-lives) come one after another), and prints the artifact's folder. A fetch that was stopped resumes. rgym never writes into a linked folder, so a fetch that would add files to one is refused, with the days it lacks | 0 fetched or already there; 1 no published copy, no manifest found for the artifact, a file not at the remote, access refused, a wrong hash, no network, a linked folder that lacks files, two file names that some file systems hold as one; 2 an unknown name, `--days` for an artifact that is not fetched by day or a range in which it holds no day, a bad date, a `--manifest` file that cannot be read or is not the registry's, `--jobs` below 1, input not a terminal and no `--yes` |
 | `rgym data fetch --task TASK [--variant V] [--config NAME] [--truth] [--yes] [--jobs N]` | fetches what one run of the task is given, entry by entry: each data artifact of its environments that has a published copy, whole, or the files every use needs and the days the run's window needs for an artifact that is fetched by day. The run is chosen as for `rgym data status TASK`; `--truth` adds the grader's truth data. It prints one line per entry (what the run is given of it, and whether that is here, is fetched, or cannot be fetched), then the size, asks unless `--yes`, and prints each artifact's folder. Nothing is built: an entry that only a recipe gives is named with `rgym data build NAME`. An entry whose folder is one of your own (its override variable, or a linked folder) is never written into | 0 everything the run is given is on your machine (a local build counts); 1 an entry is still not here and a fetch does not bring it, or a fetch failed; 2 a task that is not found or does not load, a variant or a config the task does not have, a window that lies outside an environment's span or of which an artifact holds no day, `--jobs` below 1, `--task` together with `NAME`, `--days` or `--manifest`, input not a terminal and no `--yes` |
 | `rgym data build NAME [--window START END] [--clean] [--yes]` | runs the artifact's recipe on your machine, with every artifact that recipe makes. `--window` builds a part of the time range, for a recipe that can; without it, the whole range. `--clean` empties the recipe's work folder first. Asks unless `--yes`. The result is a local build, unless its bytes are the registered artifact's | 0 built; 1 failed or skipped; 2 a wrong name or flag, input not a terminal and no `--yes` |
 | `rgym data verify NAME`, or `rgym data verify DIR MANIFEST` | hashes every file that is there: of the registered artifact's folder in the data folder, or of the folder `DIR` against a manifest file. A whole artifact must have every file; an artifact fetched by day, its base files (absent days are accepted). Prints `ok: <files> files, <size> hashed` and, for an artifact fetched by day, the days present, and stamps the folder. A file with other bytes, of another size or outside the manifest is listed and removes the stamp. Files that are only absent are listed too, with exit code 1, and the folder is stamped over the files that are there, so a fetch that was stopped keeps what it hashed. A linked folder is hashed and never stamped | 0; 1 problems (listed), or not on this machine; 2 an unknown name |

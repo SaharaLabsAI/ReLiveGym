@@ -91,6 +91,9 @@ class _OwnBytes:
         self.asked += 1
         return []
 
+    def bundles(self, rows):
+        return []
+
     def download(self, rows, staging, *, jobs):
         self.asked += 1
         for r in rows:
@@ -595,6 +598,62 @@ def test_the_hugging_face_path_and_a_token_that_is_never_shown(tmp_path, monkeyp
     shown = "\n".join(said + raised + journals) + caplog.text + "".join(capsys.readouterr())
     assert shown and token not in shown
     assert not [p for p in root.rglob("*") if p.is_file() and token.encode() in p.read_bytes()]
+
+
+def test_bundles_are_fetched_once_each_and_counted_in_the_sizes(tmp_path, monkeypatch, hub, bundled):
+    url = f"hf://datasets/example-org/demo-data@{COMMIT}/market"
+    days = {f"{s}/2026-0{month}-01.parquet": s.encode() * 100 for month in (4, 5) for s in ("book", "mids", "trades")}
+    _, m = _publish(tmp_path, monkeypatch, {"store.json": b"{}", **days}, remotes=[url])
+    april, may = ({p: d for p, d in days.items() if f"-0{month}-" in p} for month in (4, 5))
+    remotes.open_remote(url)
+    client = hub()
+    tars = bundled({"bundles/2026-04.tar": april, "bundles/2026-05.tar": may})
+    client.REPO.update({f"market/{p}": d for p, d in {"store.json": b"{}", **tars}.items()})
+    monkeypatch.setattr(datafetch, "BATCH", 2)              # fewer rows than a bundle holds
+    root, said = tmp_path / "data", []
+    dest, size = _dest(root, m), len(tars["bundles/2026-04.tar"])
+
+    def downloaded():
+        names = [kw["filename"] for call, kw in client.CALLS if call == "hf_hub_download"]
+        client.CALLS.clear()
+        return names
+
+    # the free space has to hold a bundle beside the files, one byte less is refused; what a killed download left of
+    # a file does not count as fetched, and a file that lies whole in staging does
+    free = int((m["bytes"] + size) * 1.1) - 1
+    monkeypatch.setattr(shutil, "disk_usage", lambda path: types.SimpleNamespace(free=free))
+    staging = root / ".staging" / dest.name / "hf"
+    _tree(staging / ".cache" / "bundles", {".cache/huggingface/download/x.incomplete": b"x" * size})
+    with pytest.raises(FetchError) as err:
+        datafetch.fetch_artifact(NAME, root=root, say=quiet)
+    assert err.value.kind == "space" and downloaded() == ["market/bundles.json"]
+    assert f"with {datafetch.size_text(size)} for a bundle" in err.value.lines[0]
+    _tree(staging / "market", {"book/2026-04-01.parquet": april["book/2026-04-01.parquet"]})
+    # stopped while the second bundle comes: the plain file and the first bundle's files are in place and stamped
+    one_file = client.hf_hub_download
+    monkeypatch.setattr(client, "hf_hub_download",
+                        lambda repo, name, **kw: _stop() if name.endswith("05.tar") else one_file(repo, name, **kw))
+    with pytest.raises(KeyboardInterrupt):
+        datafetch.fetch_artifact(NAME, root=root, say=said.append)
+    assert _files(dest) == {"store.json", *april} and artifacts.is_verified(dest, m["digest"], whole=False)
+    assert downloaded() == ["market/bundles.json", "market/bundles/2026-04.tar"]
+    # the first line says what is kept and what is downloaded
+    assert f"in 2 bundles: {datafetch.size_text(2 + 2 * size)} to download" in said[0]
+    # the same call goes on with the second bundle only
+    monkeypatch.setattr(client, "hf_hub_download", one_file)
+    assert datafetch.fetch_artifact(NAME, root=root, say=quiet).files == 3
+    assert downloaded() == ["market/bundles.json", "market/bundles/2026-05.tar"]
+    assert artifacts.verify(dest, m) == [] and artifacts.is_verified(dest, m["digest"])
+    assert not (root / ".staging" / dest.name).exists()
+    # a published bundle that is no .tar: one more download, and no advice to run the same command again
+    client.REPO["market/bundles/2026-05.tar"] = b"x" * len(tars["bundles/2026-05.tar"])
+    monkeypatch.setattr(shutil, "disk_usage", lambda path: types.SimpleNamespace(free=10 * free))
+    monkeypatch.setattr(datafetch, "_wait", lambda seconds: pytest.fail("a faulty bundle was waited for"))
+    with pytest.raises(FetchError) as err:
+        datafetch.fetch_artifact(NAME, root=tmp_path / "data2", say=quiet)
+    assert err.value.kind == "wrong-bytes" and "bundles/2026-05.tar" in err.value.lines[0]
+    assert "faulty" in err.value.lines[0] and "to resume" not in err.value.lines[0]
+    assert downloaded()[1:] == ["market/bundles/2026-04.tar"] + 2 * ["market/bundles/2026-05.tar"]
 
 
 # ---------------------------------------------- the data one run of a task is given: `status TASK`, `fetch --task`

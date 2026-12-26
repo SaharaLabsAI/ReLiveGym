@@ -55,9 +55,13 @@ of the artifact, or, for an artifact that holds one file per stream and day, the
 5. The remote: the first of the entry's remotes that code here reads and that holds every needed row. One that
    cannot be reached, refuses access or lacks a file gives way to the next. With none, the error says what the
    first remote that could be asked said, and nothing was downloaded.
-6. Free space on the data folder's file system: the bytes still to come and a tenth more.
-7. Download, in batches of at most BATCH rows, into `<data folder>/.staging/<name>-<digest12>/`. A download that
-   stops is tried again after 5, 20 and 60 seconds, never after a refusal of access.
+6. Free space on the data folder's file system: the bytes still to come, the largest bundle they come in (it is on
+   the disk beside the files unpacked from it), and a tenth more. Files that lie whole in staging are not still to
+   come; a part of a file is, since the Hugging Face client may start it again.
+7. Download, in batches of at most BATCH rows, into `<data folder>/.staging/<name>-<digest12>/`. The rows that
+   the remote keeps in one bundle (remotes.py, Bundles) are one batch, so a bundle is downloaded once and is gone
+   before the next one comes. A download that stops is tried again after 5, 20 and 60 seconds, never after a
+   refusal of access or for a bundle that is faulty.
 8. Hash each file of the batch. A file whose bytes are not its row's is deleted and downloaded once more; wrong a
    second time, it is deleted and the fetch stops after this batch, naming it.
 9. Write the batch's paths to the journal and flush it to disk, move each file to its path in the artifact's
@@ -86,6 +90,9 @@ that is settled, one way or the other; a fetch that is stopped while it settles 
     fetching <name>: 462 files, 3.9 GB from Hugging Face (<org>/<repo>@<commit7>)
       1.2 GB of 3.9 GB · 148 of 462 files            every 10 s on a terminal, every minute otherwise
     fetched <name>: 462 files, 3.9 GB in 52 s; every file hashed
+
+With bundles the first line ends `, in 3 bundles: 4.4 GB to download`, since a bundle can hold files that were not
+asked for, and the progress line counts to that size.
 
 A Hugging Face token (HF_TOKEN; remotes.token_var()) is handed to the client by the remote and to nothing
 else. Nothing here writes it: not into the journal, the lock or the stamp. Should the text of a client's error
@@ -159,7 +166,7 @@ class FetchError(artifacts.ArtifactError):
         link           the artifact's folder is a link, and lacks files
         space          too little free space
         path           a path that would leave the artifact's folder
-        wrong-bytes    a file's bytes were not its manifest row's, twice
+        wrong-bytes    a file's bytes were not its manifest row's, twice; or a bundle that holds files was faulty
         stopped        a download that still failed after it was tried again
         failed         anything else a remote did
 
@@ -426,9 +433,9 @@ def _not_published(w: Want, remote: remotes.Remote, lacking: Sequence[str]) -> F
 def choose(w: Want, rows: Sequence[Row] | None = None, *, say: Say = _say) -> remotes.Remote:
     """The remote `rows` of `w` are fetched from (default: every row of `w`): the first of the entry's remotes
     that code here reads and that holds every one of them, or cannot tell without downloading. Each remote is asked
-    once which of the rows it lacks; no byte is downloaded. A remote that no code reads, that cannot be reached,
-    that refuses access or that lacks a file gives way to the next, with one line to `say`; of several remotes
-    the last has its line too.
+    once which of the rows it lacks; no file of the artifact is downloaded. A remote that no code reads, that
+    cannot be reached, that refuses access or that lacks a file gives way to the next, with one line to `say`; of
+    several remotes the last has its line too.
     FetchError when none serves: what the first remote that could be asked said; when none could be asked, why."""
     name = w.name
     urls = list(w.entry.get("remotes") or [])
@@ -544,15 +551,35 @@ def free_bytes(root: str | os.PathLike) -> int:
     return shutil.disk_usage(at).free
 
 
-def _refuse_space(w: Want, lacking: Sequence[Row], root: Path, staging: Path) -> None:
-    """Too little free space on the data folder's file system: the bytes still to come (what staging holds of them
-    already is there) and SPACE_MARGIN more, for what a remote keeps beside the files while it downloads."""
+def _whole_in(staging: Path, lacking: Sequence[Row]) -> int:
+    """The bytes of the rows `lacking` that lie whole in staging, wherever a remote put them: the next download
+    takes them up."""
+    size_of = {row["path"]: row["size"] for row in lacking}
+    found: dict[str, int] = {}
+    for dirpath, _, names in os.walk(staging):
+        above = Path(dirpath).relative_to(staging).parts
+        if ".cache" in above:                           # a remote's own files
+            continue
+        for name in names:
+            for i in range(len(above) + 1):
+                path = "/".join((*above[i:], name))
+                if path in size_of and present(Path(dirpath) / name, size_of[path]):
+                    found[path] = size_of[path]
+                    break
+    return sum(found.values())
+
+
+def _refuse_space(w: Want, lacking: Sequence[Row], root: Path, staging: Path, bundle: int = 0) -> None:
+    """Too little free space on the data folder's file system: the bytes still to come and SPACE_MARGIN more, for
+    what a remote keeps beside the files while it downloads. `bundle` is the size of the largest bundle they come
+    in, known once the remote was asked: one is on the disk at a time."""
     size = sum(row["size"] for row in lacking)
-    wanted = int(max(0, size - _held(staging)[1]) * (1 + SPACE_MARGIN))
+    wanted = int((size - _whole_in(staging, lacking) + bundle) * (1 + SPACE_MARGIN))
     free = free_bytes(root)
     if wanted > free:
+        beside = f" (with {size_text(bundle)} for a bundle while it is unpacked)" if bundle else ""
         raise FetchError(f"{w.name}: {size_text(size)} to fetch into {root} needs {size_text(wanted)} of free "
-                         f"space there, and {size_text(free)} is free: make room, or point "
+                         f"space there{beside}, and {size_text(free)} is free: make room, or point "
                          f"{artifacts.ROOT_VAR} at a larger disk", kind="space")
 
 
@@ -788,24 +815,41 @@ def _arrived(rows: Sequence[Row], at: Mapping[str, Path], dest: Path) -> tuple[l
     return moved, lost
 
 
+def _batches(todo: Sequence[Row], bundles: Sequence[remotes.Bundle]) -> list[tuple[list[Row], int]]:
+    """The rows `todo` in the batches they are fetched in, each with the bytes its download moves: the rows that
+    are files of their own, at most BATCH at a time, then the rows of each bundle together."""
+    of = {row["path"]: row for row in todo}
+    packed = [([of.pop(r.path) for r in b.rows], b.size) for b in bundles]
+    single = list(of.values())
+    cut = [single[i:i + BATCH] for i in range(0, len(single), BATCH)]
+    return [(rows, sum(row["size"] for row in rows)) for rows in cut] + packed
+
+
 class _Progress:
-    """The progress line, said from a thread of its own while a fetch downloads and hashes: the bytes and files
-    moved in so far plus what lies in staging, of the totals to fetch."""
+    """The progress line, said from a thread of its own while a fetch downloads and hashes: the files moved in so
+    far and the bytes of the batches they came in, plus what lies in staging, of the totals to fetch. Staging
+    counts for no more than the size of the batch under way: while a bundle is unpacked its files lie there twice.
+    The bytes never go back, as they would when an unpacked bundle is deleted."""
 
     def __init__(self, say: Say, staging: Path, files: int, size: int):
         self._say, self._staging, self._total = say, staging, (files, size)
-        self._done = (0, 0)
+        self._done = (0, 0, 0)              # files, bytes, and the size of the batch under way
         self._end = threading.Event()
         self._every = PROGRESS_EVERY_S[0 if sys.stderr.isatty() else 1]
         self._thread = threading.Thread(target=self._run, name="rgym-fetch-progress", daemon=True)
 
-    def moved(self, files: int, size: int) -> None:
-        self._done = (self._done[0] + files, self._done[1] + size)
+    def batch(self, size: int) -> None:
+        self._done = (*self._done[:2], size)
+
+    def moved(self, files: int) -> None:
+        self._done = (self._done[0] + files, self._done[1] + self._done[2], 0)
 
     def _run(self) -> None:
+        far = 0
         while not self._end.wait(self._every):
-            (files, size), (staged, held) = self._done, _held(self._staging)
-            self._say(f"  {size_text(min(size + held, self._total[1]))} of {size_text(self._total[1])} · "
+            (files, size, batch), (staged, held) = self._done, _held(self._staging)
+            far = max(far, size + min(held, batch))
+            self._say(f"  {size_text(far)} of {size_text(self._total[1])} · "
                       f"{min(files + staged, self._total[0])} of {_count(self._total[0])}")
 
     def __enter__(self) -> "_Progress":
@@ -846,9 +890,13 @@ def fetch(w: Want, *, root: str | os.PathLike | None = None, jobs: int = JOBS, s
         _refuse_link(w, dest, todo)
         _refuse_one_name(w)
         chosen = remote if remote is not None else choose(w, todo, say=tell)
-        _refuse_space(w, todo, root, staging)
-        files, size = len(todo), sum(row["size"] for row in todo)
-        tell(f"fetching {name}: {_count(files)}, {size_text(size)} from {chosen.label()}")
+        bundles = chosen.bundles(remotes.rows(todo))
+        _refuse_space(w, todo, root, staging, max((b.size for b in bundles), default=0))
+        batches = _batches(todo, bundles)
+        files, size, coming = len(todo), sum(row["size"] for row in todo), sum(n for _, n in batches)
+        tell(f"fetching {name}: {_count(files)}, {size_text(size)} from {chosen.label()}"
+             + (f", in {len(bundles)} bundle{'' if len(bundles) == 1 else 's'}: {size_text(coming)} to download"
+                if bundles else ""))
         staging.mkdir(parents=True, exist_ok=True)
         real_staging = os.path.realpath(staging)
         source = {**chosen.record()}
@@ -862,9 +910,9 @@ def fetch(w: Want, *, root: str | os.PathLike | None = None, jobs: int = JOBS, s
         def in_place() -> str:
             return f"{len(w.rows) - files + got} of {_count(len(w.rows))} are in place"
 
-        with _Progress(tell, staging, files, size) as progress:
-            for i in range(0, files, BATCH):
-                batch = todo[i:i + BATCH]
+        with _Progress(tell, staging, files, coming) as progress:
+            for batch, arriving in batches:
+                progress.batch(arriving)
                 try:
                     out = _download(chosen, batch, staging, jobs, tell, real_staging)
                     at = {row["path"]: out / row["path"] for row in batch}      # where each row's file lies
@@ -881,6 +929,10 @@ def fetch(w: Want, *, root: str | os.PathLike | None = None, jobs: int = JOBS, s
                 except remotes.RemoteError as e:
                     if e.kind == "auth":
                         raise _refused(w, chosen, e) from None
+                    if e.kind == "faulty":
+                        raise FetchError(f"{name}: {e}; {in_place()}; running the same command again does not help "
+                                         "until it is published again", *_other_route(w.entry, later=False),
+                                         kind="wrong-bytes") from None
                     raise FetchError(f"{name}: the download stopped ({_first_line(e)}); {in_place()}; run the "
                                      "same command again to resume", *_other_route(w.entry, later=False),
                                      kind="stopped") from None
@@ -899,7 +951,7 @@ def fetch(w: Want, *, root: str | os.PathLike | None = None, jobs: int = JOBS, s
                     moved, lost = _arrived(good, at, dest)
                     moved_bytes = sum(row["size"] for row in moved)
                     got, got_bytes = got + len(moved), got_bytes + moved_bytes
-                    progress.moved(len(moved), moved_bytes)
+                    progress.moved(len(moved))
                     if lost:                            # a name gives another's file: nothing vouches for the folder
                         artifacts.clear_stamp(dest)
                     elif moved and vouched:

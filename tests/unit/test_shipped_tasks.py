@@ -1,6 +1,7 @@
 """rgym's own tasks (tasks/<group>/<name>/): each is found by its name, loads, and has a card; each config it
 ships, and each of its tests/configs/, loads as a run of that task would. The template of a program the user
 writes (configs/command.yaml) is refused until the user's folder beside it exists, and loads once it does."""
+import sys
 import shutil
 from pathlib import Path
 
@@ -55,11 +56,12 @@ def test_the_cards_and_the_refusals_name_what_runs_a_probe_and_what_runs_the_tem
                                                                                        capsys):
     """A probe with no config and no instruction for a harness is pointed to its test configs, not to --harness;
     the `command` template's row says how to run it from a folder of your own; a recipe that needs a variable
-    that is not set says so in the tasks list."""
+    that is not set says so in the tasks list where the published copy cannot be fetched."""
     from rgym.driver import cli, listing
     monkeypatch.chdir(TREE)
     monkeypatch.setenv("RGYM_DATA_ROOT", str(tmp_path / "data"))
     monkeypatch.delenv("SEC_USER_AGENT", raising=False)
+    monkeypatch.setitem(sys.modules, "huggingface_hub", None)       # no client: the published copy is out of reach
     sim = "rgym run tasks/probes/time-smoke/tests/configs/sim.yaml"
     assert listing.tasks_show("probes/time-smoke") == 0
     out = capsys.readouterr().out

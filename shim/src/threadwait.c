@@ -39,6 +39,7 @@
 #include <linux/futex.h>
 #include <pthread.h>
 #include <semaphore.h>
+#include <string.h>
 #include <threads.h>
 
 VT_REAL_DEF(pthread_cond_timedwait)
@@ -98,40 +99,55 @@ VT_EXPORT int cnd_broadcast(cnd_t *cond)
 
 /* The clock of a condition variable is bit 1 (value 2) of the private field
  * __wrefs, in glibc 2.25 to 2.41, and bit 0 (value 1) says that the variable
- * is process-shared. The field moved inside the structure in
- * 2.41, so besides the running version check once that the library was
- * compiled against the layout it runs on: a variable initialised for
- * CLOCK_MONOTONIC must show the bit and a default one must not. Otherwise
- * pthread_cond_timedwait assumes CLOCK_REALTIME and counts cond_clock_guess. */
-static int g_cond_layout;                       /* 0 not checked, 1 known, 2 unknown */
+ * is process-shared. The field's place inside the structure is not fixed: it
+ * moved in 2.41, and in a Debian 12 update that kept the version 2.36. So the
+ * headers this library was compiled with are never asked. The running glibc
+ * is, once: of three fresh variables (default, CLOCK_MONOTONIC, process-shared)
+ * exactly one 32-bit word may hold 0, 2 and 1 in its two low bits, and that
+ * word is __wrefs. Without such a word pthread_cond_timedwait assumes
+ * CLOCK_REALTIME and counts cond_clock_guess. */
+typedef uint32_t __attribute__((may_alias)) cond_word;
+#define COND_WORDS ((int)(sizeof(pthread_cond_t) / sizeof(cond_word)))
+static int g_cond_layout;                       /* 0 not checked, n > 0: __wrefs is word n - 1, -1 unknown */
+
+static inline uint32_t cond_flags(const pthread_cond_t *cond)
+{
+    const cond_word *w = (const cond_word *)cond;
+    return __atomic_load_n(&w[__atomic_load_n(&g_cond_layout, __ATOMIC_RELAXED) - 1], __ATOMIC_RELAXED);
+}
 
 static int cond_layout_known(void)
 {
     int st = __atomic_load_n(&g_cond_layout, __ATOMIC_RELAXED);
-    if (__builtin_expect(st != 0, 1)) return st == 1;
+    if (__builtin_expect(st != 0, 1)) return st > 0;
 
     const char *v = gnu_get_libc_version();
     int major = 0, minor = 0;
     while (*v >= '0' && *v <= '9') major = major * 10 + (*v++ - '0');
     if (*v == '.') v++;
     while (*v >= '0' && *v <= '9') minor = minor * 10 + (*v++ - '0');
-    st = 2;
+    st = -1;
     if (major == 2 && minor >= 25 && minor <= 41) {
-        pthread_condattr_t attr;
-        pthread_cond_t mono, dflt;
-        if (pthread_condattr_init(&attr) == 0) {
-            if (pthread_condattr_setclock(&attr, CLOCK_MONOTONIC) == 0 && pthread_cond_init(&mono, &attr) == 0) {
-                if (pthread_cond_init(&dflt, NULL) == 0) {
-                    if ((mono.__data.__wrefs & 2) && !(dflt.__data.__wrefs & 2)) st = 1;
-                    pthread_cond_destroy(&dflt);
-                }
-                pthread_cond_destroy(&mono);
+        pthread_condattr_t mono_attr, shared_attr;
+        pthread_cond_t dflt, mono, shared;      /* a fresh variable owns nothing: none needs a destroy */
+        memset(&dflt, 0, sizeof dflt);
+        memset(&mono, 0, sizeof mono);
+        memset(&shared, 0, sizeof shared);
+        if (pthread_condattr_init(&mono_attr) == 0 && pthread_condattr_init(&shared_attr) == 0
+            && pthread_condattr_setclock(&mono_attr, CLOCK_MONOTONIC) == 0
+            && pthread_condattr_setpshared(&shared_attr, PTHREAD_PROCESS_SHARED) == 0
+            && pthread_cond_init(&dflt, NULL) == 0 && pthread_cond_init(&mono, &mono_attr) == 0
+            && pthread_cond_init(&shared, &shared_attr) == 0) {
+            const cond_word *d = (const cond_word *)&dflt, *m = (const cond_word *)&mono, *p = (const cond_word *)&shared;
+            for (int i = 0; i < COND_WORDS; i++) {
+                if ((d[i] & 3) != 0 || (m[i] & 3) != 2 || (p[i] & 3) != 1) continue;
+                if (st > 0) { st = -1; break; }  /* two such words: neither can be trusted */
+                st = i + 1;
             }
-            pthread_condattr_destroy(&attr);
         }
     }
     __atomic_store_n(&g_cond_layout, st, __ATOMIC_RELAXED);
-    return st == 1;
+    return st > 0;
 }
 
 /* The wait until the virtual deadline `abs` on clock `clk`. Returns the
@@ -164,7 +180,7 @@ static int cond_wait_until(pthread_cond_t *cond, pthread_mutex_t *mutex, clockid
      * lost and the wait would run to its deadline. No slices then: the
      * deadline is translated and glibc waits once (translation-only, translate.c).
      * With an unknown layout the bit cannot be read and the wait is sliced. */
-    if (cond_layout_known() && (__atomic_load_n(&cond->__data.__wrefs, __ATOMIC_RELAXED) & 1)) {
+    if (cond_layout_known() && (cond_flags(cond) & 1)) {
         vt_ns_to_ts(s.real_mono + (T - s.vmono), &ts);
         return VT_REAL(pthread_cond_clockwait)(cond, mutex, CLOCK_MONOTONIC, &ts);
     }
@@ -199,7 +215,7 @@ VT_EXPORT int pthread_cond_timedwait(pthread_cond_t *restrict cond, pthread_mute
     int saved = errno;
     clockid_t clk = CLOCK_REALTIME;
     if (!cond_layout_known()) VT_STAT_INC(cond_clock_guess);
-    else if (__atomic_load_n(&cond->__data.__wrefs, __ATOMIC_RELAXED) & 2) clk = CLOCK_MONOTONIC;
+    else if (cond_flags(cond) & 2) clk = CLOCK_MONOTONIC;
     int r = cond_wait_until(cond, mutex, clk, abs);
     if (r < 0) return VT_REAL(pthread_cond_timedwait)(cond, mutex, abs);
     errno = saved;

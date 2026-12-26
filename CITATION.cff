@@ -4,9 +4,9 @@ message: "If you use rgym in your work, please cite the ReLiveGym paper."
 title: "rgym"
 authors:
   - name: "Sahara AI"
-version: 0.1.0
+version: 0.1.1
 license: Apache-2.0
-date-released: "2026-12-23"
+date-released: "2026-12-25"
 repository-code: "https://github.com/SaharaLabsAI/ReLiveGym"
 preferred-citation:
   type: article

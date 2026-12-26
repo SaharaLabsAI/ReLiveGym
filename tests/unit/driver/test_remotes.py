@@ -3,9 +3,11 @@
 
 import glob
 import hashlib
+import json
 import logging
 import os
 import sys
+import tarfile
 
 import pytest
 
@@ -160,3 +162,92 @@ def test_the_hugging_face_remote_against_a_stand_in_client(tmp_path, monkeypatch
     with pytest.raises(RemoteError) as old:
         open_remote(URL)
     assert old.value.kind == "no-handler" and "huggingface_hub>=1.2" in str(old.value)
+
+
+APRIL, MAY = "bundles/2026-04.tar", "bundles/2026-05.tar"
+
+
+def test_files_kept_in_bundles_are_found_and_unpacked_where_plain_files_land(tmp_path, hub, bundled):
+    remote, client = open_remote(URL), hub()
+    april = {"book/2026-04-30.parquet": b"a" * 5, "trades/2026-04-30.parquet": b"b" * 6}
+    may = {"book/2026-05-01.parquet": b"c" * 7, "book/2026-05-02.parquet": b"d" * 8, "empty/2026-05-01.parquet": b""}
+    plain = {"store.json": b"{}"}
+    client.REPO.update({f"market/{p}": d for p, d in {**plain, **bundled({APRIL: april, MAY: may})}.items()})
+    rows = [_row(p, d) for p, d in {**plain, **april, **may}.items()]
+    # one listing and one more request, for bundles.json, both with no token; a file in no bundle is missing
+    client.CALLS.clear()
+    assert remote.missing(rows + [Row("book/2026-05-03.parquet", 1, "0" * 64)]) == ["book/2026-05-03.parquet"]
+    asked = [(call, kw["token"]) for call, kw in client.CALLS if call != "HfApi"]
+    assert asked == [("list_repo_tree", False), ("hf_hub_download", False)]
+    # the rows asked for lie where plain files do, each bundle was downloaded once and is gone, and what a bundle
+    # holds beyond the rows is left out
+    staging, wanted = tmp_path / "data" / ".staging" / "demo", [r for r in rows if r.path != "book/2026-05-02.parquet"]
+    assert [(b.path, len(b.rows)) for b in remote.bundles(wanted)] == [(APRIL, 2), (MAY, 2)]
+    client.CALLS.clear()
+    out = remote.download(wanted, staging, jobs=4)
+    assert out == staging / "hf" / "market" and _files(out) == {r.path for r in wanted}
+    assert all((out / r.path).read_bytes() == {**plain, **april, **may}[r.path] for r in wanted)
+    assert [kw["allow_patterns"] for call, kw in client.CALLS if call == "snapshot_download"] == [["market/store.json"]]
+    assert [(kw["filename"], kw["revision"], kw["token"]) for call, kw in client.CALLS if call == "hf_hub_download"] \
+        == [(f"market/{APRIL}", COMMIT, False), (f"market/{MAY}", COMMIT, False)]
+    assert not list(staging.rglob("*.tar"))
+    # a second call resumes: only the bundle of a file that is not there at its size is downloaded again
+    (out / "book/2026-05-01.parquet").write_bytes(b"c")
+    client.CALLS.clear()
+    assert remote.download(wanted, staging, jobs=4) == out
+    assert [kw["filename"] for call, kw in client.CALLS if call == "hf_hub_download"] == [f"market/{MAY}"]
+    assert (out / "book/2026-05-01.parquet").read_bytes() == b"c" * 7
+    # the files of a bundle that the repository does not hold are missing
+    del client.REPO[f"market/{APRIL}"]
+    assert remote.missing(rows) == list(april)
+
+
+def test_a_bundle_writes_only_the_files_asked_for_and_a_broken_one_is_said(tmp_path, hub, bundled):
+    remote, client = open_remote(URL), hub()
+    files = {"book/2026-05-01.parquet": b"c" * 7, "../out.parquet": b"x", str(tmp_path / "abs.parquet"): b"x"}
+    link = tarfile.TarInfo("book")                          # a link in the place of the folder of a file asked for
+    link.type, link.linkname = tarfile.SYMTYPE, str(tmp_path / "elsewhere")
+    (tmp_path / "elsewhere").mkdir()
+    client.REPO.update({f"market/{p}": d for p, d in bundled({MAY: files}, link).items()})
+    row, staging = _row("book/2026-05-01.parquet", b"c" * 7), tmp_path / "staging"
+    assert remote.missing([row]) == []
+    out = remote.download([row], staging)
+    assert _files(out) == {row.path} and not (out / "book").is_symlink()
+    assert not list((tmp_path / "elsewhere").iterdir()) and not list(tmp_path.rglob("out.parquet"))
+    assert not (tmp_path / "abs.parquet").exists()
+
+    def refused(kind, call):
+        client.CALLS.clear()
+        with pytest.raises(RemoteError) as err:
+            call()
+        assert err.value.kind == kind and not list(staging.rglob("*.tar"))
+        return str(err.value), sum(kw.get("filename") == f"market/{MAY}" for _, kw in client.CALLS)
+
+    def publish(tar, schema="rgym/bundles/v1", **keys):
+        index = {"schema": schema, "bundles": {MAY: {"bytes": len(tar), "files": [row.path], **keys}}}
+        client.REPO.update({f"market/{MAY}": tar, "market/bundles.json": json.dumps(index).encode()})
+
+    # a bundle that arrives whole and does not give the file is downloaded once more, then called faulty: the file
+    # is only a link in it, it is no .tar, or a member's negative size sends tarfile back to the same member for ever
+    (out / row.path).unlink()
+    link.name = row.path
+    first, back = tarfile.TarInfo("first"), tarfile.TarInfo("back")
+    back.size = -512
+    for tar, why in ((bundled({MAY: {}}, link)[MAY], row.path), (b"not a tar" * 100, "not a readable .tar"),
+                     (first.tobuf() + back.tobuf(tarfile.GNU_FORMAT) + bytes(1024), "")):
+        publish(tar)
+        remote.missing([row])
+        said, downloads = refused("faulty", lambda: remote.download([row], staging))
+        assert MAY in said and why in said and downloads == 2
+    # one that arrives short is an incomplete download, which the caller tries again
+    client.REPO[f"market/{MAY}"] = tar[:-1]
+    assert refused("incomplete", lambda: remote.download([row], staging))[1] == 1
+    # a host that fails on bundles.json, an index of a later form, and a size that is none
+    client.RAISE["hf_hub_download"] = client.errors.HfHubHTTPError("500 Server Error", 500)
+    refused("network", lambda: remote.missing([row]))
+    client.RAISE.clear()
+    publish(tar, schema="rgym/bundles/v2")
+    assert "rgym/bundles/v2" in refused("no-handler", lambda: remote.missing([row]))[0]
+    for size in (-1, float(len(tar)), None):
+        publish(tar, bytes=size)
+        assert MAY in refused("no-handler", lambda: remote.missing([row]))[0]

@@ -8,7 +8,7 @@ that one instance, so the score is 1.
 Opt-in: pytest -m docker tests/integration/test_broker_ops.py. Needs rgym-agent-relivegym.broker-ops-command:dev
 (`rgym build --harness command --task relivegym/broker-ops`), rgym-env-relivegym.broker-ops-broker:dev built on an
 rgym-core:dev that has src/rgym/env/browser.py (the `writes.require_browser` rule), and the artifacts
-relivegym-exchanges-candles-2026h1-v2 and relivegym-broker-truth-v2 on this host (`rgym data build`, or
+relivegym-exchanges-candles-2026h1-v2 and relivegym-broker-truth-v3 on this host (`rgym data build`, or
 `rgym debug data link` for a copy already here). About a minute of wall time.
 """
 

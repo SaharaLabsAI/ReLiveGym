@@ -139,7 +139,7 @@ harness image also gets a tag with the harness version.
 **1. On each host: the core image, the agent base and the Codex build.**
 
 ```console
-$ VERSION=0.1.0 REG=ghcr.io/saharalabsai
+$ VERSION=0.1.1 REG=ghcr.io/saharalabsai
 $ git clone https://github.com/SaharaLabsAI/ReLiveGym && cd ReLiveGym
 $ ARCH=$(docker version --format '{{.Server.Arch}}')          # arm64 or amd64
 $ docker build -f images/core/Dockerfile --build-arg RGYM_PUBLISH=1 --build-arg RGYM_VERSION=$VERSION \

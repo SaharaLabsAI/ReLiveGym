@@ -79,8 +79,8 @@ install. `<file>` stands for the path of the file at fault.
 |---|---|
 | no schema line | `<file>: schema: is required (rgym/task/v1)` |
 | another format's line | `<file>: schema rgym/env/v1 is an environment file; a task file says rgym/task/v1` |
-| a newer version, in a file of yours or of rgym | `<file>: schema rgym/task/v2 is newer than this rgym reads (rgym/task/v1, rgym 0.1.0). Upgrade rgym: pip install --upgrade "git+https://github.com/SaharaLabsAI/ReLiveGym"` |
-| a newer version, in a file from a [content package](names.md#content-packages) | `<file>: schema rgym/task/v2 is newer than this rgym reads (rgym/task/v1, rgym 0.1.0). The file is from acme-worlds 0.2.0. Upgrade rgym, or install the acme-worlds release for rgym 0.1.0` |
+| a newer version, in a file of yours or of rgym | `<file>: schema rgym/task/v2 is newer than this rgym reads (rgym/task/v1, rgym 0.1.1). Upgrade rgym: pip install --upgrade "git+https://github.com/SaharaLabsAI/ReLiveGym"` |
+| a newer version, in a file from a [content package](names.md#content-packages) | `<file>: schema rgym/task/v2 is newer than this rgym reads (rgym/task/v1, rgym 0.1.1). The file is from acme-worlds 0.2.0. Upgrade rgym, or install the acme-worlds release for rgym 0.1.1` |
 
 In the upgrade line, `<tag>` is the release you upgrade to; releases are tags of the git repository. rgym is not
 published on PyPI. Install it from the git URL above. `acme-worlds` is a made-up package name.

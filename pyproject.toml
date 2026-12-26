@@ -1,8 +1,8 @@
 [project]
 name = "rgym"
-# A release's version is the version of its git tag (v0.1.0) and of its published images; after a release the next
+# A release's version is the version of its git tag (v0.1.1) and of its published images; after a release the next
 # one is X.Y.Z.dev0, which `rgym doctor` reads as an untagged install.
-version = "0.1.0"
+version = "0.1.1"
 description = "Run an agent that works over days or weeks through its whole time window in a fraction of the wall time"
 readme = "README.md"
 requires-python = ">=3.12"

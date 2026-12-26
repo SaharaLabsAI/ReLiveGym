@@ -159,7 +159,7 @@ Include:
 
 | version | supported |
 |---|---|
-| 0.1.0 | yes |
+| 0.1.1 | yes |
 
 ## See also
 
