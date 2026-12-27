@@ -300,6 +300,7 @@ A run in which your program committed nothing ends with a low score and no other
 
 ## See also
 
+- [How an agent is packed](agent-packing.md): how the instruction, files and crontab reach the container.
 - [Harnesses](harnesses.md): the four built-in harnesses and how a schedule starts them.
 - [The run config](reference/run-config.md): every key, the schedule included.
 - [Providers](reference/providers.md): keys, budgets and your own endpoint.

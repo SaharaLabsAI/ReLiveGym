@@ -23,6 +23,7 @@ Pick the one that matches what you want to do.
 |---|---|---|
 | run the shipped tasks | [Tasks](tasks.md) | The 8 tasks in the ReLiveGym paper and the probe tasks: what each measures and where its data comes from. How to write a task, in short. |
 | choose a harness | [Harnesses](harnesses.md) | Codex, Claude Code, OpenCode and Hermes: pinned versions, how each is installed, what each supports, and how a schedule starts them. |
+| see what is in an agent's container | [How an agent is packed](agent-packing.md) | Where the instruction, files, skills and crontab come from, and which file to change when you bring your own. |
 | test your own agent | [Your own agent](your-own-agent.md) | The `command` harness and `rgym bash --task`: what your program must know, a complete run config, how to add packages to the agent image, how the run is graded. |
 | get the data a task needs | [Data](data.md) | Fetch or build: the two routes to every data artifact, local builds, the recipes and the hosts they call, where data lives on your machine, what a first run asks, the data commands, and the licence status of each source. |
 | understand environments | [Environments](environments.md) | What an environment is, the eight rules it follows, kinds and labels, feeds over WebSocket, and the wire protocol between the gate, the clock and an environment. |

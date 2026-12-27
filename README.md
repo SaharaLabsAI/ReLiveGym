@@ -105,7 +105,7 @@ $ rgym run relivegym/filing-tracking --config codex
 - **Agent.** Codex, Claude Code, OpenCode and Hermes work with `--harness`. A plain program can run too: you give
   ReLiveGym its files and the command that starts it. Each agent wakes up through cron or harness-specific mechanisms,
   such as Hermes's scheduler or Codex's sleep tool, as it would in deployment.
-  See [Your own agent](docs/your-own-agent.md).
+  See [Your own agent](docs/your-own-agent.md) and [How an agent is packed](docs/agent-packing.md).
 - **Task.** A task is a folder with the agent's instruction, the services it may call and a grader. See
   [Writing a task](docs/tasks.md#writing-a-task).
 - **Environment.** An environment is a small web service that is told the current time with each request and answers as
