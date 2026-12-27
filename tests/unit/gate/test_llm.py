@@ -10,7 +10,7 @@ import zstandard
 
 from rgym.gate.llm import (JsonMeter, PolicyError, RouteMeter, SseMeter, check_body, cost_usd, declared_tool_lists,
                          decode_body, disallowed_tool_type, usage_fields)
-from rgym.gate.routes import Route
+from rgym.gate.routes import Route, price_row_error
 
 # conftest.py is loaded by pytest, not importable by name under --import-mode=importlib
 SECRET = "sk-upstream-test-9f3a7c"
@@ -66,6 +66,21 @@ def test_meter_other_terminals_and_cost():
                  "reasoning_output_tokens": 20, "total_tokens": 1050}
     assert cost_usd(PRICE, f) == pytest.approx((600 * 1.0 + 400 * 0.1 + 50 * 10.0) / 1e6)
     assert cost_usd(None, f) is None and usage_fields(None)["total_tokens"] == 0
+
+
+def test_cache_writes_and_long_requests_have_their_own_prices():
+    row = {**PRICE, "cache_write": 1.25, "long_context": {"above": 1000, "input": 2.0, "cached_input": 0.2,
+                                                          "output": 15.0, "cache_write": 2.5}}
+    f = usage_fields({"input_tokens": 1000, "output_tokens": 50,
+                      "input_tokens_details": {"cached_tokens": 600, "cache_write_tokens": 300}})
+    assert f["cache_write_tokens"] == 300 and "cache_write_tokens" not in usage_fields({"input_tokens": 1})
+    assert cost_usd(row, f) == pytest.approx((100 * 1.0 + 300 * 1.25 + 600 * 0.1 + 50 * 10.0) / 1e6)
+    assert cost_usd(PRICE, f) == pytest.approx((400 * 1.0 + 600 * 0.1 + 50 * 10.0) / 1e6)    # no price for writes
+    f["input_tokens"] = 1001                                                                 # all of it, not the excess
+    assert cost_usd(row, f) == pytest.approx((101 * 2.0 + 300 * 2.5 + 600 * 0.2 + 50 * 15.0) / 1e6)
+    assert price_row_error(row, "openai") is None is price_row_error(PRICE, "openai")
+    assert "long_context" in price_row_error({**row, "long_context": {"above": 1000, "input": 2.0}}, "openai")
+    assert "cache_write_5m" in price_row_error(row, "anthropic")
 
 
 async def test_key_injection_header_allowlist_and_ledger(make_gate):
@@ -197,7 +212,7 @@ def test_namespace_tools_are_judged_by_their_leaves():
 async def test_namespace_tool_through_the_gate(h):
     fn = {"type": "function", "name": "exec_command"}
     members = [{"type": "function", "name": n} for n in ("spawn_agent", "send_input", "wait_agent", "close_agent")]
-    async with await h.llm_post(h.llm_body(tools=[fn, _ns(*members)])) as r:        # what Codex 0.160.0 sends
+    async with await h.llm_post(h.llm_body(tools=[fn, _ns(*members)])) as r:        # what Codex 0.180.0 sends
         assert r.status == 200 and b"response.completed" in await r.read()
     assert len(h.up.seen) == 1
     async with await h.llm_post(h.llm_body(tools=[fn, _ns(members[0], {"type": "web_search"})])) as r:
@@ -242,7 +257,7 @@ async def test_tools_on_any_input_item_through_the_gate(h):
 
 
 async def test_additional_tools_item_through_the_gate(h):
-    # what Codex 0.160.0 sends for a catalog (code-mode) slug: no top-level `tools`
+    # what Codex 0.180.0 sends for a catalog (code-mode) slug: no top-level `tools`
     ns = _ns({"type": "custom", "name": "exec"}, {"type": "function", "name": "wait"}, name="functions")
     msg = {"type": "message", "role": "user", "content": "hi"}
     body = json.loads(h.llm_body(input=[_extra(ns), msg]))

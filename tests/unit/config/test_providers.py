@@ -128,7 +128,7 @@ def test_a_route_built_from_a_stand_in_goes_through_the_run_s_route_code_and_the
 
     other = manifest.replace(agent, model="another-model")      # no price: refused, or let through with a warning
     manifest._active_routes(world, other, manifest.Session(), e)
-    assert len(e.items) == 1 and "no price" in e.items[0] and not e.warnings
+    assert len(e.items) == 1 and "no price" in e.items[0] and "/providers/" in e.items[0] and not e.warnings
     (free,), _, _ = _resolve(["openai"], run={"my-endpoint": {**STAND_IN, "unpriced": "allow"}}, stand_in="my-endpoint")
     e = manifest._Errors()
     manifest._active_routes(manifest.replace(world, routes=(free.route(budget_usd=5),)), other, manifest.Session(), e)

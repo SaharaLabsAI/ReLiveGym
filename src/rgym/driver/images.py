@@ -28,7 +28,10 @@ has (task_tag_of). A task's name holds no period, so two tasks never share a tag
 Harnesses: each harness's image is the
 images/agent/Dockerfile target its profile names (IMAGE, TARGET, BUILD_NEEDS), built with
 `--harness <name>` on the agent base image, which is built first (the target starts from the build argument
-RGYM_AGENT_BASE, whose default is AGENT_BASE_IMAGE; a release passes the published base instead). A task layer
+RGYM_AGENT_BASE, whose default is AGENT_BASE_IMAGE; a release passes the published base instead).
+`--harness <name>@<version>` builds it with another release of the CLI than the one rgym is tested with, for a
+profile that gives VERSION and release() (Codex). The tag is the same: a machine has one release at a time. What such
+an image is built from is downloaded when rgym publishes it and compiled here when it does not. A task layer
 that starts `ARG RGYM_HARNESS_IMAGE` / `FROM ${RGYM_HARNESS_IMAGE}` is harness-neutral: it is built once per harness, from that harness's image, as
 `rgym-agent-<task><TASK_IMAGE_SUFFIX>:dev` (the suffix is `-<name>` for every harness); without `--harness` for
 the harnesses the task's own files name (task_clis). `--harness command` builds the same layer on the
@@ -39,13 +42,15 @@ Builds are deduplicated by tag. This module names no harness.
 
 from __future__ import annotations
 
+import json
 import logging
 import re
 import subprocess
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 from types import ModuleType
-from typing import Callable, Sequence
+from typing import Any, Callable, Sequence
 
 import yaml
 
@@ -63,6 +68,8 @@ _HARNESS_IMAGE_REFS = ("${" + HARNESS_IMAGE_ARG + "}", "$" + HARNESS_IMAGE_ARG)
 # The task layer built on the agent base, which carries no harness: `--harness command`, tagged
 # rgym-agent-<task>-command:dev
 COMMAND = "command"
+# The release of the CLI a harness image holds (images/agent/Dockerfile), for a harness with more than one
+VERSION_LABEL = "rgym.harness.version"
 # Reusable agent layers (images/agent/layers/<name>/, e.g. the browser affordance): every task layer is built with
 # this named build context, so its Dockerfile can `COPY --from=rgym-layers <name>/ …` files from outside its own
 # directory. A path relative to the build root.
@@ -86,6 +93,7 @@ class ImageBuild:
     context: str = "."              # relative to the build root, or absolute
     build_args: tuple[tuple[str, str], ...] = ()    # `--build-arg NAME=value`, in order
     contexts: tuple[tuple[str, str], ...] = ()      # `--build-context NAME=path` (BuildKit), in order
+    release: Any = None             # a CLI image's, of a profile with release(): where its first need comes from
 
     def argv(self) -> list[str]:
         cmd = ["docker", "build", "-f", self.dockerfile]
@@ -111,12 +119,37 @@ def _profile(name: str) -> ModuleType:
     return p
 
 
-def cli_build(name: str) -> ImageBuild:
+RE_VERSION = re.compile(r"\d+(\.\d+)+(-[0-9A-Za-z.]+)?")
+
+
+def tested_version(name: str) -> str | None:
+    """The CLI release rgym is tested with, for a harness `rgym build` can install at another one; None for any
+    other harness, whose image recipe pins its release."""
+    return getattr(profiles.get(name), "VERSION", None)
+
+
+def split_version(text: str) -> tuple[str, str | None]:
+    """`--harness` as given, `NAME` or `NAME@VERSION`: (name, the version or None)."""
+    name, at, version = text.partition("@")
+    if not at:
+        return name, None
+    if name not in profiles.NAMES or tested_version(name) is None:
+        raise BuildError(f"{text!r}: only {' and '.join(n for n in profiles.NAMES if tested_version(n))} takes a "
+                         "version")
+    if not RE_VERSION.fullmatch(version):
+        raise BuildError(f"{text!r}: a version is written {name}@{tested_version(name)}")
+    return name, version
+
+
+def cli_build(name: str, version: str | None = None) -> ImageBuild:
     """The CLI's image: its target of images/agent/Dockerfile, key `agent-<name>`. It needs what its profile says
-    (BUILD_NEEDS), then the agent base image it starts from."""
+    (BUILD_NEEDS), then the agent base image it starts from. `version`: another release of the CLI than the
+    profile's VERSION."""
     p = _profile(name)
+    r = p.release(version or p.VERSION) if tested_version(name) else None
     return ImageBuild(f"agent-{name}", p.IMAGE, AGENT_DOCKERFILE, target=p.TARGET,
-                      needs=(*p.BUILD_NEEDS, AGENT_BASE_IMAGE))
+                      needs=(*((r.needs,) if r else p.BUILD_NEEDS), AGENT_BASE_IMAGE),
+                      build_args=r.build_args if r else (), release=r)
 
 
 FIXED: tuple[ImageBuild, ...] = (
@@ -139,15 +172,20 @@ def context_root() -> Path:
 
 def plan(clis: Sequence[str] = (), only: Sequence[str] | None = None) -> list[ImageBuild]:
     """Builds in this order: core, agent-base, then `agent-<cli>` for
-    each of `clis` (`command` has no image of its own: it runs on the agent base). `only` restricts the
-    list to the named builds."""
-    clis = [_profile(c).NAME for c in dict.fromkeys(clis) if c != COMMAND]
+    each of `clis`, `NAME` or `NAME@VERSION` (`command` has no image of its own: it runs on the agent base).
+    `only` restricts the list to the named builds."""
+    versions: dict[str, str | None] = {}
+    for c, v in (split_version(c) for c in clis if c != COMMAND):
+        v = v or tested_version(_profile(c).NAME)
+        if versions.setdefault(c, v) != v:
+            raise BuildError(f"{c} is asked for at two versions, and {_profile(c).IMAGE} holds one: build one of them")
     if only:
         unknown = sorted(set(only) - {b.key for b in BUILDS})
         if unknown:
             raise BuildError(f"unknown image(s) {unknown}; choose from {[b.key for b in BUILDS]}")
-        return [b for b in BUILDS if b.key in only]
-    return [*FIXED, *(cli_build(c) for c in clis)]
+        builds = {b.key: b for b in (*BUILDS, *(cli_build(c, v) for c, v in versions.items()))}
+        return [b for b in builds.values() if b.key in only]
+    return [*FIXED, *(cli_build(c, v) for c, v in versions.items())]
 
 
 def _world(path: str | Path):
@@ -322,6 +360,71 @@ def image_exists(tag: str) -> bool:
     return r.returncode == 0
 
 
+def label(tag: str, name: str) -> str | None:
+    """The label `name` of an image on this machine; None when there is no such image, label or Docker."""
+    try:
+        r = subprocess.run(["docker", "image", "inspect", "--format", f'{{{{index .Config.Labels "{name}"}}}}', tag],
+                           stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    except OSError:
+        return None
+    return r.stdout.decode("utf-8", "replace").strip() or None if r.returncode == 0 else None
+
+
+def _layers(tag: str) -> list[str] | None:
+    """The file system layers of an image on this machine; None when Docker names none."""
+    try:
+        r = subprocess.run(["docker", "image", "inspect", "--format", "{{json .RootFS.Layers}}", tag],
+                           stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        return json.loads(r.stdout) if r.returncode == 0 else None
+    except (OSError, ValueError):
+        return None
+
+
+def outdated(b: ImageBuild) -> bool:
+    """Whether a task's layer on this machine (a build of layer_builds) was built on another image than the one that
+    now has its base's tag: its harness image was rebuilt, with another release of the CLI for one. Said only of a
+    Dockerfile whose last stage starts from that base, and only when both images are here."""
+    refs = _RE_FROM.findall(Path(b.dockerfile).read_text(encoding="utf-8"))
+    if not refs or refs[-1] != refs[0]:
+        return False
+    base, layer = _layers(b.needs[0]), _layers(b.tag)
+    return bool(base and layer) and layer[:len(base)] != base
+
+
+_RE_ABSENT = re.compile(r"no such manifest|manifest unknown|not found", re.I)
+
+
+def _absent(ref: str) -> bool:
+    """Whether the registry answers that it has no image `ref`; False when it has it or gives no answer."""
+    try:
+        r = subprocess.run(["docker", "manifest", "inspect", ref], stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+    except OSError:
+        return False
+    return r.returncode != 0 and _RE_ABSENT.search(r.stderr.decode("utf-8", "replace")) is not None
+
+
+def _obtain(b: ImageBuild, *, root: Path, run: Callable[..., subprocess.CompletedProcess]) -> None:
+    """Put the image a CLI's image is built from (ImageBuild.release) in the local store: download the published one,
+    or compile it here when the registry has none for this release."""
+    r = b.release
+
+    def ok(*argvs: Sequence[str]) -> bool:
+        try:
+            return all(run(list(argv), cwd=root).returncode == 0 for argv in argvs)
+        except FileNotFoundError as e:
+            raise BuildError(NO_DOCKER) from e
+    if r.build_args and _absent(r.published):       # the release rgym is tested with is always published
+        print(f"rgym: {r.published} is not published: compiling {r.needs} here, once, which takes 20 to 50 minutes",
+              file=sys.stderr, flush=True)
+        if not ok(r.compile):
+            raise BuildError(f"{r.needs}: `{' '.join(r.compile)}` failed in {root}")
+        return
+    print(f"rgym: downloading {r.published}", file=sys.stderr, flush=True)
+    if not ok(["docker", "pull", r.published], ["docker", "tag", r.published, r.needs]):
+        raise BuildError(f"{r.published} could not be downloaded. {b.tag} needs it: run the command again, or "
+                         f"compile it here, which takes 20 to 50 minutes: `{' '.join(r.compile)}` in {root}")
+
+
 def _hint(dep: str, root: Path) -> str:
     """How to make a missing image: a CLI's own command for what its image is built from (BUILD_HINTS), run in
     the build root `root`, `rgym build --harness <name>` for a CLI's image, else `rgym build`."""
@@ -339,15 +442,16 @@ def build(clis: Sequence[str] = (), only: Sequence[str] | None = None, *, root: 
           exists: Callable[[str], bool] = image_exists, worlds: Sequence[str | Path] = ()) -> list[str]:
     """Run the builds; docker's output goes straight to the terminal.
     Returns the tags built. Raises BuildError on the first failure.
-    `clis`: also build those harnesses' images. `worlds`: the files that declare tasks (_world); also build
-    each one's environment images and the task's agent layer (for each of
+    `clis`: also build those harnesses' images, each `NAME` or `NAME@VERSION`. `worlds`: the files that declare
+    tasks (_world); also build each one's environment images and the task's agent layer (for each of
     `clis`, default the harnesses the task's own files name; `only` does not limit them)
     and grader image, last. A tag is built once."""
     root = Path(root) if root is not None else context_root()
     builds = plan(clis, only)
+    names = [split_version(c)[0] for c in clis]
     for w in worlds:
         builds += env_builds(w)
-        builds += agent_builds(w, clis)
+        builds += agent_builds(w, names)
         g = grader_build(w)
         if g is not None:
             builds.append(g)
@@ -362,8 +466,9 @@ def run_builds(builds: Sequence[ImageBuild], *, root: Path | None = None,
     (rgym.driver.needs.prepare) both do. A build's `needs` must be built earlier in the list or be in the local
     image store (`exists`, by default image_exists). `root` is the build root, which a relative Dockerfile,
     context or named context is read from (a task layer's LAYERS_CONTEXT is one): by default rgym's own content
-    (context_root). `before` is called with each build as it starts. Returns the tags built; raises BuildError
-    on the first failure."""
+    (context_root). The image a CLI's image is built from is downloaded, or compiled, when it is not there (_obtain).
+    `before` is called with each build as it starts. Returns the tags built; raises BuildError on the first
+    failure."""
     root = Path(root) if root is not None else context_root()
     exists = image_exists if exists is None else exists
     seen: set[str] = set()
@@ -374,9 +479,12 @@ def run_builds(builds: Sequence[ImageBuild], *, root: Path | None = None,
         for dep in b.needs:
             if dep in built:
                 continue
-            if not exists(dep):
+            if exists(dep):
+                continue
+            if b.release is None or dep != b.release.needs:
                 raise BuildError(f"{b.tag} needs {dep} in the local image store; build it first with "
                                  f"{_hint(dep, root)}")
+            _obtain(b, root=root, run=run)
         if before is not None:
             before(b)
         try:

@@ -7,22 +7,19 @@ image, what each can call, and how a schedule starts it. Read the [quick start](
 
 ## The four harnesses
 
-| harness | name in files | pinned version | how it gets into the image | licence | image size (amd64, arm64) |
-|---|---|---|---|---|---|
-| Codex | `codex` | tag `rust-v0.160.0` | compiled from source for glibc, with no patch | Apache-2.0 | 1.23 GB, 1.19 GB |
-| Claude Code | `claude-code` | 2.1.319 | the unmodified Linux binary from its npm package, checked by sha256 | proprietary, Anthropic's terms | 1.16 GB, 1.18 GB |
-| OpenCode | `opencode` | 2.0.32 | the platform binary from its npm package, checked by sha256 | MIT | 0.98 GB, 1.00 GB |
-| Hermes | `hermes` | commit `88a1c1f` of Hermes Agent | source at that commit, one patch, its own Python | MIT | 2.19 GB, 2.01 GB |
+| harness | name in files | pinned version | how it gets into the image | licence |
+|---|---|---|---|---|
+| Codex | `codex` | 0.180.0, or [a version you choose](#another-version-of-codex) | compiled from source for glibc, with no patch; the compiled binary is downloaded | Apache-2.0 |
+| Claude Code | `claude-code` | 2.1.319 | the unmodified Linux binary from its npm package, checked by sha256 | proprietary, Anthropic's terms |
+| OpenCode | `opencode` | 2.0.32 | the platform binary from its npm package, checked by sha256 | MIT |
+| Hermes | `hermes` | commit `88a1c1f` of Hermes Agent | source at that commit, one patch, its own Python | MIT |
 
 The pin files in the repository are the authority for these versions: `images/agent/codex.Dockerfile` (the build
-argument `CODEX_TAG`), `images/agent/claude/claude.pin`, `images/agent/opencode/opencode.pin` and
-`images/agent/hermes/hermes.pin`. The table was checked against them on 2026-12-06. The sizes are what Docker
-reported that day for the images built from these pins on an AWS m7i.4xlarge (amd64) and an m7g.4xlarge (arm64).
+argument `CODEX_VERSION`), `images/agent/claude/claude.pin`, `images/agent/opencode/opencode.pin` and
+`images/agent/hermes/hermes.pin`.
 
-rgym 0.1.1 pulls no image: each harness image is built on your machine with `rgym build --harness NAME`. A harness
-image is never built inside `rgym run`: when it is missing, the run is refused with that command. Images published
-under a release's version, never Claude Code's, are listed on [Names](reference/names.md#images); nothing in 0.1.1
-uses them.
+Build a harness's image with `rgym build --harness NAME`. `rgym run` never builds one itself: when it is missing, the
+run is refused with that command.
 
 The fifth name is `command`: the harness that runs your own program on the agent base image, with no model of its
 own. It is described on [Your own agent](your-own-agent.md).
@@ -31,27 +28,40 @@ own. It is described on [Your own agent](your-own-agent.md).
 
 Codex's published Linux binaries are statically linked, and the [time library](time.md#limits-you-will-meet) cannot attach to
 a static binary. rgym therefore compiles Codex from source for glibc, in an image of its own,
-`rgym-codex-glibc:0.160.0`, and copies the binary into the harness image. `rgym build` does not start the compile:
-when the compile's image is missing, `rgym build --harness codex` stops with the command that makes it and the
-folder to run it in, rgym's own files:
+`rgym-codex-glibc:0.180.0`, and copies the binary into the harness image. `rgym build --harness codex` downloads that
+image, published as `ghcr.io/saharalabsai/rgym-codex-glibc:0.180.0`, so you do not compile anything.
+
+If the download fails, the command says so and prints how to compile Codex on your machine instead:
 
 ```text
-rgym-agent-codex:dev needs rgym-codex-glibc:0.160.0 in the local image store; build it first with `docker build -f images/agent/codex.Dockerfile -t rgym-codex-glibc:0.160.0 .` in <rgym's folder>
+ghcr.io/saharalabsai/rgym-codex-glibc:0.180.0 could not be downloaded. rgym-agent-codex:dev needs it: run the command again, or compile it here, which takes 20 to 50 minutes: `docker build -f images/agent/codex.Dockerfile -t rgym-codex-glibc:0.180.0 .` in <rgym's folder>
 ```
 
-Run that command there, then `rgym build --harness codex` again. On 2026-12-06, with a development version just
-before release 0.1.0, the compile's `docker build` took about 19 minutes on an AWS m7i.4xlarge (amd64, 16 vCPUs, 64 GB)
-and about 33 minutes on an m7g.4xlarge (arm64, the same size), with a memory peak of 20.4 GB and 21.6 GB at six
-parallel jobs, the Dockerfile's default. Where six jobs do not fit in memory, the compile goes on with one job;
-the Dockerfile records about 48 minutes on an 8 GB, 12-CPU Docker Desktop machine. When the harness image is
-missing, `rgym run` says so before anything starts:
-
-```text
-image rgym-agent-codex is not on this machine: rgym build --harness codex (Codex is compiled from source: about 20 to 50 minutes)
-```
+The compile works best with 24 GB of memory or more. With less, it goes on with one job at a time and takes longer.
 
 Codex has one feature a task can switch on, `sleep_tool`: Codex's built-in sleep tool, for models whose catalogue
-entry does not turn it on already. All eight ReLiveGym tasks switch it on for Codex.
+entry does not turn it on already. All 8 tasks in the ReLiveGym paper switch it on for Codex.
+
+#### Another version of Codex
+
+rgym is tested with Codex 0.180.0. A new model often needs a newer Codex. To install another
+[Codex release](https://github.com/openai/codex/releases), put its number after the name. For a release 0.185.0:
+
+```console
+$ rgym build --harness codex@0.185.0
+```
+
+- **Where it comes from.** If that version is published for rgym, it is downloaded. If not, it is compiled on your
+  machine, once, which takes 20 to 50 minutes.
+- **What uses it.** Every Codex run you start from then on: your machine has one Codex image at a time. `rgym run`
+  sees that a task's own image was made with the earlier Codex and offers to build it again, which takes a few
+  minutes. `rgym build --harness codex`, with no number, goes back to the tested version.
+- **Which one you have.** `rgym harnesses show codex` prints the version in the image.
+- **What may differ.** rgym switches some Codex features off, and a newer Codex may have renamed or dropped a
+  switch. The build notes this instead of failing, and prints the command that shows its notes. Try a version with a
+  short run first.
+- **A new model needs a price.** A model rgym has no price for is refused, so that a budget always holds.
+  [Add its price](reference/providers.md#prices) in one line.
 
 ### OpenCode
 
@@ -71,7 +81,7 @@ their period to 60 seconds. Hermes has its own Python 3.14.9 and uv 0.13.5 under
 `python3` stays the base image's.
 
 Two tasks give Hermes an instruction of its own, which points it to Hermes's own scheduler: breakout news detection
-and popularity prediction. The other six give Hermes the default instruction (see [What we have run](#what-we-have-run)).
+and popularity prediction. The other six give Hermes the default instruction (see [Tested pairings](#tested-pairings)).
 
 ### What each supports
 
@@ -132,12 +142,12 @@ a task's layer built on it inherits, so do not push either of them to a registry
 
 Model access is by API key: set `ANTHROPIC_API_KEY` on your machine ([Providers](reference/providers.md#keys)). The
 agent's container holds only a placeholder credential, and the [gate](concepts.md#gate) sends your key with each
-call. Signing in with a consumer plan of a model provider is not in this release. Settings in the image switch off
+call. Signing in with a consumer plan of a model provider is not supported. Settings in the image switch off
 Claude Code's automatic updates, telemetry and error reports.
 
 Inside one start, while a tool call is pending, Claude Code's own timers wake many times a second, and each wake is a
-step of the clock. The run configs shipped for the eight tasks set `coalesce_short_ms: 5000`, which releases such
-short waits together; [Time](time.md) explains the setting.
+step of the clock. The run configs shipped for the 8 tasks in the ReLiveGym paper set `coalesce_short_ms: 5000`, which
+releases such short waits together; [Time](time.md) explains the setting.
 
 ## Schedules
 
@@ -267,32 +277,16 @@ watch:
   wake `start`, and `/home/agent/wakes/start.md` is installed only when a wake uses that message. If you remove the
   wake, remove those parts from the copied line too, or write the message into the line.
 
-## What we have run
+## Tested pairings
 
-"yes" means that we ran the pairing before this release with a development version of rgym; the task card has the
-configs and what the runs cost. "no" means we have not run it. "no config" means the task ships no config for that
-harness. "template" means that we ran the `command` template by its copy route with a program that does nothing but
-print a line, on 2026-12-06: it checks the schedule, the grade and the clean-up, not an agent. The price check's
-template also ran with the sketch of [Your own agent](your-own-agent.md), which calls no model, and scored 1.0.
+- **Codex and Claude Code** are tested on all 8 tasks in the ReLiveGym paper.
+- **Hermes** is tested on popularity prediction and breakout news detection, which have an instruction written for it.
+  On the other six it reads the default instruction, whose last section teaches scheduling with crontab lines.
+- **OpenCode** is tested on `probes/time`. Its configs for the 8 tasks in the ReLiveGym paper are starting points.
+- **Your own program** runs under `command`. Every task ships a template config for it
+  ([Your own agent](your-own-agent.md)).
 
-| task | `codex` | `claude-code` | `opencode` | `hermes` | `command` |
-|---|---|---|---|---|---|
-| [relivegym/price-check](../tasks/relivegym/price-check/README.md) | yes | yes | no | no | template |
-| [relivegym/broker-ops](../tasks/relivegym/broker-ops/README.md) | yes | yes | no | no | no |
-| [relivegym/filing-tracking](../tasks/relivegym/filing-tracking/README.md) | yes | yes | no | no | no |
-| [relivegym/popularity-prediction](../tasks/relivegym/popularity-prediction/README.md) | yes | yes | no | yes | no |
-| [relivegym/daily-digest](../tasks/relivegym/daily-digest/README.md) | yes | yes | no | no | no |
-| [relivegym/breakout-news](../tasks/relivegym/breakout-news/README.md) | yes | yes | no | yes | no |
-| [relivegym/forecast-portfolio](../tasks/relivegym/forecast-portfolio/README.md) | yes | yes | no | no | no |
-| [relivegym/resolution-detection](../tasks/relivegym/resolution-detection/README.md) | yes | yes | no | no | no |
-| [probes/time](../tasks/probes/time/README.md) | yes | yes | yes | no | no config |
-| [probes/browser](../tasks/probes/browser/README.md) | yes | yes | no config | no config | yes |
-| [probes/codex-time](../tasks/probes/codex-time/README.md) | no | no config | no config | no config | no config |
-
-On the six tasks without a Hermes instruction, Hermes reads the default instruction, whose last section teaches
-scheduling with crontab lines; we have not run Hermes on them. `probes/time-smoke` uses a scripted model in place of
-a real one; its card says which harnesses it can drive. The `command` config of each of the eight tasks is a template
-for your own program.
+What each probe can drive is on [Tasks](tasks.md#the-probes).
 
 ## Listing, probing and changing a version
 
@@ -305,9 +299,8 @@ $ rgym harnesses show codex
 its run command.
 
 The probe tasks check that a harness, its waits and a browser follow the run's clock. They are the tool for a version change: after
-a pin moves, run the probes on that harness and compare with the task cards. This release has no command that runs
-a probe with a harness and then its check: run a probe by one of its configs, and its check by its path, from a
-checkout of the repository:
+a pin moves, run the probes on that harness and compare with the task cards. Run a probe by one of its
+configs, and its check by its path, from a checkout of the repository:
 
 ```console
 $ rgym run probes/time --config codex --name time-codex
@@ -315,7 +308,7 @@ $ python3 tasks/probes/time/check.py runs/time-codex
 ```
 
 The probes, what each checks and how each is run are on [Tasks](tasks.md#the-probes); the steps of a version change
-are in [Contributing](../CONTRIBUTING.md). Harnesses added by entry point are not in this release.
+are in [Contributing](../CONTRIBUTING.md).
 
 ## See also
 

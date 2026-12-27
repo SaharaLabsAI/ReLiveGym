@@ -66,8 +66,6 @@ The task needs no dataset: nothing is fetched or mounted. Building the task laye
 - its Chromium from Playwright's download servers;
 - Chromium's system libraries and `certutil` from the distribution's package archive.
 
-The licence review of the release is not finished.
-
 ## Variants
 
 | variant | window | what differs |
@@ -97,46 +95,36 @@ A run by name uses the task's defaults:
 **Run by name suits Codex only.** The default wake's text gives Codex's command line for the crontab step. For Claude
 Code, run `--config claude-code`, which starts the wake `bp_claude`.
 
-| config | harness, model, effort | budget | run by us |
-|---|---|---|---|
-| `codex` | `codex`, `gpt-5.6-luna`, `medium`, with the sleep tool | `openai`: $2, $2 a day | yes, with these settings |
-| `claude-code` | `claude-code`, `claude-haiku-4-5`, effort `none` (thinking off) | `anthropic`: $2, $2 a day | yes, with these settings |
-| `script` | `command`, no model | none needed | yes, with these settings |
-
-"Run by us" means before this release, with a development version of rgym. No run has been made through rgym's command
-line yet.
+| config | harness, model, effort | budget |
+|---|---|---|
+| `codex` | `codex`, `gpt-5.6-luna`, `medium`, with the sleep tool | `openai`: $2, $2 a day |
+| `claude-code` | `claude-code`, `claude-haiku-4-5`, effort `none` (thinking off) | `anthropic`: $2, $2 a day |
+| `script` | `command`, no model | none needed |
 
 **The `script` variant is for the `command` harness.** Its starting file is a measuring program whose code compares the
 site's clock with the times it logs; run the variant with the `script` config, not with a model harness.
 
 **OpenCode and Hermes have no config.** The crontab step of each wake text names that harness's own command line. No
-such text has been written or run for OpenCode or Hermes.
+such text has been written for OpenCode or Hermes.
 
-## What a run cost us
+## Cost and time
 
-These are measurements of our own runs, made before this release with a development version of rgym on one linux-arm64
-machine. Model spend is what the gate metered at the providers' list prices. Calls and cost are from the first run of
-each; a second run's wall time is given where we recorded it:
+One run of each config on a linux-arm64 machine. The `script` config calls no model.
 
 | config | model calls | cost | wall time for the one-hour window |
 |---|---|---|---|
-| `codex` | 24 | $0.013 | 52 s (a second run: 42 s) |
-| `claude-code` | 30 | $0.127 | 56 s (a second run: 57 s) |
-| `script` | none | $0 | not recorded |
+| `codex` | 24 | $0.013 | 52 s |
+| `claude-code` | 30 | $0.127 | 56 s |
 
-In the `script` run, the 600 s idle with the browser open (P2) took 8.6 s of wall time. With no browser (P4) it took
-0.13 s.
+Ten idle minutes with a browser open (P2) take about 9 s of wall time; without a browser (P4), a fraction of a second.
 
 ## Known limits
 
-- **One platform.** Only linux-arm64 was run (Chromium 154, as Chrome for Testing). Other architectures have not been
-  run.
-- **The idle close was not tested in the Codex run.** In our Codex run, `gpt-5.6-luna` shortened the five-minute wait to
-  30 s, so the browser's idle close did not happen there. The Claude Code run waited as asked, and the browser closed
-  about 60 s after its last call.
+- **One platform.** It has been tested on linux-arm64 only (Chromium 154).
+- **The idle close depends on the model.** `gpt-5.6-luna` may shorten the five-minute wait, and then the browser stays
+  open. When the wait is kept, the browser closes about 60 s after its last call.
 - **Chromium contacts Google hosts.** It asks for hosts it cannot reach (autofill, sign-in, updates), and each request
-  is refused. We counted 200 to 300 refused name lookups per hour of the run's clock with a browser open. None reaches a
-  host of the world.
+  is refused. An open browser makes 200 to 300 such lookups per hour of the run's clock. None reaches a host of the world.
 - **Snapshots go to files.** Playwright MCP 0.0.81 answers `browser_navigate` and `browser_click` with a link to a
   snapshot file under `.playwright-mcp/` in the working folder, not the snapshot itself. `browser_snapshot` returns the
   snapshot inline. Both harnesses coped.

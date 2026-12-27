@@ -174,6 +174,9 @@ RE_BRACED_WORD = re.compile(r"\{\{\s*([A-Za-z][A-Za-z0-9_.-]*)\s*\}\}")
 NO_MODEL_PRICES = "the price of the model called"       # {{prices}} of a run that names no model
 # {{prices}} of a model with no price row on a provider that lets it through (`unpriced: allow`)
 UNPRICED_PRICES = "no price is set for this model: its calls are not metered"
+# What an error says of a model that no provider prices, such as one released after this rgym
+ADD_A_PRICE = ("To add its price, write a row under `prices` in ~/.config/rgym/providers/<provider>.yaml "
+               "(docs/reference/providers.md, Prices)")
 MAX_WAKE_MESSAGE = 64 << 10                             # a message ends up in one argv string (128 KiB on Linux)
 MAX_FIRING_LINE = 900                                   # Debian cron refuses a line of about 1,000 characters
 MAX_START_COMMAND = 8000                                # a schedule's `start` or `restart` command: one argv string
@@ -531,7 +534,7 @@ class Llm:
     tool_types: tuple[str, ...] = DEFAULT_TOOL_TYPES
     service_tiers: tuple[str, ...] = DEFAULT_SERVICE_TIERS
     unpriced: str = "refuse"
-    prices: Mapping[str, Mapping[str, float | int]] = field(default_factory=dict)
+    prices: Mapping[str, Mapping[str, Any]] = field(default_factory=dict)
     target_path: str = ""                               # derived from a stand-in's address: a route's path at
     strip_prefix: str = ""                              # its target, and further key headers (gate/routes.py);
     key_headers: tuple[Mapping[str, str], ...] = ()     # {header, key_env}; empty by default
@@ -4488,7 +4491,7 @@ def _active_routes(world: World, agent: Agent, session: Session, e: _Errors) -> 
                     e.warn(where, _unmetered(m, f"provider {pinned.id}"))
             else:
                 e.add(where, f"{m!r} has no price on provider {pinned.id!r} ({pinned_where}), which refuses "
-                             "unpriced models")
+                             f"unpriced models. {ADD_A_PRICE}")
             continue
         pricing = [r for r in routes if m in r.llm.prices]
         if len(pricing) > 1:
@@ -4502,7 +4505,8 @@ def _active_routes(world: World, agent: Agent, session: Session, e: _Errors) -> 
             active.update(r.id for r in allow)
             e.warn(where, _unmetered(m, "any model provider"))
         else:
-            e.add(where, f"{m!r} has no price on any model provider, and every provider refuses unpriced models")
+            e.add(where, f"{m!r} has no price on any model provider, and every provider refuses unpriced models. "
+                         f"{ADD_A_PRICE}")
     if not named:
         active = {pinned.id} if pinned is not None else set(by_id)
     if not active:                          # every model was refused above: nothing to narrow
@@ -4755,9 +4759,10 @@ def _usd(v: float | int, *, whole: bool = False) -> str:
     return f"${s}"
 
 
-def price_text(row: Mapping[str, float | int]) -> str:
+def price_text(row: Mapping[str, Any]) -> str:
     """{{prices}} of one price row (USD per 10^6 tokens): input, cached input (when priced) and output, then the
-    cache writes of a model priced with them (an anthropic route's cache_write_5m, cache_write_1h)."""
+    cache writes of a model priced with them (an anthropic route's cache_write_5m, cache_write_1h; an openai
+    route's cache_write), then the prices of a long request (long_context)."""
     parts = [f"input {_usd(row['input'])}"]
     if row.get("cached_input") is not None:
         parts.append(f"cached input {_usd(row['cached_input'])}")
@@ -4765,7 +4770,12 @@ def price_text(row: Mapping[str, float | int]) -> str:
     text = ", ".join(parts) + " per million tokens"
     writes = [f"{_usd(row[k])} ({label})" for k, label in (("cache_write_5m", "5-minute"), ("cache_write_1h", "1-hour"))
               if row.get(k) is not None]
-    return text + (", cache writes " + " / ".join(writes) if writes else "")
+    if row.get("cache_write") is not None:
+        writes = [_usd(row["cache_write"])]
+    text += ", cache writes " + " / ".join(writes) if writes else ""
+    if (long := row.get("long_context")) is not None:
+        text += f"; for a request of more than {int(long['above']):,} input tokens, {price_text(long)}"
+    return text
 
 
 # ------------------------------------------------------------ data artifacts

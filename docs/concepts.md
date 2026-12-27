@@ -142,14 +142,14 @@ More: [variants](reference/task-yaml.md#variants).
 
 A **commitment** is a timed action the agent takes in the place its instruction names. There are two places:
 
-| place | how the agent commits | what this release does with it |
+| place | how the agent commits | what rgym does with it |
 |---|---|---|
 | an environment | a request to an endpoint, such as a report filed at a desk | the entry is declared, checked, kept and shown by `rgym tasks show`; the environment keeps its own record |
 | a file | a line in a file under `/workspace/` or `/home/agent/` | the detector records each version of the file with the time it first saw it |
 
 Example: `relivegym/price-check` declares `{id: reports, env: pricedesk, kind: report}` and
-`{id: abstentions, env: pricedesk, kind: abstain}`. The commitment log as the grader's input is not in this release:
-a grader reads each environment's own state, the workspace and the detector's record.
+`{id: abstentions, env: pricedesk, kind: abstain}`. A grader
+reads each environment's own state, the workspace and the detector's record.
 More: [commitments](reference/task-yaml.md#commitments), and [How it is graded](your-own-agent.md#how-it-is-graded).
 
 ## Grader

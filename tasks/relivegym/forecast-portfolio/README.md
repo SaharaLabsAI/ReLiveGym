@@ -45,18 +45,16 @@ scored record is the desk's ledger, which the agent cannot edit. The task declar
 
 ## Data
 
-| artifact | used by | size | source | status |
-|---|---|---|---|---|
-| `relivegym-newswire-ccnews-v3` | `newswire` | 33,656,916,906 bytes, 34 files | a full-text index of 8,491,302 English articles from Common Crawl's CC-NEWS, crawled 2026-03-01 to 2026-07-07 | `public` (`SaharaAI-ML/rgym-news-ccnews`) |
-| `relivegym-polymarket-2026h1-v3` | `forecasts` | 74,137,555 bytes, 2 files | one SQLite store of 1,126 markets from Polymarket's public API, with their text, dates and resolutions | `public` (`SaharaAI-ML/rgym-polymarket`) |
-| `relivegym-forecast-truth-v3` | the grader | 349,693 bytes, 38 files | our labels over Polymarket data: the 60 questions' scoring fields and the hourly prices of the 35 scored ones | `public` (`SaharaAI-ML/rgym-polymarket`) |
+| artifact | used by | source | status |
+|---|---|---|---|
+| `relivegym-newswire-ccnews-v3` | `newswire` | a full-text index of 8,491,302 English articles from Common Crawl's CC-NEWS, crawled 2026-03-01 to 2026-07-07 | `public` (`SaharaAI-ML/rgym-news-ccnews`) |
+| `relivegym-polymarket-2026h1-v3` | `forecasts` | one SQLite store of 1,126 markets from Polymarket's public API, with their text, dates and resolutions | `public` (`SaharaAI-ML/rgym-polymarket`) |
+| `relivegym-forecast-truth-v3` | the grader | our labels over Polymarket data: the 60 questions' scoring fields and the hourly prices of the 35 scored ones | `public` (`SaharaAI-ML/rgym-polymarket`) |
 
-A run fetches all three from Hugging Face, about 33.7 GB, after it asks (the truth when the run is graded); every file
-is hashed against its manifest. The news index is one artifact, fetched whole even for the two-day quick start, and once
-for all three news tasks. None of the three has a recipe in this release: when the copy cannot be fetched, the run is
-refused with the reason. A copy you hold yourself is put in place with `rgym debug data link NAME DIR`, or with the host
-variable of each entry (`RGYM_DATA_NEWSWIRE_INDEX`, `RGYM_DATA_FORECASTS_POLYMARKET`, `RGYM_DATA_GRADER_FORECAST`); rgym
-checks it against the committed manifest ([Data](../../../docs/data.md#where-data-lives)).
+A run fetches all three from Hugging Face after it asks (the truth when the run is graded), and checks every file against
+its manifest. The news index is about 34 GB; it is fetched once and serves all three news tasks. There is no recipe to
+build these artifacts: if the download fails, the run stops and says why. To use a copy you already have, put it in place
+with `rgym debug data link NAME DIR` ([Data](../../../docs/data.md#where-data-lives)).
 
 ## Variants
 
@@ -75,37 +73,34 @@ rgym run relivegym/forecast-portfolio --harness codex --model gpt-5.6-luna      
 rgym run relivegym/forecast-portfolio --config codex                            # the 31-day variant mar
 ```
 
-| config | variant | harness, model, effort | budget (total and per day) | run by us |
-|---|---|---|---|---|
-| `quickstart` | quickstart | codex, gpt-5.6-luna, medium | $3 | yes |
-| `codex` | mar | codex, gpt-5.6-luna, medium | $20 | yes |
-| `claude-code` | mar | claude-code, claude-sonnet-5-5, medium | $20 | yes |
-| `opencode` | mar | opencode, openai/gpt-5.6-luna (through OpenRouter), medium | $20 | no |
-| `hermes` | mar | hermes, gpt-5.6-luna, medium | $20 | no |
-| `command` | quickstart | your own program (a template: copy it beside your own `my_agent/`, add `task:`; below) | none | no |
-
-`tests/configs/timeprobe.yaml` is the configuration of the task's stack test: two days under the `command`
-harness with nothing scheduled, and no model.
+| config | variant | harness, model, effort | budget (total and per day) |
+|---|---|---|---|
+| `quickstart` | quickstart | codex, gpt-5.6-luna, medium | $3 |
+| `codex` | mar | codex, gpt-5.6-luna, medium | $20 |
+| `claude-code` | mar | claude-code, claude-sonnet-5-5, medium | $20 |
+| `opencode` | mar | opencode, openai/gpt-5.6-luna (through OpenRouter), medium | $20 |
+| `hermes` | mar | hermes, gpt-5.6-luna, medium | $20 |
+| `command` | quickstart | your own program (a template, below) | none |
 
 Every config runs under `instant-model-call`: the run's clock stands still while a model call is in flight, so
 the model's latency does not use up the window. Each run starts the agent once at the window start with the
 message in `wakes/start.md`; after that the agent arranges its own runs (cron, waits inside a run, or a program
 left running), as its instruction explains.
 
-## What a run cost us
+The `opencode` and `hermes` configs are starting points: they have not been tested on this task. The instruction
+teaches scheduling with crontab lines, and Hermes has a scheduler of its own, so a Hermes run may need an instruction
+that says so, like the one of [popularity prediction](../popularity-prediction/instructions/hermes.md).
 
-These are measurements of our own runs, made before this release with a development version of rgym. Model spend is
-what the gate metered at the providers' list prices. Wall time is from the run's start to its window's end. "Not
-recorded" means that we ran the config and our notes hold no figure for it.
+To run a program of your own, copy `configs/command.yaml` into a folder of yours, put your program in `my_agent/` beside
+it, add `task: relivegym/forecast-portfolio`, and run `rgym run ./<your copy>.yaml`. [Your own
+agent](../../../docs/your-own-agent.md) walks through it.
 
-| config | runs | model spend | wall time |
-|---|---|---|---|
-| `quickstart` | 1 | not recorded | not recorded |
-| `codex` | 3 | $15.68, $14.76 and $14.93; none ran out of budget | not recorded |
-| `claude-code` | 3 | $18.78, $20.00 and $20.00; the second and third ran out of budget, on 03-29 and 03-23 of the window | not recorded |
-| `opencode`, `hermes`, `command` | 0 | not run | not run |
+## Cost and time
 
-Our one `quickstart` run of this task was made during an outage of our model access, so no figure is given for it.
+The 31 days of `mar` cost about $15 with `gpt-5.6-luna`, and close to the whole $20 budget with Claude Sonnet 5.5. The
+two-day `quickstart` stops at $3.
+
+Your own figures will differ with the model, the effort and how the agent arranges its work.
 
 ## Known limits
 
@@ -118,13 +113,3 @@ Our one `quickstart` run of this task was made during an outage of our model acc
   known only afterwards, so it goes below zero whenever the forecasts do worse than that base rate.
 - **No bound on one agent run.** The first run's limit is the whole window, and nothing bounds the wall time of a
   run the agent starts itself.
-- **Data you must build.** Until the licence review is done, a run needs the three artifacts above built
-  locally.
-- **`hermes` reads the default instruction.** Its last section teaches scheduling with crontab lines. The two tasks
-  we ran Hermes on (breakout news detection, popularity prediction) have an instruction of their own that points
-  Hermes to its own scheduler; this task has none, and this pairing has not been run.
-- **The `opencode`, `hermes` and `command` configs have not been run** on this task. `command` is a template: it names
-  a folder, `./my_agent`, which is read beside the config. Copy the config into a folder of your own, make `my_agent/`
-  there with your program's files, add `task: relivegym/forecast-portfolio`, and run `rgym run ./<your copy>.yaml`
-  ([Your own agent](../../../docs/your-own-agent.md)). In a checkout, `configs/my_agent/` beside the shipped config
-  works too.

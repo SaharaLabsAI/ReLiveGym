@@ -27,7 +27,7 @@ from the same recipes. An image carries the licence files of what it contains: /
 the components named here, /usr/share/doc/<package>/copyright for each Debian package, and the .dist-info folder of
 each Python package.
 
-Codex (github.com/openai/codex), tag rust-v0.160.0, in the codex image (rgym-agent-codex) and in the image it is
+Codex (github.com/openai/codex), tag rust-v0.180.0, in the codex image (rgym-agent-codex) and in the image it is
 compiled in (rgym-codex-glibc), which holds the same binaries
     Built from its unmodified source. Apache License, Version 2.0, with Codex's own NOTICE file. The binaries link
     the Rust crates of Codex's lock file, and its code-mode host links V8 through the rusty_v8 archive Codex

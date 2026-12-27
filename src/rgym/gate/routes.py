@@ -118,7 +118,7 @@ class Route:
     profile_resp_headers: frozenset[str] = frozenset()    # lower case (Codex: x-codex-turn-state)
     service_tiers: frozenset[str] = frozenset({"auto", "default"})
     unpriced: str = "refuse"                  # "refuse" | "allow"
-    prices: Mapping[str, Mapping[str, float]] = field(default_factory=dict)   # model -> USD per 10^6 tokens
+    prices: Mapping[str, Mapping[str, Any]] = field(default_factory=dict)   # model -> USD per 10^6 tokens
 
     @property
     def is_llm(self) -> bool:
@@ -355,20 +355,51 @@ _ENV = {"name", "target", "ip", "claims", "default", "sources", "server_header",
 _LIMIT_KEYS = set(Limits.__dataclass_fields__)
 
 
-def _price_table(raw: Any, where: str, errs: list[str]) -> dict[str, dict[str, float]]:
-    out: dict[str, dict[str, float]] = {}
+def price_row_error(row: Any, api: str | None) -> str | None:
+    """Why a model's price row is not one of a route of ``api`` (None: either kind), or None when it is.
+
+        input, cached_input, output       US dollars per 10^6 tokens, always
+        cache_write_5m, cache_write_1h    an anthropic route's, both required there
+        cache_write                       an openai route's, optional: input tokens written to the prompt cache
+        long_context                      an openai route's, optional: {above, input, cached_input, output} and
+                                          cache_write when the row has one: the prices of a request with more than
+                                          `above` input tokens"""
+    def numbers(m: Mapping) -> bool:
+        return all(isinstance(v, (int, float)) and not isinstance(v, bool) and v >= 0 for v in m.values())
+
+    if not isinstance(row, Mapping):
+        return f"must be a mapping with {', '.join(_PRICE_KEYS)}"
+    flat = {k: v for k, v in row.items() if k != "long_context"}
+    base = set(_PRICE_KEYS)
+    kinds = {"anthropic": [base | set(_CACHE_WRITE_KEYS)], "openai": [base, base | {"cache_write"}]}
+    if set(flat) not in (kinds[api] if api is not None else [base, *kinds["anthropic"], *kinds["openai"]]):
+        need = _PRICE_KEYS + (_CACHE_WRITE_KEYS if api == "anthropic" else ())
+        return (f"must have exactly the keys {', '.join(need)}"
+                + ("" if api == "anthropic" else " (and, optional, cache_write, long_context)"))
+    if not numbers(flat):
+        return "prices must be non-negative numbers"
+    if "long_context" in row:
+        long = row["long_context"]
+        if api == "anthropic" or "cache_write_5m" in flat:
+            return "long_context is a price of an openai route"
+        if not isinstance(long, Mapping) or set(long) != set(flat) | {"above"} or not numbers(long):
+            return f"long_context must have exactly the keys above, {', '.join(flat)}, non-negative numbers"
+    return None
+
+
+def _price_table(raw: Any, where: str, errs: list[str]) -> dict[str, dict[str, Any]]:
+    out: dict[str, dict[str, Any]] = {}
     if raw is None:
         return out
     if not isinstance(raw, dict):
         errs.append(f"{where}: must be a mapping")
         return out
     for slug, row in raw.items():
-        if not isinstance(row, dict) or not set(_PRICE_KEYS) <= set(row) <= set(_PRICE_KEYS + _CACHE_WRITE_KEYS) \
-                or not all(isinstance(v, (int, float)) and not isinstance(v, bool) and v >= 0 for v in row.values()):
-            errs.append(f"{where}.{slug}: needs non-negative numbers input, cached_input, output (and, on an "
-                        "anthropic route, cache_write_5m, cache_write_1h)")
+        if (bad := price_row_error(row, None)) is not None:
+            errs.append(f"{where}.{slug}: {bad}")
             continue
-        out[str(slug)] = {k: float(row[k]) for k in _PRICE_KEYS + _CACHE_WRITE_KEYS if k in row}
+        out[str(slug)] = {k: ({n: float(x) for n, x in v.items()} if isinstance(v, Mapping) else float(v))
+                          for k, v in row.items()}
     return out
 
 
@@ -618,6 +649,8 @@ def load_config(src: str | os.PathLike | Mapping[str, Any], env: Mapping[str, st
                 errs.append(f"{w}.prices.{slug}: an anthropic route's prices need cache_write_5m and cache_write_1h")
             elif api != "anthropic" and writes:
                 errs.append(f"{w}.prices.{slug}: {writes[0]} is a price of an anthropic route")
+            elif api == "anthropic" and "long_context" in row:
+                errs.append(f"{w}.prices.{slug}: long_context is a price of an openai route")
         paths: dict[str, str] = {}
         for pk in ("target_path", "strip_prefix"):
             p = r.get(pk, "")

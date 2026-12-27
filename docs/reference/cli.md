@@ -1,6 +1,6 @@
 # The command line
 
-This page lists every `rgym` command of release 0.1.1 with its arguments, flags, output and exit codes. If you have
+This page lists every `rgym` command with its arguments, flags, output and exit codes. If you have
 not run rgym before, read the [quick start](../quickstart.md) first: it shows `rgym bash` and `rgym run` in use.
 
 | command | what it does |
@@ -23,17 +23,13 @@ not run rgym before, read the [quick start](../quickstart.md) first: it shows `r
 | `rgym data status`, `fetch`, `build`, `verify`, `pack`, `push` | manage [data artifacts](../data.md) |
 | `rgym debug …` | commands for people working on the framework |
 
-`rgym new` is not in this release. `rgym env test` is not in this release. Nor is a command that runs a probe task
-with a harness and then its check: [the probes](../tasks.md#the-probes) say how each probe is run.
+[The probes](../tasks.md#the-probes) are run by their configs, not by a command of their own.
 
 ## Conventions
 
-**Status of this page.** A unit test checks that the commands and flags on this page are those the 0.1.1 parser
-takes, and the other way round. Most commands were run on two Linux machines, amd64 and arm64, on 2026-12-06, with a
-development version just before release 0.1.0; the output shown under a command is illustrative unless it says
-otherwise.
+The output shown under a command is illustrative unless it says otherwise.
 
-**Images.** rgym 0.1.1 builds every image it uses on your machine and pulls none. `rgym run`, `rgym bash` and
+**Images.** rgym builds the images it uses on your machine; the compiled Codex is the one it downloads. `rgym run`, `rgym bash` and
 `rgym fork` list the images a run lacks among the things it needs, and build them after the question: the core
 image, the agent base image, a task's layer, an environment's image and a grader. A missing harness image refuses
 the run with the command that builds it (`rgym build --harness NAME`). `rgym doctor` looks for the core image and
@@ -555,10 +551,10 @@ Checks your machine and prints one line per check on standard output: `ok`, `war
 Keys are named, never shown: a line says whether the variable is set and where (the shell, `.env`, or
 `RGYM_UPSTREAM_<NAME>`), not its value.
 
-**Images and versions.** A release has a plain version, `0.1.1`, and its images are published under the same version:
-`ghcr.io/saharalabsai/rgym-core:0.1.1`. For an install of a release, `rgym doctor` looks for the core and agent base
+**Images and versions.** A release has a plain version, `0.1.2`, and its images are published under the same version:
+`ghcr.io/saharalabsai/rgym-core:0.1.2`. For an install of a release, `rgym doctor` looks for the core and agent base
 images on your machine and then asks the registry (`docker manifest inspect`) whether they are published for your
-architecture. An install between releases can have a development version, such as `0.1.2.dev0`:
+architecture. An install between releases can have a development version, such as `0.1.3.dev0`:
 no images are published for it, and `rgym doctor` says that it builds them locally. When the core image is on your
 machine, the throw-away container below also reads the rgym version installed in it; one that differs from the
 command's is a `warn` with the command that rebuilds it, `rgym build --only core`.
@@ -587,9 +583,9 @@ warn  ANTHROPIC_API_KEY is not set (a run on anthropic needs it)
 ok    OPENAI_API_KEY is set
 warn  OPENROUTER_API_KEY is not set (a run on openrouter needs it)
 ok    the hf extra is not needed: no data registry here names a Hugging Face remote
-warn  core image rgym-core:dev is not on this machine, and ghcr.io/saharalabsai/rgym-core:0.1.1 is not published: rgym build builds it here, as does the question before a run
-warn  agent base image rgym-agent-base:dev is not on this machine, and ghcr.io/saharalabsai/rgym-agent-base:0.1.1 is not published: rgym build builds it here, as does the question before a run
-warn  codex image rgym-agent-codex:dev is not on this machine: rgym build --harness codex (compiled from source: about 20 to 50 minutes)
+warn  core image rgym-core:dev is not on this machine, and ghcr.io/saharalabsai/rgym-core:0.1.2 is not published: rgym build builds it here, as does the question before a run
+warn  agent base image rgym-agent-base:dev is not on this machine, and ghcr.io/saharalabsai/rgym-agent-base:0.1.2 is not published: rgym build builds it here, as does the question before a run
+warn  codex image rgym-agent-codex:dev is not on this machine: rgym build --harness codex
 warn  opencode image rgym-agent-opencode:dev is not on this machine: rgym build --harness opencode
 warn  claude-code image rgym-agent-claude-code:dev is not on this machine: rgym build --harness claude-code
 warn  hermes image rgym-agent-hermes:dev is not on this machine: rgym build --harness hermes
@@ -600,7 +596,7 @@ The shape of each line and the list of checks are fixed; the wording of each fac
 ## rgym build
 
 ```text
-rgym build [--harness NAME]… [--task T]… [--only KEY]…
+rgym build [--harness NAME[@VERSION]]… [--task T]… [--only KEY]…
 ```
 
 Builds images on your machine. Each flag may be given more than once. With no option it builds the core image and
@@ -609,7 +605,7 @@ the agent base image. It prints one tag per line on standard output; local tags 
 
 | flag | builds |
 |---|---|
-| `--harness NAME` | the image of a built-in harness. `--harness codex` needs `rgym-codex-glibc:0.160.0`, the image Codex is compiled in, which `docker build -f images/agent/codex.Dockerfile -t rgym-codex-glibc:0.160.0 .`, run in rgym's own folder, makes (about 19 minutes on 16 amd64 vCPUs and 33 minutes on 16 arm64 vCPUs, [Harnesses](../harnesses.md#codex)); `rgym build` prints that command and the folder when the image is missing, and you run it, then `rgym build --harness codex` again |
+| `--harness NAME[@VERSION]` | the image of a built-in harness. `--harness codex` first downloads the compiled Codex, `ghcr.io/saharalabsai/rgym-codex-glibc:0.180.0`, when it is not on your machine; if the download fails, the command prints how to compile it instead ([Harnesses](../harnesses.md#codex)). `--harness codex@VERSION` installs another version of Codex, compiled on your machine when it is not published ([Another version of Codex](../harnesses.md#another-version-of-codex)); no other harness takes a version |
 | `--task T` | the task's environment images, its layer for each harness named with `--harness` (`--harness command`: its layer on the agent base), and its grader. Without `--harness`, the layers for the harnesses its shipped configs name. An environment's image is built this way, with a task that uses it: there is no flag for one environment |
 | `--only KEY` | one image by key: `core`, `agent-base` or `agent-<harness>` (`agent-codex`, `agent-claude-code`, …). A harness image starts from the agent base image, so `--only agent-<harness>` needs `rgym-agent-base:dev` on your machine and builds on the one already there: after you change the base, rebuild it first (`rgym build --only agent-base`) |
 
@@ -663,7 +659,7 @@ relivegym/price-check   rgym   2 days   data: to build
   | `to build` | an artifact is missing, has no published copy, and has a recipe: `rgym data build NAME`. `to build (needs SEC_USER_AGENT)` names a variable the recipe needs that is not set; a run is refused until it is |
   | `a local build` | a [local build](../data.md#local-builds) stands for an artifact |
   | `missing` | an entry needs a folder of your own, or a folder holds files that are not the artifact's |
-  | `not available` | an artifact has neither a published copy nor a recipe in this release, or its recipe cannot run here for another reason |
+  | `not available` | an artifact has neither a published copy nor a recipe, or its recipe cannot run here for another reason |
 
   `<size> to fetch`, `to build` and `a local build` can stand together, separated by commas.
 - **The run** is the one `rgym run TASK` would make: the task's default config when it has one, with that config's
@@ -704,8 +700,10 @@ Like every name on the command line, `NAME` of `rgym tasks show` and `rgym envs 
   `defaults`, `configs` (each with `problem`: `null`, or why the config does not load), `grader`, `data` (the rows
   of `rgym data status TASK --json`) and `data_of` (the variant and the config those rows are of). For an environment: `name`, `origin`, `version`, `dir`, `image`, `spec` (the
   `env.yaml` as loaded) and `data`. For a harness: `name`, `origin`, `summary`, `providers`, `features`,
-  `instruction_file`, `run_command`, `resume_command`, `image`, `wakes`, `image_here` (`true`, `false`, or `null`
-  when Docker was not asked) and, when it is `null`, `image_not_checked`.
+  `instruction_file`, `run_command`, `resume_command`, `image`, `version` (the version rgym is tested with, for a
+  harness you can build at another one, else `null`), `wakes`, `image_here` (`true`, `false`, or `null` when Docker
+  was not asked), `image_version` (the version in the image on your machine) and, when `image_here` is `null`,
+  `image_not_checked`.
 
 A name that is not found exits with code 2, and names the ones that are close:
 
@@ -837,14 +835,14 @@ the messages about the `schema` line, are in [file formats](formats.md#messages)
 | two providers of a task share a host | `<file>: world.models: openai and mock both answer api.openai.com` |
 | a layer changes a preset's address | `<file>: world.providers.openai.target: a layer cannot change where the openai preset forwards; give the provider a name of its own, or use stands_in_for` |
 | a key is not set | `OPENAI_API_KEY is not set (provider openai). Export it, or put it in .env in this folder` |
-| a harness image is missing | `image rgym-agent-codex is not on this machine: rgym build --harness codex (Codex is compiled from source: about 20 to 50 minutes)` |
+| a harness image is missing | `image rgym-agent-codex is not on this machine: rgym build --harness codex` |
 | an image the run builds fails to build (exit 1) | ``<tag>: `docker build …` exited <code>``, after Docker's own output, then `the data is in place; the run was not started. The images built so far are kept: fix what the build says, then run the same command again` |
 | a missing image that a run does not build: an `agent.image` of your own, a service's image from a registry (exit 1) | `the run was not started: a run builds rgym's images and a task's, and pulls none: put each other image in place as its row says, then run again` |
 | a fork whose parent's image is gone (exit 1) | `image rgym-agent-base:dev: the id sha256:<12 hex> that the parent ran on is not in the local image store; a fork runs on its parent's image only` |
 | a date without a time | `<file>: variants.s001.window.end: write a time with an offset, such as "2026-03-01T00:00:00Z" (an end is exclusive)`; for a start, the same without the bracket |
 | an answer of `n` at the prompt before a run | `rgym: nothing was fetched or built; the run was not started` |
 | data or images missing, input not a terminal, no `--yes` | `rgym: the run needs data or images (listed above); run again with --yes: rgym run … --yes` |
-| data with no route in this release | `not available: <the entry's availability sentence>` |
+| data with no route | `not available: <the entry's availability sentence>` |
 | the SEC data is to be built and `SEC_USER_AGENT` is not set | `rgym: the SEC asks every client for a name and a contact address: set SEC_USER_AGENT="<your name> <your address>" and run again` |
 | a fetch from Hugging Face without its client | `<name>: fetching from Hugging Face needs the huggingface_hub package (1.2 or later): pip install "huggingface_hub>=1.2"` |
 | an exchange refuses the candle build | `rgym: www.okx.com refused this machine (HTTP 451, restricted location)`, then `rgym: the price check needs candles of all three exchanges, so its data cannot be built from here; the Data page of the rgym documentation (docs/data.md in the repository) lists the hosts the recipe calls` |

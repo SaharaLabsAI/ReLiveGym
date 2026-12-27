@@ -403,6 +403,11 @@ def test_placeholder_amounts():
     assert manifest.price_text({"input": 1, "cached_input": 0.1, "output": 5, "cache_write_5m": 1.25,
                                 "cache_write_1h": 2}) == ("input $1.00, cached input $0.10, output $5.00 per million "
                                                           "tokens, cache writes $1.25 (5-minute) / $2.00 (1-hour)")
+    assert manifest.price_text({"input": 2, "cached_input": 0.1, "output": 10, "cache_write": 2.5, "long_context": {
+        "above": 272000, "input": 4, "cached_input": 0.2, "output": 15, "cache_write": 5}}) == (
+        "input $2.00, cached input $0.10, output $10.00 per million tokens, cache writes $2.50; for a request of more "
+        "than 272,000 input tokens, input $4.00, cached input $0.20, output $15.00 per million tokens, cache writes "
+        "$5.00")
     assert (manifest._usd(20, whole=True), manifest._usd(20.5, whole=True), manifest._usd(0.075)) == (
         "$20", "$20.50", "$0.075")
 

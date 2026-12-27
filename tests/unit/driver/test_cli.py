@@ -234,8 +234,7 @@ def test_a_run_lists_what_it_lacks_and_is_refused_where_it_cannot_ask(example, c
     assert cli.main([*example.runs, "run", "relivegym/price-check", *CODEX]) == 1
     refusal = capsys.readouterr().err
     assert HIDES in refusal.splitlines()
-    assert _unhidden(refusal) == ("rgym: image rgym-agent-codex is not on this machine: rgym build --harness codex "
-                                  "(Codex is compiled from source: about 20 to 50 minutes)")
+    assert _unhidden(refusal) == ("rgym: image rgym-agent-codex is not on this machine: rgym build --harness codex")
     cli._parser().parse_args(["build", "--harness", "codex"])
     assert example.started == [] and not (example.root / "runs").exists()
 
@@ -566,6 +565,7 @@ def test_the_listings_and_the_cards_of_a_task_an_environment_and_a_harness(examp
     code, out, err = _out(capsys, "harnesses", "show", "codex")
     assert code == 0 and "openai (api.openai.com)" in out and "/workspace/AGENTS.md" in out
     assert "rgym-agent-codex:dev: not on this machine; `rgym build --harness codex` builds it" in out
+    assert f"tested with {images.tested_version('codex')}; `rgym build --harness codex@VERSION` installs another" in out
     monkeypatch.setattr(episode, "docker_problem", lambda: episode.NO_DOCKER)
     card = json.loads(_out(capsys, "harnesses", "show", "command", "--json")[1])
     assert (card["image"], card["image_here"], card["providers"]) == ("rgym-agent-base:dev", None, None)

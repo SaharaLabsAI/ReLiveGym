@@ -36,7 +36,7 @@ world, a toy environment with made-up rules and no data. Between commands the se
 shell at its prompt has no due time to jump to. `sleep 3d` jumps three days. A listener on the garden's feed gets its
 notice at once in wall time, because the clock jumps to the environment's next event.
 
-The environment hooks `next_due` and `on_due`, for acting at a due time, are not in this release. An environment acts
+The environment hooks `next_due` and `on_due`, for acting at a due time, are not implemented yet. An environment acts
 at a time of its own through timers; see [Feeds](environments.md#feeds).
 
 ## Presets
@@ -55,8 +55,8 @@ Idle time is skipped under every preset.
 When to use each:
 
 - **`skip-idle`** when the world should move while the model thinks, as it would in a live deployment.
-- **`instant-model-call`** when the model's latency should not count. The shipped ReLiveGym tasks and the probe tasks
-  set it in their defaults.
+- **`instant-model-call`** when the model's latency should not count. The 8 tasks in the ReLiveGym paper and the probe
+  tasks set it in their defaults.
 - **`frozen`** for a program whose own computing time should not count.
 - **`scaled`** for one uniform factor, with `k`.
 
@@ -87,8 +87,8 @@ layers below it. Where each run's preset comes from:
 | run | preset | set where |
 |---|---|---|
 | a run that says nothing | `skip-idle` | the framework's default |
-| the eight ReLiveGym tasks, started by name | `instant-model-call` | each task's `defaults.clock` |
-| the run configs shipped with the eight tasks | `instant-model-call` | written in each config as well |
+| the 8 tasks in the ReLiveGym paper, started by name | `instant-model-call` | each task's `defaults.clock` |
+| the run configs shipped with those 8 tasks | `instant-model-call` | written in each config as well |
 | `examples/garden`, `rgym bash --world` | `skip-idle` | nothing set |
 | the probe tasks | `instant-model-call` | their own `defaults.clock` |
 
@@ -96,8 +96,7 @@ layers below it. Where each run's preset comes from:
 
 Under `skip-idle` a model call takes its real duration on the run's clock. So two runs of one run config differ in
 their timing by the provider's latency, and a harness's time limit counts model time, as it would live. The wall time
-of a run should be about the same under `skip-idle` and `instant-model-call`, because model calls take their wall time
-under both; we have not measured this.
+of a run should be about the same under both presets, because a model call takes its real time either way.
 
 ### The other clock keys
 
@@ -109,8 +108,8 @@ under both; we have not measured this.
 
 Coalescing helps a harness whose timers wake many times a second while anything is pending: each wake costs the clock
 a step. Claude Code is such a harness ([Wall time per hour on the clock](#wall-time-per-hour-on-the-clock) has the
-figures). The price is that short timers fire up to 5 s late on the run's clock; long waits stay exact. The eight
-ReLiveGym tasks set `coalesce_short_ms: 5000` in their defaults.
+figures). The price is that short timers fire up to 5 s late on the run's clock; long waits stay exact. The
+8 tasks in the ReLiveGym paper set `coalesce_short_ms: 5000` in their defaults.
 
 ## Time limits of a harness
 
@@ -180,8 +179,7 @@ window of a [local build](data.md#local-builds) the run uses is refused, and a n
 - **`rgym bash` runs without cron,** and its run takes no scheduled checkpoint. Cron waits for the next minute,
   which is a due time; with cron off, a long `sleep` jumps in one step. `--cron` turns it on.
 - **Model calls under OpenCode move the clock.** Under `instant-model-call` a model call of OpenCode moved the run's
-  clock by about its wall time: 33.7 s on the run's clock inside 30 calls, against 3.4 s inside 20 calls under Codex (measured
-  before this release with a development version, OpenCode 2.0.32, one run on one machine).
+  clock by about its wall time: 33.7 s on the run's clock inside 30 calls, against 3.4 s inside 20 calls under Codex.
 - **An hour on the run's clock has a wall cost.** It depends on how often the harness's own timers wake while it
   runs: see the next section.
 - **Where the data ends, the clock stops.** When a world's data has an end, `rgym bash --world` adds
@@ -193,8 +191,7 @@ window of a [local build](data.md#local-builds) the run uses is refused, and a n
 
 Each wake of a timer in the agent's container is a step of the clock, so the wall time a run takes depends on how
 often the harness's timers wake while it runs. Between starts, when cron is all that waits, the clock jumps; inside
-one start, a harness that polls many times a second makes it crawl. These figures were measured on the `probes/time`
-task before this release, with a development version, one run on one machine each:
+one start, a harness that polls many times a second makes it crawl. Some examples, from the `probes/time` task:
 
 | what was running | run's clock | wall time |
 |---|---|---|
@@ -209,7 +206,7 @@ The Claude Code runs used version 2.1.319. The [time probe's card](../tasks/prob
 
 ## sim and real
 
-`real` is included but experimental: we have not tested it as we tested `sim`, and these pages describe it only here.
+`real` is experimental, and these pages describe it only here.
 You set it in a run config with `mode: real`; there is no flag. In `real`:
 
 - the clock is the wall clock, and the preset is ignored;

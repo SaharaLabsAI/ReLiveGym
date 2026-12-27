@@ -33,7 +33,10 @@ def test_running_process_is_polled_until_it_exits(conversation, tool_output):
     assert _args(poll1) == {"session_id": 7, "chars": "", "yield_time_ms": 300000}
 
     conv.answer(poll1, tool_output(300.0, running=7))
-    poll2, _ = mockllm.decide(conv.body(), SCRIPT, "rgym-mock")
+    body = conv.body()                                       # Codex 0.180.0 adds a note after a running command's output
+    body["input"] = [*body["input"], {"type": "message", "role": "developer", "content": [
+        {"type": "input_text", "text": "<command_sessions>running 7</command_sessions>"}]}]
+    poll2, _ = mockllm.decide(body, SCRIPT, "rgym-mock")
     assert poll2["call_id"] == "poll-2"                      # call ids stay unique within a session
     assert mockllm.decide(conv.body(), SCRIPT, "rgym-mock")[0] == poll2     # a retry gets the same answer
 
@@ -132,7 +135,7 @@ async def test_other_requests(serve, tmp_path, conversation):
     c = await serve(mockllm.make_app(SCRIPT, state_dir=tmp_path))
     r = await c.get("/v1/responses", headers={"Upgrade": "websocket", "Connection": "Upgrade"})
     assert r.status == 426 and await r.json() == {"error": {"message": "use HTTP"}}
-    r = await c.get("/api/codex/models?client_version=0.160.0")
+    r = await c.get("/api/codex/models?client_version=0.180.0")
     assert r.status == 200 and await r.json() == {"models": []}
     r = await c.get("/health")
     assert r.status == 200 and await r.json() == {"ok": True}
@@ -185,7 +188,7 @@ def test_leaf_tool_types_look_inside_namespaces(conversation):
 
 
 def test_tool_types_include_the_tools_declared_in_an_input_item():
-    # Codex 0.160.0 with a catalog (code-mode) slug: no top-level `tools`, one `additional_tools` item
+    # Codex 0.180.0 with a catalog (code-mode) slug: no top-level `tools`, one `additional_tools` item
     item = {"type": "additional_tools", "role": "developer", "tools": [
         {"type": "namespace", "name": "functions", "tools": [{"type": "custom", "name": "exec"},
                                                              {"type": "function", "name": "wait"}]}]}

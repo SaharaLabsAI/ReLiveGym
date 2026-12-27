@@ -1,18 +1,21 @@
 #!/bin/sh
-# pincheck.sh <dir> — build-time pin checks of the `codex` target.
+# pincheck.sh <dir> <version> — build-time pin checks of the `codex` target.
 #
-# <dir> holds feature_keys.txt and requirements.toml (default: this script's
-# directory). Fails the build unless
-#   1. `codex --version` prints 0.160.0,
+# <dir> holds feature_keys.txt and requirements.toml, <version> is the Codex the
+# image was built for. Fails the build unless
+#   1. `codex --version` prints <version>,
 #   2. `ldd /usr/local/bin/codex` lists libc.so.6 (a glibc-dynamic binary),
-#   3. every key of feature_keys.txt appears in `codex features list`.
+#   3. every key of feature_keys.txt appears in `codex features list`. For another
+#      version than TESTED, the one rgym is tested with, a key that is gone is a
+#      WARN line instead: Codex drops a switch when a feature is removed or settled.
 # Then installs /etc/codex/requirements.toml when the binary knows
 # `allowed_web_search_modes`, and writes the outcome of every step to
 # /etc/codex/PINCHECK.
 set -u
-DIR="${1:-$(dirname "$0")}"
+DIR="${1:?usage: pincheck.sh <dir> <version>}"
+WANT="${2:?usage: pincheck.sh <dir> <version>}"
+TESTED=0.180.0
 CODEX=/usr/local/bin/codex
-WANT=0.160.0
 OUT=/etc/codex/PINCHECK
 fail=0
 
@@ -49,6 +52,8 @@ while IFS= read -r key || [ -n "$key" ]; do
     [ -n "$key" ] || continue
     if printf '%s\n' "$features" | awk '{print $1}' | grep -qx -- "$key"; then
         note "feature $key: ok"
+    elif [ "$WANT" != "$TESTED" ]; then
+        note "feature $key: WARN (this Codex has no such switch; rgym turns it off in $TESTED)"
     else
         note "feature $key: FAIL (not in 'codex features list'; remove it from feature_keys.txt and requirements.toml)"
         fail=1

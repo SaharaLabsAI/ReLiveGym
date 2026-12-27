@@ -1,12 +1,12 @@
-# How to cite rgym: please cite the ReLiveGym paper.
+# How to cite ReLiveGym: please cite the ReLiveGym paper.
 cff-version: 1.2.0
-message: "If you use rgym in your work, please cite the ReLiveGym paper."
-title: "rgym"
+message: "If you use ReLiveGym in your work, please cite the ReLiveGym paper."
+title: "ReLiveGym"
 authors:
   - name: "Sahara AI"
-version: 0.1.1
+version: 0.1.2
 license: Apache-2.0
-date-released: "2026-12-25"
+date-released: "2026-12-26"
 repository-code: "https://github.com/SaharaLabsAI/ReLiveGym"
 preferred-citation:
   type: article

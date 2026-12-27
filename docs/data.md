@@ -4,14 +4,6 @@ This page explains where the data of a task comes from, how it gets onto your ma
 which terms its sources are. Read the [quick start](quickstart.md) first; the words used here are defined in
 [concepts](concepts.md).
 
-Status: `rgym debug data link`, `rgym data verify` and `rgym data status` were run on two Linux machines, amd64 and
-arm64, on 2026-12-06, with a development version just before release 0.1.0: `rgym data verify` hashed thirteen
-artifacts of the tasks, the 1.2 GB Reddit store among them, in under a minute on each machine. A fetch from Hugging
-Face and the recipes' `rgym data build` were not run there. On 2026-12-16 every published artifact was fetched from
-Hugging Face with no token, through `rgym data fetch` and the `hf` extra: the 33.7 GB news index on an arm64 Linux
-machine in AWS, the eight others on an arm64 Mac. The sizes, request counts and times given for the recipes are
-estimates, counted from page sizes and row counts, except the one measurement the [Tasks](tasks.md#data) page names.
-
 ## What a data artifact is
 
 A task's [environments](concepts.md#environment) answer from recorded data, and its
@@ -53,7 +45,7 @@ There are two ways to get an artifact onto your machine.
 
 Both routes exist because some sources do not allow a copy of their data to be published: for those, the only way to
 the data is to build it yourself from the source. A recipe is also how a later window of a task can be made once its
-environment declares the longer time range; this release ships no such window.
+environment declares the longer time range; no shipped variant has such a window.
 
 **A run fetches a published copy by default, and builds what has none.** An artifact that has both a published copy
 and a recipe is fetched. When its published copy cannot be fetched (Hugging Face cannot be reached, refuses access,
@@ -107,16 +99,16 @@ registered copies.
   If the build was removed from your machine, the run can no longer be graded or continued on it, and the command says
   so.
 
-## The recipes in this release
+## The recipes
 
-This release has four recipes. The news index, the Polymarket store and the three truth sets made from them
-(forecast portfolio, resolution detection and breakout news) have no recipe in this release.
+There are four recipes. The news index, the Polymarket store and the three truth sets made from them (forecast
+portfolio, resolution detection and breakout news) have none: they are fetched.
 
 | recipe | builds | builds a part of the time range |
 |---|---|---|
 | SEC filings | the EDGAR snapshot and the filing-tracking truth | no: a snapshot of the SEC's data on the day you build |
 | exchange candles | the three exchanges' candles of price-check; the incident traces, from rgym's own generator with no network; the price-check truth | yes |
-| Binance candles | the Binance candles of broker-ops and the broker-ops truth, when the build's window reaches the broker's two weeks, 2026-04-01 to 2026-04-15 (a build for a run that ends inside them goes on to 2026-04-15). It asks Binance alone. Built over the whole time range on 2026-12-16, both came out as the registered artifacts, byte for byte | yes |
+| Binance candles | the Binance candles of broker-ops and the broker-ops truth, when the build's window reaches the broker's two weeks, 2026-04-01 to 2026-04-15 (a build for a run that ends inside them goes on to 2026-04-15). It asks Binance alone | yes |
 | Reddit | the Reddit store, and the popularity-prediction and daily-digest truths | yes |
 
 The recipes are the scripts under `worlds/relivegym/<environment>/build/` that the registry entries name; the
@@ -166,8 +158,8 @@ Each registry entry has a status, which says which route applies.
 
 Two kinds of entry have no route:
 
-- **An artifact that cannot be had in this release.** rgym's own registry has none in 0.1.1; the registry of a
-  content package may. The entry carries one sentence that says so, and a run that needs it and does not find it on
+- **An artifact that cannot be had.** rgym's own registry has none; the registry of a content package may. The entry
+  carries one sentence that says so, and a run that needs it and does not find it on
   your machine is refused with that sentence, whatever `--yes` says:
 
   ```text
@@ -247,7 +239,7 @@ layout:
 - Which days of which streams a run needs is not in the registry: the environment's
   [`fetch` block](reference/env-yaml.md#fetch) says it. An artifact with no layout is given whole.
 
-No artifact of this release has a layout.
+No artifact that ships has a layout.
 
 ## Where data lives
 
@@ -368,7 +360,7 @@ bundle:
   no good, the fetch stops and says that the published bundle is faulty.
 - Only a Hugging Face remote is read this way: a `file://` remote holds every file at its manifest path.
 
-No artifact of this release is published in bundles.
+No artifact that ships is published in bundles.
 
 - **Fetching from Hugging Face needs the `huggingface_hub` package,** version 1.2 or later. It is optional: the quick
   start makes no Hugging Face call. Install rgym with its `hf` extra to have it from the start:
@@ -495,8 +487,8 @@ prints `rgym: stopped; run the same command again to resume` and exits 130.
 
 ## Sources and licences
 
-The table lists the data artifacts of the ReLiveGym tasks: six that environments mount and eight truth sets. Task
-names are shortened to their last part: price-check is `relivegym/price-check`.
+The table lists the data artifacts of the 8 tasks in the ReLiveGym paper: six that environments mount and eight truth
+sets. Task names are shortened to their last part: price-check is `relivegym/price-check`.
 
 | artifact | used by | size | source | status |
 |---|---|---|---|---|
@@ -516,9 +508,9 @@ names are shortened to their last part: price-check is `relivegym/price-check`.
 | `relivegym-bnpm-truth-v2` | grader of breakout-news | 175 KB | labels over Polymarket prices and CC-NEWS articles | `public`, no recipe |
 | `relivegym-newswire-ccnews-v3` | `relivegym/newswire` of breakout-news, forecast-portfolio and resolution-detection | 33.7 GB, 34 files | a full-text index of 8.49 million English articles from Common Crawl's CC-NEWS, crawled 2026-03-01 to 2026-07-07 | `public`, no recipe |
 
-Five of the eight tasks have every artifact published: breakout-news, forecast-portfolio, resolution-detection,
-filing-tracking and broker-ops. Price-check and the two Reddit tasks are built on your machine from their sources.
-What one run of each task needs is on [Tasks](tasks.md#data).
+Five of the 8 tasks in the ReLiveGym paper have every artifact published: breakout-news, forecast-portfolio,
+resolution-detection, filing-tracking and broker-ops. Price-check and the two Reddit tasks are built on your machine
+from their sources. What one run of each task needs is on [Tasks](tasks.md#data).
 
 - The truth sets derive from the same sources as the data the environments mount. The breakout-news labels also
   rest on article attributions that a model made in hindsight, in the paper's pipeline.
@@ -528,7 +520,7 @@ What one run of each task needs is on [Tasks](tasks.md#data).
 
 ## What this page does not cover
 
-Fetching an artifact in part by days, which no artifact of this release uses, is described with the keys that
+Fetching an artifact in part by days, which no artifact that ships uses, is described with the keys that
 declare it: `layout` in [A registry entry](#a-registry-entry), `fetch` in the
 [env.yaml reference](reference/env-yaml.md#fetch), and the switch of a part in the
 [run config reference](reference/run-config.md#environments).
@@ -536,6 +528,6 @@ declare it: `layout` in [A registry entry](#a-registry-entry), `fetch` in the
 ## See also
 
 - [Quick start, example 2](quickstart.md#example-2-a-graded-run): the first run that builds data.
-- [Tasks](tasks.md): the eight tasks and what data each needs.
+- [Tasks](tasks.md): the 8 tasks in the ReLiveGym paper and what data each needs.
 - [env.yaml reference](reference/env-yaml.md#data-entries): the keys of a data entry.
 - [Command-line reference](reference/cli.md#rgym-data): the data commands among the others.

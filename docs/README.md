@@ -1,11 +1,8 @@
-# rgym documentation
+# ReLiveGym documentation
 
-rgym runs an agent that works over days or weeks through its whole time window in a fraction of the wall time. The
-agent runs unchanged in a Docker container whose clock jumps over idle time, against environments that answer with
-their state at that clock's time, and a grader outside the agent's reach scores what it did.
-
-These pages describe release 0.1.1. A page says so where something is experimental, has not been run by us, or is
-not in this release.
+ReLiveGym is a framework for evaluating and training long-lived AI agents. It takes an agent through weeks of work in
+hours, with virtualized time (a clock that skips the waiting) and point-in-time data (services that answer as of that
+clock's time). A grader outside the agent's reach scores what the agent did.
 
 ## Start here
 
@@ -13,8 +10,8 @@ Read these four in order.
 
 | page | what it gives you |
 |---|---|
-| [The front page](../README.md) | What rgym is, how to install it, the two quick-start examples in short, what is in the box, status and limits. |
-| [Quick start](quickstart.md) | Both examples step by step: a shell in a small world, then a graded run of one task with a harness and a model. What each command prints, what it costs, what can go wrong. |
+| [The front page](../README.md) | What ReLiveGym is for, a first example, the 8 tasks in the ReLiveGym paper. |
+| [Quick start](quickstart.md) | Two examples step by step: a shell in a small world, then a graded run of a real agent. |
 | [Concepts](concepts.md) | The words the rest of the documentation uses: run, clock, agent, harness, environment, world, task, variant, commitment, grader, gate, detector, run record. |
 | [Time](time.md) | What moves the clock, the four clock presets and when to use each, and the limits you will meet. |
 
@@ -24,7 +21,7 @@ Pick the one that matches what you want to do.
 
 | you want to | page | what it covers |
 |---|---|---|
-| run the shipped tasks | [Tasks](tasks.md) | The eight ReLiveGym tasks and the probe tasks in one table: what each measures, its data, its status. How to write a task, in short. |
+| run the shipped tasks | [Tasks](tasks.md) | The 8 tasks in the ReLiveGym paper and the probe tasks: what each measures and where its data comes from. How to write a task, in short. |
 | choose a harness | [Harnesses](harnesses.md) | Codex, Claude Code, OpenCode and Hermes: pinned versions, how each is installed, what each supports, and how a schedule starts them. |
 | test your own agent | [Your own agent](your-own-agent.md) | The `command` harness and `rgym bash --task`: what your program must know, a complete run config, how to add packages to the agent image, how the run is graded. |
 | get the data a task needs | [Data](data.md) | Fetch or build: the two routes to every data artifact, local builds, the recipes and the hosts they call, where data lives on your machine, what a first run asks, the data commands, and the licence status of each source. |
@@ -57,10 +54,7 @@ Pick the one that matches what you want to do.
 
 - A line that starts with `$` is typed on your machine. A line that starts with `agent@devbox:/workspace$` is
   typed inside the agent's container.
-- Output shown under a command is illustrative unless the page says it was run: it follows the 0.1.1 command line,
-  and names, times and figures in it differ from run to run. Lines that start `rgym:` go to standard error.
-- "Measured" figures come from runs on two Linux machines on 2026-12-06, with a development version of rgym just
-  before release 0.1.0: Ubuntu 24.04 with Docker Engine 29.10, on an AWS m7i.4xlarge (amd64) and an m7g.4xlarge (arm64),
-  each with 16 vCPUs and 64 GB, unless a page names another run.
+- Names, times and figures in the output shown under a command differ from run to run. Lines that start `rgym:` go to
+  standard error.
 - The examples use one task, `relivegym/price-check`, one harness and model, `codex` with `gpt-5.6-luna`, and one
   run name, `demo-run`. `<model>` stands for a model of your choice.

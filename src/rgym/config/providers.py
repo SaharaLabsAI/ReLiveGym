@@ -56,9 +56,10 @@ from pathlib import Path
 from typing import Any, Iterable, Mapping, NamedTuple
 
 from rgym.driver import dotenv
+from rgym.gate.routes import price_row_error
 from rgym.manifest import (
     CACHE_WRITE_PRICES, CONTAINER_TOOL_TYPES, LLM_APIS, RE_HEADER_VALUE, RE_KEY_ENV, RE_ROUTE_ID, Llm,
-    ManifestError, Route, _at, _Errors, _hosts, _https_target_ok, _is_num, _mapping, _overlap, _read_yaml,
+    ManifestError, Route, _at, _Errors, _hosts, _https_target_ok, _mapping, _overlap, _read_yaml,
     _schema, _service_target_ok, _str, _str_list)
 
 __all__ = ["Provider", "Layer", "resolve", "from_record", "has_key", "user_dir", "packaged"]
@@ -78,6 +79,8 @@ KEY_KEYS = ("env", "scheme")
 KEY_SCHEMES = ("bearer", "x-api-key")           # `Authorization: Bearer <key>`, or `x-api-key: <key>`
 NO_KEY = "none"                                 # `key: none`
 PRICE_KEYS = ("input", "cached_input", "output")
+# every key a price row may have, in the order it is written
+PRICE_ORDER = (*PRICE_KEYS, *CACHE_WRITE_PRICES, "cache_write", "long_context")
 # What a layer may change of a provider that a layer below it has, and what it may not.
 LAYER_KEYS = ("prices", "allow", "tool_types", "service_tiers", "store_bodies", "unpriced", "server_header", "key")
 ADDRESS_KEYS = ("hosts", "target", "api", "base_path", "stands_in_for", "url")
@@ -111,7 +114,7 @@ class Provider:
     server_header: str
     store_bodies: str
     unpriced: str
-    prices: Mapping[str, Mapping[str, float | int]]
+    prices: Mapping[str, Mapping[str, Any]]
     stands_in_for: str | None = None
     url: str | None = None
 
@@ -239,24 +242,20 @@ def _key(v: Any, where: str, e: _Errors, api: str) -> tuple[str | None, str] | N
     return (env, scheme) if env else None
 
 
-def _prices(v: Any, where: str, e: _Errors, api: str) -> dict[str, dict[str, float | int]] | None:
-    """A price table, model -> row. A row has exactly the three prices, and the two cache writes with them on
-    an anthropic provider."""
-    keys = PRICE_KEYS + (CACHE_WRITE_PRICES if api == "anthropic" else ())
+def _prices(v: Any, where: str, e: _Errors, api: str) -> dict[str, dict[str, Any]] | None:
+    """A price table, model -> row (what a row has: rgym.gate.routes.price_row_error)."""
     if not isinstance(v, dict):
-        e.add(where, f"must be a mapping of model -> {{{', '.join(keys)}}}")
+        e.add(where, f"must be a mapping of model -> {{{', '.join(PRICE_KEYS)}}}")
         return None
-    out: dict[str, dict[str, float | int]] = {}
+    out: dict[str, dict[str, Any]] = {}
     for model, row in v.items():
         pw = f"{where}.{model}"
         if not isinstance(model, str) or not model:
             e.add(pw, "a model's name must be a non-empty string")
-        elif not (isinstance(row, dict) and set(row) == set(keys)):
-            e.add(pw, f"must have exactly the keys {', '.join(keys)}")
-        elif not all(_is_num(x) and x >= 0 for x in row.values()):
-            e.add(pw, "prices must be non-negative numbers")
+        elif (bad := price_row_error(row, api)) is not None:
+            e.add(pw, bad)
         else:
-            out[model] = {k: row[k] for k in keys}
+            out[model] = {k: dict(row[k]) if isinstance(row[k], dict) else row[k] for k in PRICE_ORDER if k in row}
     return out
 
 

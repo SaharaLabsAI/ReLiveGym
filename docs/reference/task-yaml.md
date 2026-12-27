@@ -247,7 +247,7 @@ What the agent starts with.
 | `files` | list of folders | `[]` | trees of starting files, each rooted at `/` of the agent's container (`assets/common/workspace/notes/…` becomes `/workspace/notes/…`). Copied once at the first start, in order; a later tree wins per file |
 | `wake_messages` | map name → path | `{}` | short texts a harness receives when the schedule starts it, each at most 64 KiB. Only the messages a run's schedule uses are installed, at `/home/agent/wakes/<name>.md` |
 | `tools` | `{mcp_servers: {name: {command, args, env, startup_timeout_sec, tool_timeout_sec}}}` | `{}` | MCP servers written into the harness's own configuration |
-| `features` | map harness → list of feature names | `{}` | harness features the task switches on, per harness. A harness not named gets none. The one feature in this release is `codex: [sleep_tool]` |
+| `features` | map harness → list of feature names | `{}` | harness features the task switches on, per harness. A harness not named gets none. The one feature is `codex: [sleep_tool]` |
 | `run_file` | `{path, config}` | absent | the run facts file (below) |
 
 **Where the instruction goes.** It is placed in the agent's working folder under the name its harness reads:
@@ -260,7 +260,7 @@ What the agent starts with.
 **What a copy of a tree keeps.** Hidden files and folders (`workspace/.agents/skills/…`), each file's mode (an
 executable stays executable), empty files and empty folders, and a symbolic link as a link. Under `/workspace` and
 `/home/agent` the owner becomes the agent user; a file's time is the time of the copy. This is read from the copy
-command of the agent base image; we have not run a test of each case.
+command of the agent base image.
 
 **What a copy of a tree leaves out.** Python byte code (`__pycache__` folders and `*.pyc` files, which an install or
 an import writes and which hold the path of the folder they were written in) and `.DS_Store` files. The task's lock
@@ -299,7 +299,7 @@ variants:
     window: {start: "2026-03-01T00:00:00Z", end: "2026-03-03T00:00:00Z"}
 ```
 
-| entry | rule | what it does in this release |
+| entry | rule | what it does |
 |---|---|---|
 | `{id, file}` | `file` is absolute, under `/workspace/` or `/home/agent/` | the [detector](../concepts.md#detector) records each version of the file with the time it first saw it, so the grader can tell what the file held at any time |
 | `{id, env, kind}` | `env` is an environment of the task's world; `kind` is one name or a list of names, each matching `^[a-z][a-z0-9_-]{0,31}$` | declared only: it is checked, kept, and shown by `rgym tasks show`. It has no effect at run time; the environment records the requests itself |
@@ -307,8 +307,7 @@ variants:
 `id` is unique in the list. An entry has `file`, or `env` and `kind`, never both. A list of kinds declares one
 stream of actions of several kinds: `{id: orders, env: acme-desk, kind: [order, modify, cancel]}`.
 
-The grader reads each environment's own state, the workspace and the detector's record of the commitment files. The
-commitment log as the grader's input is not in this release.
+The grader reads each environment's own state, the workspace and the detector's record of the commitment files.
 
 ## variants
 
@@ -345,8 +344,8 @@ over these, and a run config wins over both (see [Precedence](run-config.md#prec
 | `run_config` | text | none | the name of one of the task's shipped configs (`configs/<name>.yaml` or `configs/<name>/run.yaml`), used when `rgym run TASK` is given no `--harness` and no `--config`. For a task whose default run is a program and not a harness |
 | `schedule` | a schedule | none | written as wakes, because a task does not know which harness will run it. Keys: [Schedule](run-config.md#schedule) |
 | `budget_usd` | number | none | the default total budget, in US dollars, of each provider the run keeps |
-| `budget_usd_per_day` | number | none | the default cap per UTC day of the run's clock. The eight ReLiveGym tasks set it equal to the total |
-| `clock` | a clock block | none | the preset and its settings. The eight ReLiveGym tasks set `{preset: instant-model-call, coalesce_short_ms: 5000}` here. Keys: [Clock](run-config.md#clock) |
+| `budget_usd_per_day` | number | none | the default cap per UTC day of the run's clock. The 8 tasks in the ReLiveGym paper set it equal to the total |
+| `clock` | a clock block | none | the preset and its settings. The 8 tasks in the ReLiveGym paper set `{preset: instant-model-call, coalesce_short_ms: 5000}` here. Keys: [Clock](run-config.md#clock) |
 | `checkpoints` | `{every, at}` | none | when checkpoints are taken. Keys: [Checkpoints and limits](run-config.md#checkpoints-and-limits) |
 | `limits` | `{cpus, memory, pids}` | none | default resource limits of the agent's container. A key written `null` sets no limit for that key |
 

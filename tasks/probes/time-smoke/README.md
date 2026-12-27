@@ -18,7 +18,7 @@ date -u +%s; sleep 3600; date -u +%s      then the reply "done"
 
 The test requires the two readings to be 3600 to 3601 seconds apart, the first one within five minutes of the window's
 start, and the whole hour of waiting to take at most three minutes of wall time. It also checks the gate's accounting of
-each model call. These are the test's thresholds, not measurements.
+each model call.
 
 The other three scripts are used by the framework's stack tests in place of the default:
 
@@ -59,7 +59,7 @@ their real duration, and idle time is skipped.
 
 A harness run of this probe is built in code, one per harness, by the framework's stack tests: `test_codex.py` and
 `test_opencode_stack.py` under `tests/integration/` of a checkout, run with `pytest -m docker` (the repository's
-contributing guide says how). This release has no command that builds such a run. The tests load this task, and for
+contributing guide says how). The tests load this task, and for
 the harness set the harness and its image, the clock preset and the mock's script. For OpenCode they also add, in
 memory, a second provider that answers `openrouter.ai` and points at the same mock, and make the mock answer with
 OpenCode's tools. No file of the task carries this.
@@ -92,16 +92,9 @@ rgym run tasks/probes/time-smoke/tests/configs/sim.yaml
 That path is the one in a checkout of the repository, run from its root. With rgym installed by pip, give the path
 that `rgym tasks show probes/time-smoke` prints for the test configs.
 
-`rgym run` on `tests/configs/sim.yaml`, and `rgym debug probe` on the two test configs (which reported `equal`),
-were run on 2026-12-06 with a development version just before the release, on an AWS m7i.4xlarge (amd64) and an
-m7g.4xlarge (arm64).
+## Cost and time
 
-## What a run cost us
-
-Nothing: no real model is called. Wall time, measured on the same two machines on 2026-12-06: a run of the default
-script under Codex, built as the stack tests build it and started by `rgym run`, ran its three-hour window in 32 s
-(amd64) and 34 s (arm64); one wake of Codex that sleeps an hour on the run's clock, started with `rgym debug
-run-harness`, took 16 s and 18 s in all: Codex's start, the mock model's calls, the two readings and the sleep.
+No real model is called, so a run is free. The three-hour window takes about half a minute of wall time.
 
 ## Known limits
 

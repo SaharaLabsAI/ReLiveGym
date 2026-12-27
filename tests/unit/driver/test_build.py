@@ -54,11 +54,67 @@ def test_build_runs_spec_commands_in_order(tmp_path):
         images.plan(["no-such-cli"])
 
 
-def test_codex_needs_the_codex_build_image(tmp_path):
+def test_codex_starts_from_the_published_codex_build_image(tmp_path):
     root, calls = _tree(tmp_path), []
-    with pytest.raises(images.BuildError, match="rgym-codex-glibc:0.160.0"):
-        images.build(only=["agent-codex"], root=root, run=_fake_run(calls), exists=lambda tag: False)
-    assert calls == []
+    ref, tag = "ghcr.io/saharalabsai/rgym-codex-glibc:0.180.0", "rgym-codex-glibc:0.180.0"
+    images.build(clis=["codex"], root=root, run=_fake_run(calls), exists=lambda tag: False)
+    argvs = [argv for argv, _ in calls]
+    assert argvs[2:4] == [["docker", "pull", ref], ["docker", "tag", ref, tag]] and "rgym-agent-codex:dev" in argvs[4]
+    # one that is on the machine, compiled here for one, is used as it is
+    calls.clear()
+    images.build(clis=["codex"], root=root, run=_fake_run(calls), exists=lambda t: t == tag)
+    assert not any("pull" in argv for argv, _ in calls)
+    # where the download fails, the command that compiles it is given
+    calls.clear()
+    with pytest.raises(images.BuildError, match="could not be downloaded.*docker build -f images/agent/codex.Dockerfile"):
+        images.build(only=["agent-codex"], root=root, run=_fake_run(calls, rc=1), exists=lambda tag: False)
+    assert [argv for argv, _ in calls] == [["docker", "pull", ref]]
+
+
+def test_another_codex_version_is_downloaded_or_compiled(tmp_path, monkeypatch):
+    """`codex@VERSION`: the published image when there is one, else a compile here; the harness image keeps its tag."""
+    root, tag = _tree(tmp_path), "rgym-codex-glibc:0.199.0"
+    layer = "docker build -f images/agent/Dockerfile --target codex --build-arg CODEX_VERSION=0.199.0 -t rgym-agent-codex:dev ."
+    for absent, first in ((False, f"docker pull ghcr.io/saharalabsai/{tag}"),
+                          (True, "docker build -f images/agent/codex.Dockerfile --build-arg CODEX_VERSION=0.199.0 "
+                                 f"-t {tag} .")):
+        calls = []
+        monkeypatch.setattr(images, "_absent", lambda ref: absent)
+        assert images.build(clis=["codex@0.199.0"], root=root, run=_fake_run(calls), exists=lambda t: False)[-1] == \
+            "rgym-agent-codex:dev"
+        argvs = [" ".join(argv) for argv, _ in calls]
+        assert argvs[2] == first and argvs[-1] == layer
+    assert images.plan(["codex@0.199.0"], ["agent-codex"]) == [images.cli_build("codex", "0.199.0")]
+    for bad, why in (("opencode@2.1.0", "only codex takes a version"), ("codex@latest", "written codex@")):
+        with pytest.raises(images.BuildError, match=why):
+            images.plan([bad])
+    assert images.plan(["codex", f"codex@{images.tested_version('codex')}"]) == images.plan(["codex"])
+    with pytest.raises(images.BuildError, match="two versions"):
+        images.plan(["codex", "codex@0.199.0"])
+
+
+def test_the_image_recipes_build_the_codex_version_rgym_is_tested_with():
+    from pathlib import Path
+    agent = Path(__file__).resolve().parents[3] / "images" / "agent"
+    v = images.tested_version("codex")
+    assert f"\nARG CODEX_VERSION={v}\n" in (agent / "codex.Dockerfile").read_text()
+    assert f"\nARG CODEX_VERSION={v}\n" in (agent / "Dockerfile").read_text()
+    assert f"\nTESTED={v}\n" in (agent / "codex" / "pincheck.sh").read_text()
+
+
+def test_a_layer_made_from_an_earlier_harness_image_is_outdated(tmp_path, monkeypatch):
+    world = _neutral_task(tmp_path)
+    (b,) = images.agent_builds(world, ["codex"])
+    here = {"rgym-agent-codex:dev": ["base", "codex-1"], b.tag: ["base", "codex-1", "layer"]}
+    monkeypatch.setattr(images, "_layers", here.get)
+    assert not images.outdated(b)
+    here["rgym-agent-codex:dev"] = ["base", "codex-2"]              # `rgym build --harness codex@...`
+    assert images.outdated(b)
+    df = world.parent / "agent" / "Dockerfile"                      # a last stage on another image says nothing
+    df.write_text(df.read_text() + "FROM debian\n")
+    assert not images.outdated(b)
+    del here["rgym-agent-codex:dev"]
+    assert not images.outdated(images.agent_builds(_neutral_task(tmp_path / "b"), ["codex"])[0])
 
 
 def test_failures_stop_the_build(tmp_path):

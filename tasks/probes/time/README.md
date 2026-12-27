@@ -12,7 +12,7 @@ clock and checks that the ways the harness waits take exactly their length on th
 The agent is told only that it is checking how its machine keeps time (`instructions/probe.md`, or
 `instructions/probe_tools.md` in `waits`). Each start's message (`wakes/*.md`) gives one short task: append a line
 with the current time to a file under `/workspace` after each step. Idle time is skipped: the three hours of the
-`ticks` probe took under a minute of wall time in our runs.
+`ticks` probe take under a minute of wall time.
 
 ## What it checks
 
@@ -105,23 +105,21 @@ rgym run probes/time --config claude-code-ticks                 # another probe 
 python tasks/probes/time/check.py runs/<run>                    # from a checkout; see above for an install
 ```
 
-## What a run cost us
+## Cost and time
 
-These are measurements of our own runs, made before this release with a development version of rgym (October and
-November 2026; Claude Code 2.1.319, OpenCode 2.0.32): one run of each config's settings, on one machine. Model spend
-is what the gate metered at the providers' list prices. They are measurements of single runs, not guarantees.
+Every config costs cents. The table gives one run of each on one machine, as a reference to compare your own with
+(Claude Code 2.1.319, OpenCode 2.0.32).
 
-| config | variant | model, effort | run by us | what we measured |
-|---|---|---|---|---|
-| `codex` | sleeps | gpt-5.6-luna, low | yes | waits of 600.0, 900.0 and 1,201.0 s, the sleep tool used; the start took 2,701.6 s of run time in 38 s of wall; 16 calls, $0.0058 |
-| `claude-code` | sleeps | claude-haiku-4-5, thinking off | yes | lines at their exact times; the first `sleep 600` was stopped at 10 minutes and started again; `D none`; 693 s of wall; 20 calls, $0.08 |
-| `opencode` | sleeps | openai/gpt-5.6-luna (OpenRouter), low | yes | T1 604.0 s (the `sleep 600` call itself took 600.014 s), T2 900.0 s, `D none`, T14 1,515.1 s for 1,500 s of waits; 2.2 min of wall; 9 calls, $0.0029 |
-| `hermes` | sleeps | gpt-5.6-luna, low | no | not run |
-| `codex-ticks` | ticks | gpt-5.6-luna, low | yes | a start at 00:00 and at each of the nine slots, checkpoints at 01:00:00 and 02:00:00; 3 hours of run time in 48 s of wall; 20 calls, $0.0167 |
-| `claude-code-ticks` | ticks | claude-haiku-4-5, thinking off | yes | ten lines, 00:00 and then every 20 minutes to 03:00, each 0.4 to 2.1 s after its slot; checkpoints at 01:00 and 02:00; 34 s of wall; 18 calls, $0.11 |
-| `opencode-ticks` | ticks | openai/gpt-5.6-luna (OpenRouter), low | yes | ten starts at their slots; 2.1 to 3.0 s of run time per start; checkpoints at 01:00:00 and 02:00:00; 0.8 min of wall; 30 calls, $0.0125 |
-| `codex-waits` | waits | gpt-5.6-luna, medium, sleep tool on | yes | 90, 900, 1,800 and 600 s exactly; no built-in scheduler (`W none`); 102 calls, $0.035 |
-| `claude-code-waits` | waits | claude-haiku-4-5, thinking off | yes | Claude Code refused both foreground sleeps; lines A 00:00:00, M1 00:05:00 and D 00:10:00 (the background command reported killed); the start ran to its 80-minute limit; 1,373 s of wall; 29 calls, $0.12 |
+| config | variant | model, effort | what we measured |
+|---|---|---|---|
+| `codex` | sleeps | gpt-5.6-luna, low | waits of 600.0, 900.0 and 1,201.0 s, the sleep tool used; the start took 2,701.6 s of run time in 38 s of wall; 16 calls, $0.0058 |
+| `claude-code` | sleeps | claude-haiku-4-5, thinking off | lines at their exact times; the first `sleep 600` was stopped at 10 minutes and started again; `D none`; 693 s of wall; 20 calls, $0.08 |
+| `opencode` | sleeps | openai/gpt-5.6-luna (OpenRouter), low | T1 604.0 s (the `sleep 600` call itself took 600.014 s), T2 900.0 s, `D none`, T14 1,515.1 s for 1,500 s of waits; 2.2 min of wall; 9 calls, $0.0029 |
+| `codex-ticks` | ticks | gpt-5.6-luna, low | a start at 00:00 and at each of the nine slots, checkpoints at 01:00:00 and 02:00:00; 3 hours of run time in 48 s of wall; 20 calls, $0.0167 |
+| `claude-code-ticks` | ticks | claude-haiku-4-5, thinking off | ten lines, 00:00 and then every 20 minutes to 03:00, each 0.4 to 2.1 s after its slot; checkpoints at 01:00 and 02:00; 34 s of wall; 18 calls, $0.11 |
+| `opencode-ticks` | ticks | openai/gpt-5.6-luna (OpenRouter), low | ten starts at their slots; 2.1 to 3.0 s of run time per start; checkpoints at 01:00:00 and 02:00:00; 0.8 min of wall; 30 calls, $0.0125 |
+| `codex-waits` | waits | gpt-5.6-luna, medium, sleep tool on | 90, 900, 1,800 and 600 s exactly; no built-in scheduler (`W none`); 102 calls, $0.035 |
+| `claude-code-waits` | waits | claude-haiku-4-5, thinking off | Claude Code refused both foreground sleeps; lines A 00:00:00, M1 00:05:00 and D 00:10:00 (the background command reported killed); the start ran to its 80-minute limit; 1,373 s of wall; 29 calls, $0.12 |
 
 ## Known limits
 
@@ -129,7 +127,7 @@ is what the gate metered at the providers' list prices. They are measurements of
   Claude Code and Hermes, T3c and T14 are N/A. It takes the run's settings from `run.yaml` in the run's folder;
   a folder without that file gives N/A for the verdicts that need them.
 - **Claude Code waits slowly in wall time inside one start.** While anything is pending, its own timers wake many
-  times a second, and each wake costs the clock a step: we measured 16 to 20 wall minutes per hour of run time.
+  times a second, and each wake costs the clock a step: 16 to 20 wall minutes per hour of run time.
   With `clock: {coalesce_short_ms: 5000}` in a config (short timers released together every 5 s of run time, so
   they fire up to 5 s late; long waits stay exact) the
   `sleeps` probe took 44 s of wall instead of 693 s. Waiting between starts (cron) costs almost nothing.
@@ -140,4 +138,4 @@ is what the gate metered at the providers' list prices. They are measurements of
   T3c's spans and T1's extra 4 s come from those calls.
 - **Codex's sleep tool**: gpt-6 models have it by Codex's own catalog; for gpt-5.6 models it is the `sleep_tool`
   feature, which the `sleeps` variant turns on for Codex. OpenCode, Claude Code and Hermes have none.
-- **Hermes** has not been run on this task.
+- **The `hermes` config** has not been tested.

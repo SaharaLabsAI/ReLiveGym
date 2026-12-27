@@ -6,7 +6,7 @@ the names it answers for, what it does in each mode, its data, and the code that
 [Writing an environment](../writing-an-environment.md) for a worked example from declaration to tests.
 
 An environment is a folder that holds `env.yaml`, its code, and optionally a `Dockerfile` and data manifests. The
-smallest real declaration in this release is the utility environment `code`, which refuses every request in `sim`
+smallest real declaration is the utility environment `code`, which refuses every request in `sim`
 and forwards to the real hosts in `real` mode:
 
 ```yaml
@@ -105,7 +105,7 @@ data:
   - {name: index, mount: /data/index, artifact: relivegym-newswire-ccnews-v3}
 config: {results_per_page: 10, rate_limit: null}
 feeds: []                                  # [{path, summary}]: its WebSocket endpoints, for documentation
-model: null                                # must be absent or null in this release
+model: null                                # must be absent or null
 ```
 
 ## Keys
@@ -167,7 +167,7 @@ lists the ones it may use. A label is valid only in some modes:
 | `model:` with a value | `<file>: model: is not supported in this version of rgym (a model route for environments comes in a later release); remove the key or set it to null` |
 | `writes.policy: record` or `overlay` | `<file>: writes.policy: record is not built (refuse or forward)` |
 
-A model route for environments is not in this release. An environment that needs a model calls it as any other
+Environments have no model route. An environment that needs a model calls it as any other
 server would, through `sources` and `credentials`.
 
 **Advanced keys.** No shipped environment uses them.
@@ -327,7 +327,7 @@ feeds:
 
 The list is declared, checked for shape (`path` starts with `/`, no duplicate path) and shown by `rgym envs show`.
 It has no effect at run time: a feed is the WebSocket endpoint the environment's code already serves, and the list
-is not compared with the code. The feed helper is not in this release. How a feed works under the run's clock is in
+is not compared with the code. There is no feed helper yet. How a feed works under the run's clock is in
 [Feeds](../environments.md#feeds).
 
 ## entry

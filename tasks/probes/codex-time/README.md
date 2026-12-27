@@ -47,11 +47,10 @@ None. The task fetches nothing and mounts nothing.
 
 The probe starts the run with nothing scheduled and gives Codex its prompt itself, so it does not run through
 `rgym run`: its driver, `run.py` beside this file, runs it from the root of a checkout of the repository (below).
-This release has no `rgym` command that runs a probe.
 
-| config | harness, model | variant, budget | run by us |
-|---|---|---|---|
-| `codex` | Codex, gpt-5.6-luna | `default`, $1 | no |
+| config | harness, model | variant, budget |
+|---|---|---|
+| `codex` | Codex, gpt-5.6-luna | `default`, $1 |
 
 The config states the run the probe builds: Codex, no schedule, no cron service in the agent's container, the
 `instant-model-call` clock and a budget of $1. `rgym run probes/codex-time --config codex` starts the world with this
@@ -72,12 +71,9 @@ export OPENAI_API_KEY=<your key>
 .venv/bin/python tasks/probes/codex-time/run.py --minutes 5 --model gpt-5.6-luna
 ```
 
-We have not run it with this release.
+## Cost
 
-## What a run cost us
-
-Every run makes paid OpenAI calls, and the gate stops at the budget ($1). The config has not been run by us, and our
-notes hold no figure for an earlier run of this probe, so none is given here.
+Every run makes paid OpenAI calls, and the gate stops at the budget ($1).
 
 ## Known limits
 

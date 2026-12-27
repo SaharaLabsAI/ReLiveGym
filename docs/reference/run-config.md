@@ -107,19 +107,16 @@ budgets: {openai: {budget_usd: 3, budget_usd_per_day: 3}}
 `codex.yaml`, `claude-code.yaml`, `opencode.yaml` and `hermes.yaml` are the same file with the two-week variant
 `s001` and the values of this table; every one sets effort `medium`.
 
-| config | `agent.harness` | `agent.model` | `variant` | `budgets` | run by us |
-|---|---|---|---|---|---|
-| `quickstart` | `codex` | `gpt-5.6-luna` | `quickstart` | `openai`: $3, $3 a day | yes |
-| `codex` | `codex` | `gpt-5.6-luna` | `s001` | `openai`: $20, $20 a day | yes |
-| `claude-code` | `claude-code` | `claude-sonnet-5-5` | `s001` | `anthropic`: $20, $20 a day | yes |
-| `opencode` | `opencode` | `openai/gpt-5.6-luna` | `s001` | `openrouter`: $20, $20 a day | no |
-| `hermes` | `hermes` | `gpt-5.6-luna` | `s001` | `openai`: $20, $20 a day | no |
-| `command` | `command` | none | `quickstart` | none: the task's default, $3 | the template only |
+| config | `agent.harness` | `agent.model` | `variant` | `budgets` |
+|---|---|---|---|---|
+| `quickstart` | `codex` | `gpt-5.6-luna` | `quickstart` | `openai`: $3, $3 a day |
+| `codex` | `codex` | `gpt-5.6-luna` | `s001` | `openai`: $20, $20 a day |
+| `claude-code` | `claude-code` | `claude-sonnet-5-5` | `s001` | `anthropic`: $20, $20 a day |
+| `opencode` | `opencode` | `openai/gpt-5.6-luna` | `s001` | `openrouter`: $20, $20 a day |
+| `hermes` | `hermes` | `gpt-5.6-luna` | `s001` | `openai`: $20, $20 a day |
+| `command` | `command` | none | `quickstart` | none: the task's default, $3 |
 
-The runs marked `yes` were made before this release with a development version. The `command` template was run by
-the copy route below on 2026-12-06, with a program that only prints a line and with the sketch of
-[Your own agent](../your-own-agent.md). The [task card](../../tasks/relivegym/price-check/README.md) has what they
-cost and the known limits of each pairing.
+The [task card](../../tasks/relivegym/price-check/README.md) says what a run costs and which pairings are tested.
 
 `command.yaml` is a template for a program of your own:
 
@@ -191,8 +188,6 @@ run under a built-in harness that names no model keeps only the providers that h
 | `run_command`, `resume_command` | text | none | `command` only: what `{{run}}` and `{{resume}}` become in the instruction ([Placeholders](task-yaml.md#placeholders)) |
 | `schedule` | mapping, or `null` | the variant's or the task's default | [Schedule](#schedule). A schedule here replaces the default whole; the two are not merged. `null`: nothing is started and no crontab is installed |
 | `assets` | mapping | `{}` | [Assets](#assets) |
-
-We have not run a first-run wake or a start command with `cron: false`.
 
 A feature the harness does not have is refused: `<file>: agent.features: harness hermes has no feature sleep_tool (it
 has none)`, where `<file>` is the run config's path.
@@ -473,9 +468,9 @@ in [Budgets](providers.md#budgets), on the providers page.
 | `coalesce_short_ms` | 0 to 60000 | `0` | a jump to a short wait lands this many milliseconds past it. The shipped ReLiveGym configs set `5000` |
 | `at_end` | `end` or `pause` | `end` | at the window's end: end the run, or hold it for `rgym continue` |
 
-The eight ReLiveGym tasks set `instant-model-call` in their defaults, so a run of one by name uses it. The flag
-`--preset skip-idle|instant-model-call|frozen` on `rgym run` replaces the preset; `scaled` needs `k` and is set in a
-run config.
+The 8 tasks in the ReLiveGym paper set `instant-model-call` in their defaults, so a run of one by name uses it. The
+flag `--preset skip-idle|instant-model-call|frozen` on `rgym run` replaces the preset; `scaled` needs `k` and is set
+in a run config.
 
 ## Checkpoints and limits
 

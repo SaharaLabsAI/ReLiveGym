@@ -53,19 +53,18 @@ of its own that points it to Hermes's scheduler.
 
 ## Data
 
-| artifact | used by | size | source | status |
-|---|---|---|---|---|
-| `relivegym-newswire-ccnews-v3` | `newswire` | 33,656,916,906 bytes, 34 files | a full-text index of 8,491,302 English articles from Common Crawl's CC-NEWS, crawled 2026-03-01 to 2026-07-07 | `public` (`SaharaAI-ML/rgym-news-ccnews`) |
-| `relivegym-polymarket-2026h1-v3` | `markets` | 74,137,555 bytes, 2 files | one SQLite store of 1,126 markets from Polymarket's public API, with minute prices for the 350 markets of this task's sample (2026-02-01 to 2026-07-24) | `public` (`SaharaAI-ML/rgym-polymarket`) |
-| `relivegym-bnpm-truth-v2` | the grader | 174,900 bytes, 4 files | the paper's labels over Polymarket prices and CC-NEWS: the labelled breakouts, their attributed articles and the 24 roster markets | `public` (`SaharaAI-ML/rgym-polymarket`) |
+| artifact | used by | source | status |
+|---|---|---|---|
+| `relivegym-newswire-ccnews-v3` | `newswire` | a full-text index of 8,491,302 English articles from Common Crawl's CC-NEWS, crawled 2026-03-01 to 2026-07-07 | `public` (`SaharaAI-ML/rgym-news-ccnews`) |
+| `relivegym-polymarket-2026h1-v3` | `markets` | one SQLite store of 1,126 markets from Polymarket's public API, with minute prices for the 350 markets of this task's sample (2026-02-01 to 2026-07-24) | `public` (`SaharaAI-ML/rgym-polymarket`) |
+| `relivegym-bnpm-truth-v2` | the grader | the paper's labels over Polymarket prices and CC-NEWS: the labelled breakouts, their attributed articles and the 24 roster markets | `public` (`SaharaAI-ML/rgym-polymarket`) |
 
-A run fetches all three from Hugging Face, about 33.7 GB, after it asks (the truth when the run is graded); every file
-is hashed against its manifest. The news index is one artifact, fetched whole even for the two-day quick start, and once
-for all three news tasks. None of the three has a recipe in this release: when the copy cannot be fetched, the run is
-refused with the reason. A copy you hold yourself is put in place with `rgym debug data link NAME DIR`, or with the host
-variable of each entry (`RGYM_DATA_NEWSWIRE_INDEX`, `RGYM_DATA_MARKETS_POLYMARKET`, `RGYM_DATA_GRADER_BNPM_TRUTH`); rgym
-checks it against the committed manifest ([Data](../../../docs/data.md#where-data-lives)). The labels are derived data:
-the article attributions were made in hindsight by a model in the paper's pipeline.
+A run fetches all three from Hugging Face after it asks (the truth when the run is graded), and checks every file against
+its manifest. The news index is about 34 GB; it is fetched once and serves all three news tasks. There is no recipe to
+build these artifacts: if the download fails, the run stops and says why. To use a copy you already have, put it in place
+with `rgym debug data link NAME DIR` ([Data](../../../docs/data.md#where-data-lives)).
+
+The labels are derived data: a model in the paper's pipeline attributed the articles in hindsight.
 
 ## Variants
 
@@ -95,34 +94,29 @@ rgym run relivegym/breakout-news --config codex --variant w13
 Shipped configs (`configs/`), each with the clock preset `instant-model-call`, under which a model call takes
 almost no time on the run's clock:
 
-| config | harness, model, effort | variant, budget | run by us |
-|---|---|---|---|
-| `quickstart` | Codex, gpt-5.6-luna, medium | `quickstart`, $3 | yes |
-| `codex` | Codex, gpt-5.6-luna, medium | `w10`, $20 | yes |
-| `claude-code` | Claude Code, claude-sonnet-5-5, medium | `w10`, $20 | yes |
-| `hermes` | Hermes, gpt-5.6-luna, medium | `w10`, $20 | yes |
-| `opencode` | OpenCode, openai/gpt-5.6-luna through OpenRouter, medium | `w10`, $20 | no |
-| `command` | your own program (a template: copy it beside your own `my_agent/`, add `task:`; below) | `quickstart` | no |
+| config | harness, model, effort | variant, budget |
+|---|---|---|
+| `quickstart` | Codex, gpt-5.6-luna, medium | `quickstart`, $3 |
+| `codex` | Codex, gpt-5.6-luna, medium | `w10`, $20 |
+| `claude-code` | Claude Code, claude-sonnet-5-5, medium | `w10`, $20 |
+| `hermes` | Hermes, gpt-5.6-luna, medium | `w10`, $20 |
+| `opencode` | OpenCode, openai/gpt-5.6-luna through OpenRouter, medium | `w10`, $20 |
+| `command` | your own program (a template, below) | `quickstart` |
 
-`tests/configs/timeprobe.yaml` starts no agent. The task's stack test uses it to check the world and the clock
-with scripted cron lines.
+The `opencode` config is a starting point: it has not been tested on this task.
 
-## What a run cost us
+To run a program of your own, copy `configs/command.yaml` into a folder of yours, put your program in `my_agent/` beside
+it, add `task: relivegym/breakout-news`, and run `rgym run ./<your copy>.yaml`. [Your own
+agent](../../../docs/your-own-agent.md) walks through it.
 
-These are measurements of our own runs, made before this release with a development version of rgym. Model spend is
-what the gate metered at the providers' list prices. Wall time is from the run's start to its window's end. "Not
-recorded" means that we ran the config and our notes hold no figure for it.
+## Cost and time
 
-| config | runs | model spend | wall time |
-|---|---|---|---|
-| `quickstart` | 1 | $2.21 of its $3 | 60 min |
-| `codex` | 9: three on each of `w10`, `w13` and `w17` | each spent its whole $20 before its window ended, 11.1 to 12.0 days into the 27 | not recorded |
-| `claude-code` | 9: three on each of `w10`, `w13` and `w17` | each spent its whole $20 before its window ended, 6.5 to 11.6 days in | not recorded |
-| `hermes` | 3, on `w10` | each spent its whole $20 before its window ended, 11.4 to 13.4 days in | 15.7, 17.5 and 17.7 h, each on one 2-vCPU cloud machine (m7g.large) |
-| `opencode`, `command` | 0 | not run | not run |
+The two-day `quickstart` with `gpt-5.6-luna` costs about $2 and takes about an hour. The four-week variants are limited
+by their budget: eight agents share $20, and with the models in the shipped configs the budget is spent 7 to 13 days into
+the window. After that, model calls are refused and no new alert can be filed. For a full four weeks, give the run a
+larger budget.
 
-At $20 a four-week run is therefore budget-bound with these models: after the budget is spent, model calls are
-refused, no agent can file an alert, and the run continues to its end.
+Your own figures will differ with the model, the effort and how the agent arranges its work.
 
 ## Known limits
 
@@ -130,12 +124,8 @@ refused, no agent can file an alert, and the run continues to its end.
   monitoring window of the w10 roster (to 2026-03-28) and does not mention the run's end. A two-day run grades
   only the breakouts that start inside its window.
 - **A model call that hangs is not cut short by the run's clock.** A wake's time limit counts the run's clock,
-  and under `instant-model-call` that clock barely moves during a model call. Hermes runs on this task met model
-  calls that streamed for 900 seconds before the upstream service closed them.
+  and under `instant-model-call` that clock barely moves during a model call. A stalled call can
+  hold a run for 15 minutes of real time before the provider closes it.
 - **The software in the agent's image is dated after the run's dates.** The task layer adds Debian's
   python3-requests, python3-pandas, python3-numpy and jq, because nothing can be installed during a simulated
   run.
-- **The `opencode` and `command` configs have not been run** on this task. `command` is a template: it names a folder,
-  `./my_agent`, which is read beside the config. Copy the config into a folder of your own, make `my_agent/` there
-  with your program's files, add `task: relivegym/breakout-news`, and run `rgym run ./<your copy>.yaml` ([Your own
-  agent](../../../docs/your-own-agent.md)). In a checkout, `configs/my_agent/` beside the shipped config works too.

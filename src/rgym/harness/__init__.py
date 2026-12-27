@@ -21,6 +21,11 @@ The contract (tests/unit/profiles/test_contract.py checks every name for each ha
     IMAGE, TARGET       str         the CLI image (`rgym build --harness NAME`) and its images/agent/Dockerfile target
     BUILD_NEEDS         tuple[str]  images the CLI image is built from that `rgym build` does not make
     BUILD_HINTS         dict        need -> the command that builds it
+    VERSION             str         optional: the CLI release rgym is tested with, of a harness whose image can be built
+                                    at another one (`rgym build --harness NAME@VERSION`; `codex`)
+    release(version)                with VERSION: what the image is built from at a release: `.needs`, the image in
+                                    BUILD_NEEDS' place; `.published`, where rgym publishes it; `.compile`, the
+                                    command that makes it; `.build_args` of the CLI image's own build
     TASK_IMAGE_SUFFIX   str         `-<NAME>`: a task layer of this CLI is rgym-agent-<task><suffix>:dev
     TOOL_TYPES, RESP_HEADERS        gate contributions to every model route
     RECORD_PATHS        tuple       (artifact directory, container directory) pairs `collect` copies;

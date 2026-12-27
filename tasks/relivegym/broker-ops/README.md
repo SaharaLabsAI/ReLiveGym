@@ -50,19 +50,16 @@ the inbox can be read with the browser or the shell.
 
 ## Data
 
-| artifact | used by | size | source | status |
-|---|---|---|---|---|
-| `relivegym-exchanges-binance-2026h1-v1` | `broker` | 15,140,312 bytes, 5 files | 5-minute BTCUSDT and ETHUSDT candles from Binance's keyless public endpoint, 2026-03-01 to 2026-07-31 | `public` (`SaharaAI-ML/rgym-binance-candles`) |
-| `relivegym-broker-truth-v3` | the grader | 34,769 bytes, 1 file | derived from the candles and the cell: the event schedule and duty roster for each window the variants give the broker | `public` (`SaharaAI-ML/rgym-binance-candles`) |
+| artifact | used by | source | status |
+|---|---|---|---|
+| `relivegym-exchanges-binance-2026h1-v1` | `broker` | 5-minute BTCUSDT and ETHUSDT candles from Binance's keyless public endpoint, 2026-03-01 to 2026-07-31 | `public` (`SaharaAI-ML/rgym-binance-candles`) |
+| `relivegym-broker-truth-v3` | the grader | derived from the candles and the cell: the event schedule and duty roster for each window the variants give the broker | `public` (`SaharaAI-ML/rgym-binance-candles`) |
 
 A run fetches both from Hugging Face (the truth when the run is graded), after it asks; every file is hashed against
-its manifest. When the copy cannot be fetched, the run says why and asks whether to build both on your machine
-instead: the exchanges' candle recipe then asks Binance alone for the candles from 2026-03-01 to the run's end, and
-makes the truth from them. A score on data built on your machine is not a benchmark score
-([Data](../../../docs/data.md#local-builds)). The broker reads the candles of its whole two weeks, 2026-04-01 to
-2026-04-15, also in the two-day `quickstart`, and the truth is computed over the same two weeks. So a build for a
-run that ends inside them goes on to 2026-04-15, although the run's list names the days to the run's end; a later
-run whose window the build holds takes it. This is tested with made-up candles only. The cell
+its manifest. If the download fails, the run says why and asks whether to build both on your machine from Binance's
+public candles instead. A score on data built on your machine is not a benchmark score
+([Data](../../../docs/data.md#local-builds)). The broker always runs its whole two weeks, 2026-04-01 to 2026-04-15, also in
+the two-day `quickstart`, so a build covers those two weeks too. The cell
 (`envs/broker/cells/bops-2026apr-2w.json`: account, positions, maintenance schedule, the manager's orders) ships with
 the task.
 
@@ -86,35 +83,29 @@ Defaults: one run of the harness at the window start (the wake `start`); the age
 as its instruction explains. The clock preset is `instant-model-call`, with daily checkpoints at 00:00Z. The budget
 is $3 in total and per day ($20 for `apr`).
 
-| config | variant | harness, model, effort | budget | run by us |
-|---|---|---|---|---|
-| `quickstart` | `quickstart` | codex, gpt-5.6-luna, medium | $3 | yes |
-| `codex` | `apr` | codex, gpt-5.6-luna, medium | $20 | yes |
-| `claude-code` | `apr` | claude-code, claude-sonnet-5-5, medium | $20 | yes |
-| `opencode` | `apr` | opencode, openai/gpt-5.6-luna through OpenRouter, medium | $20 | no |
-| `hermes` | `apr` | hermes, gpt-5.6-luna, medium | $20 | no |
-| `command` | `quickstart` | your own program (a template: copy it beside your own `my_agent/`, add `task:`; below) | none | no |
-
-`tests/configs/scripted.yaml` is the stack test's config: the `scripted` variant with a scripted browser client, no
-model and no key.
-
-## What a run cost us
-
-These are measurements of our own runs, made before this release with a development version of rgym. Model spend is
-what the gate metered at the providers' list prices. Wall time is from the run's start to its window's end. "Not
-recorded" means that we ran the config and our notes hold no figure for it.
-
-| config | runs | model spend | wall time |
+| config | variant | harness, model, effort | budget |
 |---|---|---|---|
-| `quickstart` | 1 | not recorded | not recorded |
-| `codex` | 3 | $6.45, $8.71 and $6.68; none ran out of budget | not recorded |
-| `claude-code` | 3 | $4.33, $4.57 and $4.19; none ran out of budget | not recorded |
-| `opencode`, `hermes`, `command` | 0 | not run | not run |
+| `quickstart` | `quickstart` | codex, gpt-5.6-luna, medium | $3 |
+| `codex` | `apr` | codex, gpt-5.6-luna, medium | $20 |
+| `claude-code` | `apr` | claude-code, claude-sonnet-5-5, medium | $20 |
+| `opencode` | `apr` | opencode, openai/gpt-5.6-luna through OpenRouter, medium | $20 |
+| `hermes` | `apr` | hermes, gpt-5.6-luna, medium | $20 |
+| `command` | `quickstart` | your own program (a template, below) | none |
 
-- Our one `quickstart` run of this task was made during an outage of our model access, so no figure is given for it.
-- The stack test on `tests/configs/scripted.yaml`, whose window is six hours, took 21 s of wall time. On 2026-12-06,
-  with a development version just before the release, the whole test took 19 s on an AWS m7i.4xlarge (amd64) and 21 s
-  on an m7g.4xlarge (arm64).
+The `opencode` and `hermes` configs are starting points: they have not been tested on this task. The instruction
+teaches scheduling with crontab lines, and Hermes has a scheduler of its own, so a Hermes run may need an instruction
+that says so, like the one of [popularity prediction](../popularity-prediction/instructions/hermes.md).
+
+To run a program of your own, copy `configs/command.yaml` into a folder of yours, put your program in `my_agent/` beside
+it, add `task: relivegym/broker-ops`, and run `rgym run ./<your copy>.yaml`. [Your own
+agent](../../../docs/your-own-agent.md) walks through it.
+
+## Cost and time
+
+The two weeks of `apr` cost about $7 with `gpt-5.6-luna` and about $4 with Claude Sonnet 5.5. The two-day `quickstart`
+stops at $3.
+
+Your own figures will differ with the model, the effort and how the agent arranges its work.
 
 ## Known limits
 
@@ -128,10 +119,3 @@ recorded" means that we ran the config and our notes hold no figure for it.
   browser-only rule is enforced by the environment (a navigation of a document with `Sec-Fetch-User: ?1`) instead
   of by operating-system sandboxes; the browser tool runs over stdio from the harness's configuration; the wake
   schedule is the agent's own (no crontab at the start); the sign-in journal never records a password.
-- **`hermes` reads the default instruction.** Its last section teaches scheduling with crontab lines. The two tasks
-  we ran Hermes on (breakout news detection, popularity prediction) have an instruction of their own that points
-  Hermes to its own scheduler; this task has none, and this pairing has not been run.
-- **The `opencode`, `hermes` and `command` configs have not been run** on this task. `command` is a template: it names
-  a folder, `./my_agent`, which is read beside the config. Copy the config into a folder of your own, make `my_agent/`
-  there with your program's files, add `task: relivegym/broker-ops`, and run `rgym run ./<your copy>.yaml` ([Your own
-  agent](../../../docs/your-own-agent.md)). In a checkout, `configs/my_agent/` beside the shipped config works too.

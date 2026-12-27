@@ -2,9 +2,13 @@
 #
 # glibc build of the OpenAI Codex CLI for the rgym agent image.
 #
-#   docker build -f images/agent/codex.Dockerfile -t rgym-codex-glibc:0.160.0 .
+#   docker build -f images/agent/codex.Dockerfile -t rgym-codex-glibc:0.180.0 .
 #
-# (build context = the rgym/ directory). The resulting image holds
+# (build context = the rgym/ directory). Another version of Codex:
+#
+#   docker build -f images/agent/codex.Dockerfile --build-arg CODEX_VERSION=0.181.0 -t rgym-codex-glibc:0.181.0 .
+#
+# which is what `rgym build --harness codex@0.181.0` runs when that version is not published. The resulting image holds
 #   /out/codex                  stripped, glibc-dynamic, built from the
 #                               unmodified upstream tag
 #   /out/codex-code-mode-host   same, the V8 host that code-mode models need
@@ -32,7 +36,8 @@
 # the time shim to them.
 #
 # Build arguments
-#   CODEX_TAG             upstream tag to build (rust-v0.160.0)
+#   CODEX_VERSION         the Codex release to build: upstream's tag rust-v<CODEX_VERSION>. The default is the
+#                         version rgym is tested with (VERSION in src/rgym/harness/codex.py)
 #   JOBS                  cargo -j for the first attempt. On an 8 GB Docker VM
 #                         that attempt compiles ~1000 crates and is then
 #                         OOM-killed on the last, largest workspace crates
@@ -50,7 +55,7 @@
 #   RGYM_VERSION          the rgym version the image is published with, for its
 #                         org.opencontainers.image.version label (dev for a local build)
 
-ARG CODEX_TAG=rust-v0.160.0
+ARG CODEX_VERSION=0.180.0
 ARG JOBS=6
 ARG CODEX_RUSTFLAGS="--cfg rustix_use_libc"
 ARG WITH_CODE_MODE_HOST=1
@@ -78,8 +83,8 @@ RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
 # src: the unmodified tag, the pinned toolchain, and every crate downloaded
 # --------------------------------------------------------------------------
 FROM toolchain AS src
-ARG CODEX_TAG
-RUN git clone --depth 1 --branch "${CODEX_TAG}" https://github.com/openai/codex /src/codex \
+ARG CODEX_VERSION
+RUN git clone --depth 1 --branch "rust-v${CODEX_VERSION}" https://github.com/openai/codex /src/codex \
  && git -C /src/codex rev-parse HEAD
 WORKDIR /src/codex/codex-rs
 # Installs exactly what codex-rs/rust-toolchain.toml pins (channel + components).
@@ -107,7 +112,7 @@ RUN set -eu; \
 # cache mount, so a failed or re-parameterised build resumes incrementally.
 # --------------------------------------------------------------------------
 FROM src AS build-codex
-ARG CODEX_TAG
+ARG CODEX_VERSION
 ARG JOBS
 ARG CODEX_RUSTFLAGS
 # Profile overrides (upstream release profile is thin LTO, 4 codegen units,
@@ -117,7 +122,7 @@ ENV CARGO_PROFILE_RELEASE_LTO=off \
     CARGO_PROFILE_RELEASE_DEBUG=0 \
     CARGO_INCREMENTAL=0
 COPY images/agent/codex/measure.sh /usr/local/bin/rgym-measure
-RUN --mount=type=cache,id=rgym-codex-0.160.0-target,target=/src/codex/codex-rs/target,sharing=locked \
+RUN --mount=type=cache,id=rgym-codex-${CODEX_VERSION}-target,target=/src/codex/codex-rs/target,sharing=locked \
     set -eu; \
     export STABLE_GIT_COMMIT="$(git rev-parse HEAD)"; \
     export RUSTFLAGS="${CODEX_RUSTFLAGS}"; \
@@ -131,7 +136,7 @@ RUN --mount=type=cache,id=rgym-codex-0.160.0-target,target=/src/codex/codex-rs/t
     done; \
     [ -n "${used}" ]; \
     { \
-      echo "codex_tag = ${CODEX_TAG}"; \
+      echo "codex_tag = rust-v${CODEX_VERSION}"; \
       echo "codex_commit = ${STABLE_GIT_COMMIT}"; \
       echo "target = $(rustc -vV | sed -n 's/^host: //p')"; \
       echo "rustc = $(rustc -V)"; \
@@ -154,6 +159,7 @@ RUN --mount=type=cache,id=rgym-codex-0.160.0-target,target=/src/codex/codex-rs/t
 # Kept in its own stage so a failure here never invalidates build-codex.
 # --------------------------------------------------------------------------
 FROM build-codex AS build-code-mode-host
+ARG CODEX_VERSION
 ARG JOBS
 ARG CODEX_RUSTFLAGS
 RUN set -eu; \
@@ -176,7 +182,7 @@ RUN set -eu; \
     tr -d '\r' < "${sums}" | sha256sum --check -; \
     ln -s "${archive}" archive.a.gz; ln -s "${binding}" binding.rs; \
     echo "${version}" > VERSION
-RUN --mount=type=cache,id=rgym-codex-0.160.0-target,target=/src/codex/codex-rs/target,sharing=locked \
+RUN --mount=type=cache,id=rgym-codex-${CODEX_VERSION}-target,target=/src/codex/codex-rs/target,sharing=locked \
     set -eu; \
     export STABLE_GIT_COMMIT="$(git rev-parse HEAD)"; \
     export RUSTFLAGS="${CODEX_RUSTFLAGS}"; \
@@ -217,7 +223,7 @@ FROM artifacts-${WITH_CODE_MODE_HOST} AS artifacts
 # --------------------------------------------------------------------------
 # inspect: throw-away stage with binutils, for `nm -D` on the artifacts
 #   docker build -f images/agent/codex.Dockerfile --target inspect \
-#       -t rgym-codex-inspect:0.160.0 .
+#       -t rgym-codex-inspect:0.180.0 .
 # --------------------------------------------------------------------------
 FROM toolchain AS inspect
 COPY --from=artifacts /out/ /out/
@@ -236,12 +242,13 @@ LABEL org.opencontainers.image.base.name="${DEBIAN_SLIM_IMAGE}" \
       org.opencontainers.image.licenses="Apache-2.0"
 RUN apt-get update \
  && apt-get install -y --no-install-recommends libssl3 ca-certificates \
- && rm -rf /var/lib/apt/lists/*
+ && rm -rf /var/lib/apt/lists/* \
+ && install -d -m 0755 /usr/share/licenses/codex
 COPY --from=artifacts /out/ /out/
 COPY --chmod=0644 --from=src /src/codex/LICENSE /src/codex/NOTICE /usr/share/licenses/codex/
 COPY --from=licences /licences/ /usr/share/licenses/codex/third-party/
-ARG CODEX_TAG
-RUN { echo "OpenAI Codex, tag ${CODEX_TAG} of https://github.com/openai/codex, built from unmodified source for glibc"; \
+ARG CODEX_VERSION
+RUN { echo "OpenAI Codex, tag rust-v${CODEX_VERSION} of https://github.com/openai/codex, built from unmodified source for glibc"; \
       echo "(the build's record is /out/BUILD_INFO in the rgym-codex-glibc image). Licence: Apache-2.0 (LICENSE, NOTICE)."; \
       echo "third-party/ holds the licence files of the crates, the Rust standard library and the vendored code the"; \
       echo "binaries are built from; third-party/INDEX lists them."; \

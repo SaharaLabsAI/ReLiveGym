@@ -192,6 +192,11 @@ def _cmd_build(args: argparse.Namespace) -> int:
         return 2
     for tag in built:
         print(tag)
+    for name, version in (images.split_version(h) for h in args.harness or ()):
+        tested, tag = images.tested_version(name), images.cli_build(name).tag if version else None
+        if version not in (None, tested) and tag in built:
+            _say(f"{tag} holds {name} {version}; rgym is tested with {tested}. What the checks of this image found: "
+                 f"docker run --rm --entrypoint cat {tag} /etc/{name}/PINCHECK")
     return 0
 
 
@@ -761,12 +766,17 @@ LIMITS_HELP = ("cpus=N,memory=<n>k|m|g,pids=N, each optional: the limits of the 
 
 def _harness_list(text: str) -> list[str]:
     """`--harness NAME`: a harness whose image `rgym build` makes, or `command`, the task's layer on the agent
-    base. Several names may be given at once, separated by commas."""
+    base; `NAME@VERSION` for a harness that can be built at another release (images.split_version). Several may be
+    given at once, separated by commas."""
     from rgym import harness as profiles
     names = [n.strip() for n in text.split(",") if n.strip()]
-    bad = [n for n in names if n not in profiles.NAMES]
-    if bad or not names:
+    if not names or any(n.partition("@")[0] not in profiles.NAMES for n in names):
         raise argparse.ArgumentTypeError(f"{text!r}: choose from {', '.join(profiles.NAMES)}")
+    try:
+        for n in names:
+            images.split_version(n)
+    except images.BuildError as e:
+        raise argparse.ArgumentTypeError(str(e)) from None
     return names
 
 
@@ -1536,11 +1546,12 @@ def _parser() -> argparse.ArgumentParser:
 
     b = sub.add_parser("build", help=f"build images on this machine: with no flag, {images.CORE_IMAGE} and "
                                      f"{images.AGENT_BASE_IMAGE}; prints one tag per line")
-    b.add_argument("--harness", action="extend", type=_harness_list, metavar="NAME",
+    b.add_argument("--harness", action="extend", type=_harness_list, metavar="NAME[@VERSION]",
                    help="also build this harness's image ("
                         + ", ".join(f"{c}: {images.cli_build(c).tag}" for c in images.cli_names())
                         + "), and with --task the task's agent layer on it; `command` is that layer on "
-                          f"{images.AGENT_BASE_IMAGE} (repeatable)")
+                          f"{images.AGENT_BASE_IMAGE}; codex@VERSION installs another Codex than "
+                          f"{images.tested_version('codex')}, which rgym is tested with (repeatable)")
     b.add_argument("--task", action="append", metavar="TASK",
                    help="also build the task's environment images, its agent layer for each --harness (without "
                         "--harness: for the harnesses its own files name) and its grader; a task's name, or its "

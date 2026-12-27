@@ -252,7 +252,7 @@ class Joins:
 
 def _stats() -> dict:
     return {"usd": 0.0, "refused": 0, "failed": 0, "unjoined": 0, "model": None, "effort": None, "llm": [],
-            "responses": 0, "tokens": {"input": 0, "cached": 0, "output": 0, "reasoning": 0}}
+            "responses": 0, "model_wall_ms": 0.0, "tokens": {"input": 0, "cached": 0, "output": 0, "reasoning": 0}}
 
 
 # ------------------------------------------------------------------ the index
@@ -602,6 +602,7 @@ class Index:
             llm = c["llm"]
             if c["kind"] == "llm":
                 s["llm"].append(c["seq"])
+                s["model_wall_ms"] += c["dur_wall_ms"] or 0.0
             if llm is not None:
                 s["usd"] += llm.get("usd") or 0.0
                 s["model"], s["effort"] = llm.get("model") or s["model"], llm.get("effort") or s["effort"]
@@ -672,6 +673,7 @@ class Index:
                    "prompt": s["prompt"], "firing": fid, "trigger": (self.firings.get(fid) or {}).get("trigger"),
                    "wake": (self.firings.get(fid) or {}).get("wake"),
                    "duration_s": round(dur, 1) if dur is not None else None,
+                   "model_wall_s": round(stats["model_wall_ms"] / 1000, 1),
                    "model": s["model"] or stats["model"], "effort": s["effort"] or stats["effort"],
                    "model_calls": s["model_calls"] if st.ready else None,
                    "tokens": dict(s["tokens"]) if st.ready else None,
@@ -689,6 +691,7 @@ class Index:
                    "end_iso": iso(end), "running": running, "parent": None, "prompt": None, "firing": sid,
                    "trigger": f.get("trigger"), "wake": f.get("wake"),
                    "duration_s": round((end - start) / NS, 1) if end is not None and start is not None else None,
+                   "model_wall_s": round(stats["model_wall_ms"] / 1000, 1),
                    "model": stats["model"], "effort": stats["effort"], "model_calls": stats["responses"],
                    "tokens": dict(stats["tokens"]), "usd": round(stats["usd"], 6), "commands": None,
                    "failed_commands": None, "file_changes": None, "last_message": None, "summary_ready": True}

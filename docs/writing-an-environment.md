@@ -6,8 +6,7 @@ of [the contract](environments.md#the-contract), which this page puts into code.
 
 The code and the tests on this page are the files of `examples/garden`, byte for byte, and rgym's own unit tests
 check that they agree and that the garden answers in process. The transcript in [Run it in a world](#run-it-in-a-world)
-is the garden's part of the quick start's first example, which we ran in a world on two Linux machines with a
-development version just before the release.
+is the garden's part of the quick start's first example.
 
 ## The garden
 
@@ -441,8 +440,7 @@ What each helper of `rgym.env.conformance` proves:
 | `assert_restart_equivalence(make, state_dir, ...)` | a second instance started on the first one's snapshot answers the same requests the same way |
 
 The test `test_eager_and_lazy_agree` checks rule 6 by hand: one garden with a listener, whose timer fires at the
-due time, and one with no listener, give the same bed when asked later. There is no automatic check of rule 6 in
-this release.
+due time, and one with no listener, give the same bed when asked later. There is no automatic check of rule 6.
 
 To run the tests, go to the root of the clone made in [The folder](#the-folder):
 
@@ -473,7 +471,7 @@ environments:
 Open a shell in it from the example's folder with `rgym bash --world ./world.yaml`, or by its name from anywhere
 with `rgym bash --world examples/garden`.
 
-The garden's part of [the quick start's first example](quickstart.md#example-1-a-shell-in-a-world), as we ran it
+The garden's part of [the quick start's first example](quickstart.md#example-1-a-shell-in-a-world)
 (the seconds differ from run to run):
 
 ```console
@@ -529,7 +527,7 @@ the module and the class in `entry`, and replace the rules.
 | The `README.md` says what the environment serves, its data's source and licence, its span and its known limits. | |
 
 The hooks that would make this shorter (`advance`, `next_due`, `on_due`, `finalize`), the journal and feed helpers,
-and `rgym env test` are not in this release.
+and `rgym env test` are not implemented yet.
 
 ## See also
 

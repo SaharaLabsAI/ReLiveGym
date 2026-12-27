@@ -71,7 +71,7 @@ rgym/provider/v1:
         store_bodies, unpriced, prices, stands_in_for, url]
   allow[]: [method, path]
   key: [env, scheme]                      # or the word `none`
-  prices.<model>: [input, cached_input, output, cache_write_5m, cache_write_1h]
+  prices.<model>: [input, cached_input, output, cache_write_5m, cache_write_1h, cache_write, long_context]
 
 rgym/grader/v1:                           # <task>/grader/grader.yaml
   top: [schema, data]

@@ -66,7 +66,9 @@ answer or by `yes`, held a truth row that is fetched when the run is graded. Onl
 at the window's end fetch that truth without asking again; a run whose list held no such row has agreed to no
 fetch of truth, whatever else was listed.
 
-The image rows ask Docker whether each tag exists. A harness's own image is not in the list: it is never built for
+The image rows ask Docker whether each tag exists, and whether the task's layer was built on the harness image that is
+here now: a layer made before that image was rebuilt (another release of the CLI, for one) is built again
+(images.outdated). A harness's own image is not in the list: it is never built for
 a run, and a run that lacks it is refused with the command that builds it (harness_image). With Docker stopped
 every image looks missing, so `rgym run`, `rgym bash` and `rgym fork` ask first whether Docker answers
 (episode.docker_problem).
@@ -89,7 +91,6 @@ __all__ = ["Need", "Prepared", "plan", "rows", "missing", "listing", "prepare", 
            "lines", "build_command", "shown", "refusal", "fetch_command", "key_lines"]
 
 KINDS = ("data", "truth", "image")
-SLOW_BUILD = "is compiled from source: about 20 to 50 minutes"   # a harness whose image needs a build image first
 IN_PLACE = "on this machine"
 AT_GRADE = "fetched when the run is graded"                  # a grader's truth that has a published copy
 STOPPED = "stopped; run the same command again to resume"
@@ -303,9 +304,7 @@ def harness_image(exp, *, exists: Callable[[str], bool] | None = None) -> str | 
             return None                 # an image of the run's own: the harness's is not asked for
         if _exists(exists, exp.agent.image):
             return None                 # the task's layer is built: it holds the harness
-    module = harnesses.get(harness)
-    slow = f" ({harness.capitalize()} {SLOW_BUILD})" if getattr(module, "BUILD_NEEDS", ()) else ""
-    return f"image {shown(tag)} is not on this machine: rgym build --harness {harness}{slow}"
+    return f"image {shown(tag)} is not on this machine: rgym build --harness {harness}"
 
 
 def _layer_tags(exp) -> tuple[str, ...]:
@@ -370,16 +369,19 @@ def image_rows(exp, *, grade: bool = True, exists: Callable[[str], bool] | None 
     if agent == harnesses.image(exp.agent.profile):
         if every:
             body.append(Need("image", shown(agent), "the harness's image", ""))
-    elif agent != images.AGENT_BASE_IMAGE and not here(agent):
+    elif agent != images.AGENT_BASE_IMAGE:
         layer = _layer_build(exp)
         harness = harnesses.image(exp.agent.profile)
         if every and layer is not None and harness in layer.needs:     # what the layer is built on
             body.append(Need("image", shown(harness), "the harness's image", ""))
-        if layer is not None:
-            body.append(Need("image", shown(agent), "the task's layer", MINUTES, build_command(exp), build=layer))
-        else:
+        if not here(agent) and layer is None:
             body.append(Need("image", shown(agent), "agent.image of the run", "an image of your own: build or pull "
                                                                                "it", available=False))
+        elif not here(agent):
+            body.append(Need("image", shown(agent), "the task's layer", MINUTES, build_command(exp), build=layer))
+        elif layer is not None and exists is None and agent not in pinned and images.outdated(layer):
+            body.append(Need("image", shown(agent), f"the task's layer, made from an earlier {shown(layer.needs[0])}",
+                             MINUTES, build_command(exp), build=layer))
     grader = images.grader_build_of(world) if grade else None
     if grader is not None and not here(grader.tag):
         body.append(Need("image", shown(grader.tag), "the grader", BUILT_HERE, with_task, build=grader))

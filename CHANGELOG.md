@@ -2,6 +2,22 @@
 
 Every release of rgym, newest first, one section per release.
 
+## 0.1.2, 2026-12-26
+
+- **Codex no longer has to be compiled on your machine.** `rgym build --harness codex` downloads Codex compiled for
+  rgym, for arm64 and amd64, in place of a build of 20 to 50 minutes.
+- **Codex 0.180.0**, up from 0.160.0, and any other version on request: `rgym build --harness codex@VERSION`
+  ([Another version of Codex](docs/harnesses.md#another-version-of-codex)). After you change a harness image, `rgym run`
+  offers to rebuild the task images made from the old one.
+- **Prices for GPT-6.3 Astra and GPT-6.2 Sol**, which Codex 0.160.0 could not run. A price row can now say what cache
+  writes and long requests cost ([Prices](docs/reference/providers.md#prices)).
+- **`rgym watch` shows two durations for a session**: how far the run's clock moved, and how long the model calls took
+  in real time. They differ when the clock preset does not count model calls.
+- **The project is called ReLiveGym.** The command, the Python package and the image names stay `rgym`.
+- **New README and quickstart**, and shorter pages under `docs/`.
+
+Rebuild your images after the upgrade: `rgym build`, and `rgym build --harness codex` for Codex.
+
 ## 0.1.1, 2026-12-25
 
 - **Published data can come in bundles.** A Hugging Face repository may keep an artifact of many small files as a few

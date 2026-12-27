@@ -1,8 +1,8 @@
 #!/bin/sh
 # verify.sh [image] — checks the glibc Codex build image without network.
 #
-#   images/agent/codex/verify.sh                       # rgym-codex-glibc:0.160.0
-#   images/agent/codex/verify.sh rgym-codex-glibc:0.160.0
+#   images/agent/codex/verify.sh                       # rgym-codex-glibc:0.180.0
+#   images/agent/codex/verify.sh rgym-codex-glibc:0.181.0
 #
 # Prints: BUILD_INFO and build stats, `file`/`ldd` for each binary, the
 # imported libc symbols the time shim cares about (present / absent), and
@@ -10,7 +10,7 @@
 # carry, so the symbol check runs in the Dockerfile's throw-away `inspect`
 # stage (served from the build cache; removed again at the end).
 set -eu
-IMG="${1:-rgym-codex-glibc:0.160.0}"
+IMG="${1:-rgym-codex-glibc:0.180.0}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 CTX="$(cd "$HERE/../../.." && pwd)"
 INSPECT="rgym-codex-inspect:verify-$$"

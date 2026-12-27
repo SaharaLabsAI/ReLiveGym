@@ -2,14 +2,14 @@
 
 The recipes of rgym's own images. `rgym build` builds them on your machine with local tags that end in `:dev`
 ([the command line](../docs/reference/cli.md#rgym-build)); a release publishes some of them at
-`ghcr.io/saharalabsai` ([Publishing](#publishing)). The build context of every recipe here is the repository's
+`ghcr.io/saharalabsai` ([Publishing](#publishing-a-releases-images)). The build context of every recipe here is the repository's
 root.
 
 | image (local tag) | recipe | starts from | published |
 |---|---|---|---|
 | `rgym-core:dev` | `core/Dockerfile` | `PYTHON_IMAGE` | yes, `rgym-core` |
 | `rgym-agent-base:dev` | `agent/Dockerfile`, target `base` | `DEBIAN_SLIM_IMAGE`; the time library is compiled on `DEBIAN_IMAGE` | yes, `rgym-agent-base` |
-| `rgym-codex-glibc:0.160.0` | `agent/codex.Dockerfile` | `DEBIAN_IMAGE` for the compile, `DEBIAN_SLIM_IMAGE` for the result | yes, `rgym-codex-glibc` |
+| `rgym-codex-glibc:0.180.0` | `agent/codex.Dockerfile` | `DEBIAN_IMAGE` for the compile, `DEBIAN_SLIM_IMAGE` for the result | yes, `rgym-codex-glibc` |
 | `rgym-agent-codex:dev` | `agent/Dockerfile`, target `codex` | `RGYM_AGENT_BASE`; Codex from `RGYM_CODEX_GLIBC` | yes, `rgym-agent-codex` |
 | `rgym-agent-opencode:dev` | `agent/Dockerfile`, target `opencode` | `RGYM_AGENT_BASE` | yes, `rgym-agent-opencode` |
 | `rgym-agent-hermes:dev` | `agent/Dockerfile`, target `hermes` | `RGYM_AGENT_BASE` | yes, `rgym-agent-hermes` |
@@ -27,11 +27,12 @@ itself. Our own images are named by their local tags, which a release replaces w
 | build argument | default | used by |
 |---|---|---|
 | `PYTHON_IMAGE` | `python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64` | the core image; the time library's test image (`shim/tests/Dockerfile`) |
-| `PYTHON_IMAGE` | `python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016` | the graders of the ReLiveGym tasks |
+| `PYTHON_IMAGE` | `python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016` | the graders of the 8 tasks in the ReLiveGym paper |
 | `DEBIAN_IMAGE` | `debian:bookworm@sha256:1d04200c2ece1d4d75a2a6f8e11ebce7d86a2ae28b34bb2c9cbb3ee9f4953e75` | the time library's build stage; the Codex compile |
 | `DEBIAN_SLIM_IMAGE` | `debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e` | the agent base; the result of the Codex build |
 | `RGYM_AGENT_BASE` | `rgym-agent-base:dev` | each harness target |
-| `RGYM_CODEX_GLIBC` | `rgym-codex-glibc:0.160.0` | the `codex` target, which copies Codex from it |
+| `CODEX_VERSION` | `0.180.0` | the Codex release: `agent/codex.Dockerfile` compiles it, and the `codex` target checks it |
+| `RGYM_CODEX_GLIBC` | `rgym-codex-glibc:<CODEX_VERSION>` | the `codex` target, which copies Codex from it |
 | `RGYM_CORE_IMAGE` | `rgym-core:dev` | the environments with a Dockerfile of their own |
 
 The digests were read on 2026-12-06.
@@ -43,7 +44,7 @@ The digests were read on 2026-12-06.
 | `org.opencontainers.image.base.name` | the image the recipe starts from: the base argument above (a harness image: `RGYM_AGENT_BASE`; an environment's image: `RGYM_CORE_IMAGE`) |
 | `org.opencontainers.image.source` | `https://github.com/SaharaLabsAI/ReLiveGym`, which also links a published package to the repository |
 | `org.opencontainers.image.licenses` | the licences of rgym and of the harness the image adds, as an SPDX expression; [Licences](#licences) lists the rest |
-| `org.opencontainers.image.version` | the build argument `RGYM_VERSION`: the rgym version of a published image, `dev` for a local build |
+| `org.opencontainers.image.version` | the build argument `RGYM_VERSION`: the rgym version of a published image (the Codex version for `rgym-codex-glibc`), `dev` for a local build |
 | `rgym.harness` | the harness of a harness image |
 | `rgym.publish` | `never` on the Claude Code image ([below](#claude-code-a-build-only-image)) |
 
@@ -75,7 +76,7 @@ A `SOURCE` file in a third-party folder names the version and where it came from
 |---|---|---|
 | `rgym/` | `LICENSE`, `NOTICE`: the repository's own, Apache-2.0 | the core image, the agent base and every image built on it |
 | `nodejs/` | `LICENSE`, `SOURCE`: Node.js 22 from the NodeSource repository | the agent base and every image built on it |
-| `codex/` | `LICENSE` (Apache-2.0), `NOTICE`, `SOURCE`: copied from the Codex source tree the binaries are built from. `third-party/`: the licence files of every crate fetched for the build (a superset of what the binaries link), found anywhere in its package, so those of the code a crate vendors come along (the code-mode host links V8 through the `v8` crate); of the Rust standard library; and of the code the Codex source tree vendors. `third-party/INDEX` lists each crate with the licence its `Cargo.toml` states and its files, or that its package carries none, and flags a crate whose files all lie deeper in its package, which then has no licence of its own there (`agent/codex/licences.py`). Texts a crate's package leaves out are added from `agent/codex/licences-added/`: the `v8` crate's own and V8's. `third-party/MISSING` names the texts still lacking, and `SOURCE` repeats it | `rgym-codex-glibc`, `rgym-agent-codex` |
+| `codex/` | `LICENSE` (Apache-2.0), `NOTICE`, `SOURCE`: copied from the Codex source tree the binaries are built from. `third-party/`: the licence files of every crate fetched for the build (a superset of what the binaries link), found anywhere in its package, so those of the code a crate vendors come along (the code-mode host links V8 through the `v8` crate); of the Rust standard library; and of the code the Codex source tree vendors. `third-party/INDEX` lists each crate with the licence its `Cargo.toml` states and its files, or that its package carries none, and flags a crate whose files all lie deeper in its package, which then has no licence of its own there (`agent/codex/licences.py`). Texts a crate's package leaves out are added from `agent/codex/licences-added/`: the `v8` crate's own, V8's, and those of the libraries bundled with them | `rgym-codex-glibc`, `rgym-agent-codex` |
 | `opencode/` | `LICENSE` (MIT), `SOURCE`: upstream's text for the pinned version, from `agent/opencode/LICENSE`, since the npm package carries none | `rgym-agent-opencode` |
 | `hermes/` | `LICENSE` (MIT), `SOURCE`, `patches/`: Hermes Agent, with the patch rgym applies; `SOURCE` names each patch with the `Subject:` line at its top | `rgym-agent-hermes` |
 | `cpython/` | `LICENSE.txt` (CPython's own), `SOURCE`: the Python that Hermes runs on, from python-build-standalone | `rgym-agent-hermes` |
@@ -91,18 +92,17 @@ Elsewhere in the same images:
 Not in any image: uv, which the Hermes build uses and removes, and Docker's seccomp profile in `agent/seccomp/`,
 which rgym reads on your machine (its licence is in that folder's README).
 
-**Not yet carried.** Three sets of licence texts are missing:
+**Not yet carried.** Two sets of licence texts are missing:
 - `rgym-agent-hermes`: the libraries python-build-standalone links into Hermes's Python. The `install_only` archive
   the build installs holds CPython's own `LICENSE.txt` only; the texts of the others are in the `licenses/` folder
   of the same release's full archive. The image's `SOURCE` file says so.
 - `rgym-agent-opencode`: the code compiled into OpenCode's binary, a single executable built with Bun that holds
   the Bun runtime and the JavaScript dependencies OpenCode bundles. The npm package lists none of them. The image's
   `SOURCE` file says so.
-- `rgym-codex-glibc`, `rgym-agent-codex`: the libraries the `v8` crate bundles under `third_party/` (ICU, libc++,
-  Abseil and others), whose licence files its package leaves out; only Highway's `debian/copyright` is there.
-  The image's `SOURCE` file and `third-party/MISSING` say so. An agent image built on a Codex build image made
-  before a text was added to `agent/codex/licences-added/` lacks that text: its build prints what is lacking and
-  the command that rebuilds the build image, and a build for publishing stops.
+
+An agent image built on a Codex build image made before a text was added to `agent/codex/licences-added/` lacks
+that text: its build prints what is lacking and the command that rebuilds the build image, and a build for
+publishing stops.
 
 If OpenCode's npm package carries no licence file and `agent/opencode/LICENSE` is gone, a local build prints a
 line and goes on, its `SOURCE` says the text is missing, and a build for publishing (`RGYM_PUBLISH=1`) fails.
@@ -123,7 +123,32 @@ user installs and runs Claude Code under their own agreement with Anthropic, wit
 - a build with `--build-arg RGYM_PUBLISH=1` stops at the start of the target, before anything is downloaded;
 - the publishing commands below never name it.
 
-## Publishing
+## Publishing the compiled Codex
+
+For maintainers. `rgym build --harness codex` downloads `ghcr.io/saharalabsai/rgym-codex-glibc`, tagged with the
+Codex version (`release` in `src/rgym/harness/codex.py`), and compiles nothing. The image holds no rgym
+code, so it is published once per Codex version, before the rgym release that names it. It needs write access to
+the organisation's packages (`docker login ghcr.io`). On one arm64 and one amd64 machine, from the same commit:
+
+```console
+$ CODEX=0.180.0 IMAGE=ghcr.io/saharalabsai/rgym-codex-glibc
+$ ARCH=$(docker version --format '{{.Server.Arch}}')          # arm64 or amd64
+$ docker build -f images/agent/codex.Dockerfile --build-arg CODEX_VERSION=$CODEX --build-arg RGYM_VERSION=$CODEX \
+    -t $IMAGE:$CODEX-$ARCH .
+$ docker run --rm $IMAGE:$CODEX-$ARCH                         # prints Codex's version
+$ docker run --rm --entrypoint sh $IMAGE:$CODEX-$ARCH -c 'ls /usr/share/licenses/codex/third-party/MISSING'
+$ docker push $IMAGE:$CODEX-$ARCH
+```
+
+The third command must find no such file. Then, on one machine, join the two:
+
+```console
+$ docker buildx imagetools create -t $IMAGE:$CODEX $IMAGE:$CODEX-arm64 $IMAGE:$CODEX-amd64
+```
+
+A package pushed for the first time is private: step 6 below makes it public.
+
+## Publishing a release's images
 
 For maintainers. Publishing needs write access to the organisation's packages at `ghcr.io/saharalabsai`
 (`docker login ghcr.io`). Each architecture is built on a native host, one arm64 and one amd64, from a checkout of
@@ -133,13 +158,12 @@ harness image also gets a tag with the harness version.
 
 **Before the first publish.** `RGYM_PUBLISH=1` stops a build of the core image or the agent base while rgym's
 `LICENSE` or `NOTICE` still holds a `TO FILL` marker. Decide what to do about the licence texts in
-[Not yet carried](#licences) before `rgym-codex-glibc`, `rgym-agent-codex`, `rgym-agent-hermes` and
-`rgym-agent-opencode` are published.
+[Not yet carried](#licences) before `rgym-agent-hermes` and `rgym-agent-opencode` are published.
 
 **1. On each host: the core image, the agent base and the Codex build.**
 
 ```console
-$ VERSION=0.1.1 REG=ghcr.io/saharalabsai
+$ VERSION=0.1.2 REG=ghcr.io/saharalabsai
 $ git clone https://github.com/SaharaLabsAI/ReLiveGym && cd ReLiveGym
 $ ARCH=$(docker version --format '{{.Server.Arch}}')          # arm64 or amd64
 $ docker build -f images/core/Dockerfile --build-arg RGYM_PUBLISH=1 --build-arg RGYM_VERSION=$VERSION \
@@ -193,11 +217,11 @@ $ for h in codex opencode hermes; do docker push $REG/rgym-agent-$h:$VERSION-$AR
 ```
 
 **5. On one machine: join the harness images, with the harness version as a second tag.** The versions are read
-from the pins at this tag: `CODEX_TAG` in `agent/codex.Dockerfile`, `agent/opencode/opencode.pin` and
+from the pins at this tag: `CODEX_VERSION` in `agent/codex.Dockerfile`, `agent/opencode/opencode.pin` and
 `agent/hermes/hermes.pin` (its commit, shortened).
 
 ```console
-$ codex=$(sed -n 's/^ARG CODEX_TAG=rust-v//p' images/agent/codex.Dockerfile)
+$ codex=$(sed -n 's/^ARG CODEX_VERSION=//p' images/agent/codex.Dockerfile)
 $ opencode=$(. images/agent/opencode/opencode.pin; echo "$VERSION")
 $ hermes=$(. images/agent/hermes/hermes.pin; echo "$COMMIT" | cut -c1-7)
 $ for h in codex:$codex opencode:$opencode hermes:$hermes; do

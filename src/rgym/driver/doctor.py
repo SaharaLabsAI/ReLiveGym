@@ -513,16 +513,16 @@ def _fixed_images(version: str | None, arch: str | None, found: dict[str, str | 
 
 
 def _harness_images() -> Iterator[Check]:
-    from rgym import harness as profiles
     for name in images.cli_names():
         build = images.cli_build(name)
         if _here(build.tag):
-            yield Check(f"image:{name}", "ok", f"{name} image {build.tag} is on this machine")
+            tested, holds = images.tested_version(name), images.label(build.tag, images.VERSION_LABEL)
+            also = (f", with {name} {holds}" if holds else "") + (
+                f"; rgym is tested with {tested}: rgym build --harness {name}" if tested and holds != tested else "")
+            yield Check(f"image:{name}", "ok", f"{name} image {build.tag} is on this machine{also}")
             continue
-        slow = (" (compiled from source: about 20 to 50 minutes)" if getattr(profiles.get(name), "BUILD_NEEDS", ())
-                else "")
         yield Check(f"image:{name}", "warn", f"{name} image {build.tag} is not on this machine: "
-                                             f"rgym build --harness {name}{slow}")
+                                             f"rgym build --harness {name}")
 
 
 # ----------------------------------------------------------------------------------------------------------- all

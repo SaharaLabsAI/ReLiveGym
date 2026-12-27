@@ -85,9 +85,7 @@ $ shim/tests/run.sh
 ```
 
 The repository runs no automated tests on its hosting site. Before each tag, maintainers run the unit tests, the
-time library's suite and the stack tests by hand, on `linux/arm64` and `linux/amd64`. For 0.1.0 they ran on
-2026-12-06 on Ubuntu 24.04 with Docker Engine 29.10, on an AWS m7i.4xlarge (amd64) and an m7g.4xlarge (arm64), with a
-development version just before the release. If you have no Docker host, say so in your change: a maintainer runs the
+time library's suite and the stack tests by hand, on `linux/arm64` and `linux/amd64`. If you have no Docker host, say so in your change: a maintainer runs the
 Docker tests for you.
 
 ## Checks before a change is merged
@@ -111,18 +109,19 @@ each harness's image build, and fails the build when the installed program is no
 
 1. Change the pin and nothing else. For Claude Code, OpenCode and Hermes this is the harness's pin file:
    `images/agent/claude/claude.pin`, `images/agent/opencode/opencode.pin`, `images/agent/hermes/hermes.pin`.
-   For Codex it is the tag in its build recipe, `CODEX_TAG` in `images/agent/codex.Dockerfile`. In this release
-   the Codex version is also written in its pin check (`images/agent/codex/pincheck.sh`) and in the tag of the
-   image Codex is compiled in; change those to the same version.
+   For Codex it is `VERSION` in `src/rgym/harness/codex.py`, and the same number in `CODEX_VERSION` of
+   `images/agent/codex.Dockerfile` and `images/agent/Dockerfile` and in `TESTED` of
+   `images/agent/codex/pincheck.sh`; a unit test compares them. The compiled Codex is then
+   [published](images/README.md#publishing-the-compiled-codex) before the rgym release that names it. To try a
+   Codex version without changing a pin, run `rgym build --harness codex@VERSION`.
 2. Rebuild that harness's image. The pin check runs as part of the build:
 
    ```console
    $ rgym build --harness opencode
    ```
 
-3. Run the harness probes that apply to the harness, starting with the scripted one, which needs no key. This
-   release has no command that runs a probe with a harness, so the scripted probe is the harness's stack test, and
-   the others run by their configs:
+3. Run the harness probes that apply to the harness, starting with the scripted one, which needs no key. The
+   scripted probe is the harness's stack test, and the others run by their configs:
 
    ```console
    $ pytest -m docker tests/integration/test_opencode_stack.py

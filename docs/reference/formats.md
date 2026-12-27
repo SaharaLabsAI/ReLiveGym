@@ -59,7 +59,7 @@ Both are described in [The run directory](run-config.md#the-run-directory).
 |---|---|---|
 | `start` | `window.start` | the first instant of the run's window |
 | `start` | `agent.schedule.start` | the list of commands started when the run begins |
-| `start` | a wake, and a wake message, of the eight ReLiveGym tasks | the name of their one wake at the beginning of a run |
+| `start` | a wake, and a wake message, of the 8 tasks in the ReLiveGym paper | the name of their one wake at the beginning of a run |
 | resume | `rgym resume RUN` | bring a stopped run back and attach the runner to it |
 | continue | `rgym continue RUN` | let a paused run go on |
 | `{{resume}}`, `resume_command` | the agent's instruction | the command with which an agent continues its harness's last session |
@@ -72,15 +72,15 @@ Both are described in [The run directory](run-config.md#the-run-directory).
 
 The schema line has the shape `rgym/<format>/v<version>`. This release reads version 1 of each format:
 `rgym/env/v1`, `rgym/task/v1`, `rgym/world/v1`, `rgym/run/v1`, `rgym/provider/v1` and `rgym/grader/v1`. A file of
-a later version may use keys that this release does not know, so it is refused with a message that says what to
+a later version may use keys that yours does not know, so it is refused with a message that says what to
 install. `<file>` stands for the path of the file at fault.
 
 | case | message |
 |---|---|
 | no schema line | `<file>: schema: is required (rgym/task/v1)` |
 | another format's line | `<file>: schema rgym/env/v1 is an environment file; a task file says rgym/task/v1` |
-| a newer version, in a file of yours or of rgym | `<file>: schema rgym/task/v2 is newer than this rgym reads (rgym/task/v1, rgym 0.1.1). Upgrade rgym: pip install --upgrade "git+https://github.com/SaharaLabsAI/ReLiveGym"` |
-| a newer version, in a file from a [content package](names.md#content-packages) | `<file>: schema rgym/task/v2 is newer than this rgym reads (rgym/task/v1, rgym 0.1.1). The file is from acme-worlds 0.2.0. Upgrade rgym, or install the acme-worlds release for rgym 0.1.1` |
+| a newer version, in a file of yours or of rgym | `<file>: schema rgym/task/v2 is newer than this rgym reads (rgym/task/v1, rgym 0.1.2). Upgrade rgym: pip install --upgrade "git+https://github.com/SaharaLabsAI/ReLiveGym"` |
+| a newer version, in a file from a [content package](names.md#content-packages) | `<file>: schema rgym/task/v2 is newer than this rgym reads (rgym/task/v1, rgym 0.1.2). The file is from acme-worlds 0.2.0. Upgrade rgym, or install the acme-worlds release for rgym 0.1.2` |
 
 In the upgrade line, `<tag>` is the release you upgrade to; releases are tags of the git repository. rgym is not
 published on PyPI. Install it from the git URL above. `acme-worlds` is a made-up package name.

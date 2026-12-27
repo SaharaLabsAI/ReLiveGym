@@ -218,7 +218,8 @@ def decide(body: dict, script: Sequence[dict], model: str, cli: Cli | None = Non
 
     calls = [i for i in items if _type(i) == "function_call"]
     step = sum(1 for i in calls if str(i.get("call_id", "")).startswith("step-"))
-    last = items[-1] if items else None
+    # Codex 0.180.0 follows a running command's output with a developer note (<command_sessions>running N</…>)
+    last = next((i for i in reversed(items) if not (_type(i) == "message" and i.get("role") == "developer")), None)
     act = next_action(script, step, output_text(last) if _type(last) == "function_call_output" else None,
                       len(calls), cli)
     if act[0] == "call":

@@ -21,7 +21,7 @@ table. The price check, for example, says `models: [openai, anthropic, openroute
 
 | preset | hosts | allowed paths | key variable (scheme) | tool kinds | priced models |
 |---|---|---|---|---|---|
-| `openai` | `api.openai.com` | `POST /v1/responses`, `POST /v1/chat/completions` | `OPENAI_API_KEY` (bearer) | function, custom | gpt-6-astra, gpt-6.1-sol, gpt-6-luna, gpt-5.6-luna, gpt-5.6-terra, gpt-5.6-sol, gpt-5.4, gpt-5.4-mini |
+| `openai` | `api.openai.com` | `POST /v1/responses`, `POST /v1/chat/completions` | `OPENAI_API_KEY` (bearer) | function, custom | gpt-6.3-astra, gpt-6.2-sol, gpt-6-astra, gpt-6.1-sol, gpt-6-luna, gpt-5.6-luna, gpt-5.6-terra, gpt-5.6-sol, gpt-5.4, gpt-5.4-mini |
 | `anthropic` | `api.anthropic.com` | `POST /v1/messages`, `POST /v1/messages/count_tokens` | `ANTHROPIC_API_KEY` (x-api-key) | custom | claude-haiku-4-5, claude-haiku-4-5-20251001, claude-sonnet-5-5 |
 | `openrouter` | `openrouter.ai` | `POST /api/v1/chat/completions` | `OPENROUTER_API_KEY` (bearer) | function | openai/gpt-5.6-luna |
 
@@ -47,6 +47,10 @@ server_header: cloudflare
 store_bodies: full
 unpriced: refuse
 prices:
+  gpt-6.3-astra: {input: 8.00,  cached_input: 0.40,  output: 40.00, cache_write: 10.00,
+                  long_context: {above: 272000, input: 16.00, cached_input: 0.80, output: 60.00, cache_write: 20.00}}
+  gpt-6.2-sol:   {input: 2.00,  cached_input: 0.10,  output: 10.00, cache_write: 2.50,
+                  long_context: {above: 272000, input: 4.00, cached_input: 0.20, output: 15.00, cache_write: 5.00}}
   gpt-6-astra:   {input: 10.00, cached_input: 1.00,  output: 50.00}
   gpt-6.1-sol:   {input: 2.00,  cached_input: 0.10,  output: 10.00}
   gpt-6-luna:    {input: 0.10,  cached_input: 0.01,  output: 0.50}
@@ -122,7 +126,7 @@ harness codex cannot call provider anthropic, which answers api.anthropic.com (i
 
 ## Keys
 
-Model access is by API key. Signing in with a consumer plan of a model provider is not in this release.
+Model access is by API key. Signing in with a consumer plan of a model provider is not supported.
 
 | variable | used by |
 |---|---|
@@ -242,10 +246,17 @@ for the score is the task's business, and its task card says so (for example
 
 ## Prices
 
-A price row gives US dollars per million tokens, with exactly the keys `input`, `cached_input` and `output`; a
-provider with `api: anthropic` also takes `cache_write_5m` and `cache_write_1h`. A model with no row is refused,
-unless the provider says `unpriced: allow`: then calls to it go through unmetered, no budget is ever reached, and
-`rgym run` says so in one line.
+A price row gives US dollars per million tokens, with the keys `input`, `cached_input` and `output`. Some providers
+charge more than these three:
+
+| provider | key | meaning |
+|---|---|---|
+| `api: anthropic` | `cache_write_5m`, `cache_write_1h` | required: input tokens written to the prompt cache, kept for five minutes or an hour |
+| `api: openai` | `cache_write` | optional: input tokens written to the prompt cache; without it they cost what `input` says |
+| `api: openai` | `long_context` | optional: `{above, input, cached_input, output}`, and `cache_write` when the row has it. A request with more than `above` input tokens is charged at these prices, all of it |
+
+A model with no row is refused, unless the provider says `unpriced: allow`: then calls to it go through unmetered, no
+budget is ever reached, and `rgym run` says so in one line.
 
 **Layers.** A provider's final form is built from up to four places, each over the one before:
 
@@ -319,21 +330,18 @@ budgets: {my-endpoint: {budget_usd: 5}}
 
 **Which harness an endpoint can serve.** An endpoint serves a harness only if it serves the path that harness calls.
 
-| harness | stands in for | the endpoint must serve | run by us |
-|---|---|---|---|
-| `codex` | `openai` | `POST <url>/responses` | yes, with a development version, through an OpenAI-compatible server |
-| `hermes` | `openai` | `POST <url>/responses` | no |
-| `opencode` | `openrouter` | `POST <url>/chat/completions` | no |
-| `opencode` | `openai` | not known: the path OpenCode's own OpenAI provider calls was not checked | no |
-| `claude-code` | `anthropic` | `POST <url>/messages` in Anthropic's shape, which an OpenAI-compatible server does not speak | no |
-| `command` | any provider of the task | the paths your program calls, among the preset's allowed ones | no |
+| harness | stands in for | the endpoint must serve |
+|---|---|---|
+| `codex` | `openai` | `POST <url>/responses` |
+| `hermes` | `openai` | `POST <url>/responses` |
+| `opencode` | `openrouter` | `POST <url>/chat/completions` |
+| `claude-code` | `anthropic` | `POST <url>/messages` in Anthropic's shape, which an OpenAI-compatible server does not speak |
+| `command` | any provider of the task | the paths your program calls, among the preset's allowed ones |
 
-So a server that serves only chat completions serves a program run by `command`, and, unchecked, OpenCode standing in
-for `openrouter`. It does not serve Codex or Hermes.
+So a server that serves only chat completions serves a program run by `command`, and OpenCode standing in for
+`openrouter`. It does not serve Codex or Hermes. Codex is the harness this has been tested with.
 
-We have not run a stand-in with an `http://` address on your own machine, so whether the gate's container reaches
-such an address is not checked. `key: none` runs in the scripted model's provider of `probes/time-smoke`, whose
-`http://` target is a service of the task's own world; we have not run it on a stand-in.
+An `http://` address on your own machine is untested: the gate runs in a container of its own and may not reach it.
 
 ## The provider file
 

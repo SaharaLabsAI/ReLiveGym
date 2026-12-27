@@ -162,6 +162,11 @@ function fmtDur(sec) {
 }
 const fmtMs = (ms) => (isNum(ms) ? fmtDur(ms / 1000) : DASH);
 
+/* A session has two durations: on the run's clock, and in real time. The clock preset decides how much of a
+   model call's real time the run's clock counts, so a session can be far shorter on the clock. */
+const CLOCK_TITLE = 'how far the run’s clock moved; the run’s clock preset decides whether model calls move it';
+const realTime = (s) => (s.model_wall_s > 0 ? ` in ${fmtDur(s.model_wall_s)} real` : '');
+
 function fmtDrift(ms) {
   if (!isNum(ms)) return DASH;
   const sign = ms > 0 ? '+' : ms < 0 ? '−' : '';
@@ -632,11 +637,12 @@ function sessionRow(s) {
     h('span', { class: 'mono sr-time', title: startTitle }, fmtTime(s.start_iso, s.start_ns)),
     s.trigger != null ? badge(str(s.trigger)) : null,
     s.wake != null ? badge('wake ' + str(s.wake)) : null,
-    s.running ? badge('running', 'b-run') : muted(fmtDur(s.duration_s)));
+    s.running ? badge('running', 'b-run') : null);
   const dots = '…';
   const failed = isNum(s.failed_commands) && s.failed_commands > 0;
   const l2 = h('div', { class: 'sr-2 muted' },
-    h('span', { title: 'model calls' }, ready ? plural(s.model_calls, 'call') : dots + ' calls'),
+    s.running ? null : h('span', { title: CLOCK_TITLE }, fmtDur(s.duration_s) + ' on clock'),
+    h('span', { title: 'model calls, and the real time they took' }, ready ? plural(s.model_calls, 'call') + realTime(s) : dots + ' calls'),
     h('span', { title: `tokens: input ${fmtInt(tk.input)}, cached ${fmtInt(tk.cached)}, output ${fmtInt(tk.output)}, reasoning ${fmtInt(tk.reasoning)}` },
       ready ? `${fmtK(tk.input)} in / ${fmtK(tk.output)} out` : dots),
     h('span', { title: 'USD' }, ready ? fmtUsd(s.usd) : dots),
@@ -719,10 +725,10 @@ function renderTrajHead() {
       h('span', { class: 'grow' }), rawBtn),
     h('div', { class: 'th-line muted' },
       h('span', null, fmtTime(s.start_iso, s.start_ns), ' → ', s.running ? 'running' : fmtClock(s.end_iso, s.end_ns)),
-      h('span', null, fmtDur(s.duration_s)),
+      h('span', { title: CLOCK_TITLE }, fmtDur(s.duration_s), ' on the run’s clock'),
       h('span', null, 'firing ', mono(str(s.firing))),
       h('span', null, [s.model, s.effort].filter((x) => x != null).map(String).join(' / ') || null),
-      h('span', null, fmtInt(s.model_calls), ' calls · ', fmtUsd(s.usd)),
+      h('span', null, fmtInt(s.model_calls), ' calls', realTime(s), ' · ', fmtUsd(s.usd)),
       h('span', null, `in ${fmtInt(tk.input)} (cached ${fmtInt(tk.cached)}) · out ${fmtInt(tk.output)} (reasoning ${fmtInt(tk.reasoning)})`),
       h('span', { class: isNum(s.failed_commands) && s.failed_commands > 0 ? 'red' : null },
         fmtInt(s.commands), ' commands', isNum(s.failed_commands) && s.failed_commands > 0 ? `, ${s.failed_commands} failed` : ''),
@@ -887,7 +893,7 @@ const RENDER = {
   turn_start: (it) => h('div', { class: 'sep' }, 'turn start', it.turn_id != null ? h('span', { class: 'faint mono' }, ' ' + str(it.turn_id)) : null),
 
   turn_end: (it) => h('div', { class: 'sep ell', title: typeof it.last_message === 'string' ? it.last_message.slice(0, 4000) : null },
-    'turn end', isNum(it.duration_ms) ? ' · ' + fmtMs(it.duration_ms) : '',
+    'turn end', isNum(it.duration_ms) ? ' · ' + fmtMs(it.duration_ms) + ' on the run’s clock' : '',
     it.last_message != null && it.last_message !== '' ? ' · ' + oneLine(it.last_message, 300) : ''),
 
   prompt: (it) => h('div', null, lab('prompt'), longText(it.text, { prose: true })),
@@ -952,7 +958,7 @@ const RENDER = {
     return h('div', { class: 'mc', title: 'response ' + str(it.response_id) },
       lab('model call'), mono(parts), ' · ', fmtUsd(it.usd), ' · ',
       st != null ? badge(String(st), isNum(st) && st >= 400 ? 'b-bad' : isNum(st) && st < 300 ? 'b-ok' : null) : 'status ' + DASH,
-      ' · ', fmtMs(it.dur_wall_ms), ' ',
+      ' · ', fmtMs(it.dur_wall_ms), ' real · ',
       isNum(it.ledger_seq) ? h('button', { type: 'button', class: 'link', click: () => openRequest(it.ledger_seq) }, 'ledger #' + it.ledger_seq) : null);
   },
 

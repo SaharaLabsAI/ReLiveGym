@@ -1,4 +1,4 @@
-"""The Codex 0.160.0 CLI profile.
+"""The Codex CLI profile, tested with Codex 0.180.0 (VERSION).
 
 Every Codex-specific fact the driver needs lives here; the contract is src/rgym/harness/__init__.py's:
 
@@ -13,6 +13,7 @@ Every Codex-specific fact the driver needs lives here; the contract is src/rgym/
     run_command(*, resume, agent)             -> str   the shell prefix of an agent-written run ({{run}})
     validate_effort(effort)                   -> str?  any `reasoning_effort` the manifest's pattern takes
     IMAGE, TARGET, BUILD_NEEDS, BUILD_HINTS, TASK_IMAGE_SUFFIX   the image builds
+    VERSION, release(version)                          the Codex an image holds: `rgym build --harness codex@VERSION`
     TOOL_TYPES, RESP_HEADERS                           gate contributions
     FIRING_ROOT                                        the process a firing's record is rooted at
     PIN_DIRS, SECCOMP_ENOSYS, FEATURES, PROVIDERS   capabilities
@@ -27,7 +28,7 @@ images/agent/codex/requirements.toml, which this module never renders.
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any, Mapping, Sequence
+from typing import Any, Mapping, NamedTuple, Sequence
 
 from rgym import roots
 from rgym.harness import codex_trace, firing
@@ -36,7 +37,8 @@ from rgym.harness.firing import (CRON_WHEN, CRONTAB_HEADER, HANG_MARGIN_S, hang_
                                 wake_limit_s)
 from rgym.harness.firing import wakes as _wakes  # noqa: F401
 
-__all__ = ["NAME", "SUMMARY", "IMAGE", "TARGET", "BUILD_NEEDS", "BUILD_HINTS", "TASK_IMAGE_SUFFIX", "TOOL_TYPES",
+__all__ = ["NAME", "SUMMARY", "IMAGE", "TARGET", "VERSION", "Release", "release", "BUILD_NEEDS", "BUILD_HINTS",
+           "TASK_IMAGE_SUFFIX", "TOOL_TYPES",
            "RESP_HEADERS", "INSTRUCTION_FILE", "FIRING_TEMPLATE", "RECORD_PATHS", "JOURNAL_SKIP", "FIRING_ROOT",
            "CRONTAB_HEADER",
            "CRON_WHEN", "HANG_MARGIN_S", "PIN_DIRS", "SECCOMP_ENOSYS", "FEATURES", "PROVIDERS",
@@ -48,9 +50,29 @@ NAME = "codex"
 SUMMARY = "OpenAI's Codex"
 IMAGE = "rgym-agent-codex:dev"                # images/agent/Dockerfile, target TARGET
 TARGET = "codex"
-CODEX_BUILD_IMAGE = "rgym-codex-glibc:0.160.0"    # built outside `rgym build` (images/agent/codex.Dockerfile)
-BUILD_NEEDS = (CODEX_BUILD_IMAGE,)
-BUILD_HINTS = {CODEX_BUILD_IMAGE: f"docker build -f images/agent/codex.Dockerfile -t {CODEX_BUILD_IMAGE} ."}
+# The Codex release rgym is tested with, which `rgym build --harness codex` installs; `codex@VERSION` installs another.
+# The defaults of images/agent/codex.Dockerfile and images/agent/Dockerfile (CODEX_VERSION) are the same release.
+VERSION = "0.180.0"
+
+
+class Release(NamedTuple):
+    """What the harness image is built from at one Codex release."""
+    needs: str                              # Codex compiled from its source for glibc (images/agent/codex.Dockerfile)
+    published: str                          # that image where rgym publishes it; not every release is published
+    compile: tuple[str, ...]                # the command that makes it on the user's machine, run in the build root
+    build_args: tuple[tuple[str, str], ...]     # what the harness image's own build takes for this release
+
+
+def release(version: str = VERSION) -> Release:
+    image = f"rgym-codex-glibc:{version}"
+    args = () if version == VERSION else (("CODEX_VERSION", version),)
+    return Release(image, f"ghcr.io/saharalabsai/{image}",
+                   ("docker", "build", "-f", "images/agent/codex.Dockerfile",
+                    *(x for k, v in args for x in ("--build-arg", f"{k}={v}")), "-t", image, "."), args)
+
+
+BUILD_NEEDS = (release().needs,)
+BUILD_HINTS = {release().needs: " ".join(release().compile)}
 TASK_IMAGE_SUFFIX = "-codex"                # task layers: rgym-agent-<task>-codex:dev
 TOOL_TYPES = ("tool_search",)               # run locally by Codex when MCP tools are present
 RESP_HEADERS = ("x-codex-turn-state",)
@@ -145,7 +167,7 @@ def feature_keys(path: Path | None = None) -> list[str]:
     single source for the image's pin check and for the seeded config.
 
     `multi_agent` is not in the list: Codex sub-agents stay on as shipped.
-    At tag rust-v0.160.0 they are declared as one tool of type `namespace`
+    They are declared as one tool of type `namespace`
     (`multi_agent_v1`) whose members are function tools; the gate judges a
     namespace by the tools nested in it (src/rgym/gate/llm.py)."""
     if path is None:
@@ -236,7 +258,7 @@ def render_home_files(agent: Any, tools: Mapping[str, Any] | None = None,
     """The agent-home files boot seeds, as (path relative to
     the home, content): config.toml, then one `<id>.config.toml` per named wake holding only the keys
     that wake sets. A wake that sets none gets an empty file: it still gets `-p <id>`, so its firings
-    are labelled, and an empty profile file inherits config.toml (checked on 0.160.0)."""
+    are labelled, and an empty profile file inherits config.toml."""
     out = [(f"{CODEX_HOME_REL}/config.toml", render_seed_config(agent, tools, session))]
     for w in _wakes(session):
         if getattr(w, "id", None) is None:

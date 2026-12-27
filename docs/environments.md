@@ -77,16 +77,16 @@ environment that keeps state or acts by itself.
 8. **Close the window.** At a checkpoint and at the window's end, state is brought to that time, so that the record
    does not depend on when the agent last looked.
 
-What the runtime in this release does for each rule, and what is left to your code:
+What the runtime does for each rule, and what is left to your code:
 
-| rule | what the runtime does for you today | not in this release |
+| rule | what the runtime does for you | not implemented yet |
 |---|---|---|
 | 1 | Gives each request its instant: `context(req).now` (text) and `context(req).now_dt` (a `datetime`). `env.now_ns()` reads the clock outside a request. It removes the wall-clock `Date` header that the HTTP library would add. | |
 | 2 | Mounts each data entry read-only at its `mount`. In `sim`, rgym refuses a run whose window leaves the environment's `span`. The time cut is your code; nothing checks it. | |
 | 3 | Gives a state directory (`env.state_dir`, `/state` in the container). The journal is a file you keep there. `GET /rgym/snapshot` archives the directory at each checkpoint, and a fork starts from that archive. | a journal helper |
 | 4 | Nothing: your handlers call the catch-up at their top. | the `advance` hook |
 | 5 | Timers on the run's clock: `env.timers.call_at(t_ns, callback)` and `env.timers.replace(handle, t_ns, callback)`. In `sim` the clock stops exactly at a timer's time and holds while the callback runs. | the `next_due` and `on_due` hooks |
-| 6 | Nothing: keeping lazy and eager equal is yours. No check in this release. | |
+| 6 | Nothing: keeping lazy and eager equal is yours. There is no automatic check. | |
 | 7 | Done for you: in `sim`, every agent request, and every step of a WebSocket, ends with the earliest timer registered at the clock and the frames written confirmed by the gate, before the answer leaves. | |
 | 8 | Nothing: a grader that needs an environment's state at the window's end brings the journal to that time itself. | the `finalize` hook |
 
@@ -234,9 +234,9 @@ is dropped as a slow consumer, which counts as a close.
 listener script, or a harness that has one. rgym adds no mailbox or dispatcher inside the agent's container. A task
 may ship a small listener script among the agent's starting files; the agent may use it, change it or ignore it.
 
-Each distinct delivery instant is one stop of the clock. We have not measured the wall time of one stop.
+Each distinct delivery instant is one stop of the clock.
 
-Long poll and server-sent events are not in this release. An environment must not hold an HTTP request open in
+Long poll and server-sent events are not supported. An environment must not hold an HTTP request open in
 `sim`: while a request is in flight the agent's container is not [idle](time.md#what-moves-the-clock), so the
 clock never jumps. For the same reason, a service whose clients wait by long poll (a chat service's update loop, for
 example) cannot be replayed as it is.
@@ -319,12 +319,11 @@ The environment's folder is mounted read-only at `/opt/rgym-env` and is on `PYTH
 
 **Another language.** An environment can be written in any language that serves HTTP and follows this protocol.
 rgym starts an environment with `python -m` on its `entry`, so such an environment needs a short Python module
-that starts it, and its own `Dockerfile` (`image:` in `env.yaml`). The Python runtime is the only one tested, and
-we have not run an environment written in another language.
+that starts it, and its own `Dockerfile` (`image:` in `env.yaml`). Only the Python runtime is tested.
 
-## Not in this release
+## Not implemented yet
 
-These parts of the environment SDK are not in this release:
+These parts of the environment SDK are planned but not there yet:
 
 - the hooks `advance`, `next_due`, `on_due` and `finalize`;
 - the journal and feed helpers;

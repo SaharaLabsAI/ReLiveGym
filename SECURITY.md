@@ -137,7 +137,7 @@ and some on your machine, outside any container:
   and the names offered for one that is not found), when `rgym data status` with no name or `rgym debug data gc`
   reads what every content file declares, and, for a package with a data registry, when a data entry is looked up.
   Installing the package does not import it ([content packages](docs/reference/names.md#content-packages)).
-- **A task's paths are not kept inside its folder** in this release. The instruction, the wake messages, the trees
+- **A task's paths are not kept inside its folder.** The instruction, the wake messages, the trees
   of starting files and a service's files may name a path outside the task's folder, and the file is then put into
   the agent's container, and from there into the model's context. Read a task's `task.yaml` before you run it.
 
@@ -159,7 +159,7 @@ Include:
 
 | version | supported |
 |---|---|
-| 0.1.1 | yes |
+| 0.1.2 | yes |
 
 ## See also
 

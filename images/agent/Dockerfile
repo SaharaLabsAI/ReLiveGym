@@ -10,7 +10,7 @@
 # The base knows no CLI; each CLI is one target, named by its harness
 # (src/rgym/harness/<cli>.py: IMAGE, TARGET, BUILD_NEEDS). Each CLI target starts
 # from the agent base image, so the base is built first. `codex` needs
-# rgym-codex-glibc:0.160.0 in the local image store (images/agent/codex.Dockerfile);
+# rgym-codex-glibc:<CODEX_VERSION> in the local image store (images/agent/codex.Dockerfile);
 # `opencode` needs nothing but the network at build time (the pinned npm tarball,
 # images/agent/opencode/opencode.pin). Nothing here states a mode: the same image
 # runs `real` and `sim` episodes.
@@ -23,6 +23,8 @@
 #                       index, so one value serves arm64 and amd64.
 #   RGYM_AGENT_BASE     what each CLI target starts from: the agent base image as
 #                       `rgym build` tags it, or its published name
+#   CODEX_VERSION       the Codex release of the `codex` target; the default is the one rgym
+#                       is tested with (VERSION in src/rgym/harness/codex.py)
 #   RGYM_CODEX_GLIBC    the image the `codex` target copies Codex from: the local tag
 #                       of images/agent/codex.Dockerfile, or its published name
 #   RGYM_PUBLISH        1 when the image is built to be published: a missing licence
@@ -39,7 +41,8 @@
 ARG DEBIAN_IMAGE=debian:bookworm@sha256:1d04200c2ece1d4d75a2a6f8e11ebce7d86a2ae28b34bb2c9cbb3ee9f4953e75
 ARG DEBIAN_SLIM_IMAGE=debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e
 ARG RGYM_AGENT_BASE=rgym-agent-base:dev
-ARG RGYM_CODEX_GLIBC=rgym-codex-glibc:0.160.0
+ARG CODEX_VERSION=0.180.0
+ARG RGYM_CODEX_GLIBC=rgym-codex-glibc:${CODEX_VERSION}
 ARG RGYM_PUBLISH=0
 ARG RGYM_VERSION=dev
 
@@ -171,7 +174,7 @@ LABEL org.opencontainers.image.version="${RGYM_VERSION}"
 # source tree they were built from, and third-party/ with the licence files of the
 # crates, the Rust standard library and the vendored code they are built from.
 # The provenance files (BUILD_INFO with the toolchain and its date,
-# build-stats.txt) stay in rgym-codex-glibc:0.160.0:/out, where
+# build-stats.txt) stay in /out of the build image, where
 # images/agent/codex/verify.sh reads them; the agent image carries neither.
 FROM ${RGYM_CODEX_GLIBC} AS codexbin
 
@@ -189,16 +192,17 @@ RUN install -d -o agent -g agent -m 0700 /home/agent/.codex \
 # (licences-check.sh lists what is lacking): a local build says so with the command that
 # rebuilds it, and a build for publishing stops.
 ARG RGYM_PUBLISH
+ARG CODEX_VERSION
 RUN --mount=type=bind,from=codexbin,source=/,target=/mnt/codexbin \
     --mount=type=bind,source=images/agent/codex/licences-check.sh,target=/mnt/licences-check.sh \
     --mount=type=bind,source=images/agent/codex/licences-added,target=/mnt/licences-added \
     out=/mnt/codexbin/out; lic=/mnt/codexbin/usr/share/licenses/codex; \
-    rebuild="rebuild it (the compile is cached): docker build -f images/agent/codex.Dockerfile -t rgym-codex-glibc:0.160.0 ."; \
+    rebuild="rebuild it (the compile is cached): docker build -f images/agent/codex.Dockerfile --build-arg CODEX_VERSION=${CODEX_VERSION} -t rgym-codex-glibc:${CODEX_VERSION} ."; \
     install -o root -g root -m 0755 "$out/codex" /usr/local/bin/codex \
  && if [ -f "$out/codex-code-mode-host" ]; then \
       install -o root -g root -m 0755 "$out/codex-code-mode-host" /usr/local/bin/codex-code-mode-host; \
     else \
-      echo "codex-code-mode-host: absent from rgym-codex-glibc:0.160.0 (catalog models would fail closed)"; \
+      echo "codex-code-mode-host: absent from the build image (catalog models would fail closed)"; \
     fi \
  && if [ ! -f "$lic/LICENSE" ] || [ ! -f "$lic/NOTICE" ] || [ ! -f "$lic/third-party/INDEX" ]; then \
       echo "codex: the build image lacks /usr/share/licenses/codex/ (LICENSE, NOTICE, third-party/INDEX); $rebuild" >&2; \
@@ -212,11 +216,11 @@ RUN --mount=type=bind,from=codexbin,source=/,target=/mnt/codexbin \
  && install -d -m 0755 /usr/share/licenses/codex \
  && cp -R "$lic"/. /usr/share/licenses/codex/
 COPY --chown=agent:agent --chmod=0600 images/agent/codex/auth.json /home/agent/.codex/auth.json
-LABEL rgym.harness=codex
+LABEL rgym.harness=codex rgym.harness.version="${CODEX_VERSION}"
 # Pin checks (images/agent/codex/pincheck.sh): fail the build on a wrong binary; install
 # /etc/codex/requirements.toml when the tag supports it; write /etc/codex/PINCHECK.
 RUN --mount=type=bind,source=images/agent/codex,target=/mnt/pincheck \
-    sh /mnt/pincheck/pincheck.sh /mnt/pincheck
+    sh /mnt/pincheck/pincheck.sh /mnt/pincheck "${CODEX_VERSION}"
 
 # ------------------------------------------------------------- opencode
 # OpenCode v2 (src/rgym/harness/opencode.py): the platform binary

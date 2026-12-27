@@ -252,8 +252,9 @@ def describe_harness(name: str) -> dict[str, Any]:
     `providers`, the model providers it can call as
     host -> the provider's name in the harness (None: any provider, the `command` harness); its `features`; its
     `instruction_file`; `run_command` and `resume_command`, the shell prefixes a task's text gets for
-    {{run}} and {{resume}} (None under `command`: the run config's own); its `image`; and `wakes`, whether its
-    schedule takes wakes (`command` takes the base form only). Raises ValueError for another name."""
+    {{run}} and {{resume}} (None under `command`: the run config's own); its `image`; `version`, the
+    release rgym is tested with, for a harness `rgym build` can install at another one, else None; and `wakes`,
+    whether its schedule takes wakes (`command` takes the base form only). Raises ValueError for another name."""
     if name not in discovery.harness_names():
         raise ValueError(f"no harness {name} (the harnesses: {', '.join(discovery.harness_names())})")
     p = harness.get(name)
@@ -263,7 +264,8 @@ def describe_harness(name: str) -> dict[str, Any]:
             "features": list(p.FEATURES), "instruction_file": p.INSTRUCTION_FILE,
             "run_command": None if own else p.run_command(),
             "resume_command": None if own else p.run_command(resume=True),
-            "image": harness.image(name) or images.AGENT_BASE_IMAGE, "wakes": harness.takes_wakes(name)}
+            "image": harness.image(name) or images.AGENT_BASE_IMAGE, "version": images.tested_version(name),
+            "wakes": harness.takes_wakes(name)}
 
 
 def _files(root: Path) -> Iterator[tuple[str, Path]]:

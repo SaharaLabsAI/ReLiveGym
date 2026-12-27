@@ -89,7 +89,7 @@ def disallowed_tool_type(tools: Any, allowed: frozenset[str] | set[str], depth: 
 
 def declared_tool_lists(obj: dict) -> list[Any]:
     """Every list of tools a request declares to the model: the top-level ``tools`` and the
-    ``tools`` member of every ``input`` item, whatever the item's type. Codex 0.160.0 with a
+    ``tools`` member of every ``input`` item, whatever the item's type. Codex with a
     catalog (code-mode) slug sends no top-level ``tools``; it declares them in one item of type
     ``additional_tools`` (role ``developer``) as a ``namespace`` of ``custom`` and ``function``
     tools. Such an item is listed even without a ``tools`` member (and is then refused); on any
@@ -296,7 +296,9 @@ def _int(v: Any) -> int:
 
 
 def usage_fields(usage: dict | None) -> dict[str, int]:
-    """The ledger's token fields from a Responses or Chat Completions ``usage`` object (zeros when absent)."""
+    """The ledger's token fields from a Responses or Chat Completions ``usage`` object (zeros when absent).
+    ``cache_write_tokens`` (input tokens newly written to the prompt cache, a part of ``input_tokens`` beside the
+    cached ones) is there only when the provider reports it."""
     u = usage or {}
     chat = "prompt_tokens" in u or "completion_tokens" in u
     pre = ("prompt", "completion") if chat else ("input", "output")
@@ -304,18 +306,24 @@ def usage_fields(usage: dict | None) -> dict[str, int]:
     outd = u.get(f"{pre[1]}_tokens_details") if isinstance(u.get(f"{pre[1]}_tokens_details"), dict) else {}
     inp, out = _int(u.get(f"{pre[0]}_tokens")), _int(u.get(f"{pre[1]}_tokens"))
     total = u.get("total_tokens")
-    return {"input_tokens": inp, "cached_input_tokens": _int(ind.get("cached_tokens")), "output_tokens": out,
+    writes = {"cache_write_tokens": _int(ind["cache_write_tokens"])} if "cache_write_tokens" in ind else {}
+    return {"input_tokens": inp, "cached_input_tokens": _int(ind.get("cached_tokens")), **writes, "output_tokens": out,
             "reasoning_output_tokens": _int(outd.get("reasoning_tokens")),
             "total_tokens": _int(total) if total is not None else inp + out}
 
 
 def cost_usd(price: dict | None, f: dict[str, int]) -> float | None:
-    """``((input − cached)·p.input + cached·p.cached_input + output·p.output) / 10^6``; None when unpriced."""
+    """``((input − cached − written)·p.input + written·p.cache_write + cached·p.cached_input + output·p.output)
+    / 10^6``; None when unpriced. Without a ``cache_write`` price, written tokens cost what other input does. With
+    ``long_context``, a request of more than ``above`` input tokens is charged by that row instead, all of it."""
     if price is None:
         return None
+    if (long := price.get("long_context")) is not None and f["input_tokens"] > long["above"]:
+        price = long
     cached = min(f["cached_input_tokens"], f["input_tokens"])
-    return ((f["input_tokens"] - cached) * price["input"] + cached * price["cached_input"]
-            + f["output_tokens"] * price["output"]) / 1_000_000
+    written = min(f.get("cache_write_tokens", 0), f["input_tokens"] - cached)
+    return ((f["input_tokens"] - cached - written) * price["input"] + written * price.get("cache_write", price["input"])
+            + cached * price["cached_input"] + f["output_tokens"] * price["output"]) / 1_000_000
 
 
 @dataclass

@@ -142,7 +142,7 @@ def test_the_key_tables_are_the_key_list_s():
     provider = keys["rgym/provider/v1"]
     assert list(providers.PROVIDER_KEYS) == provider["top"] and list(providers.ENTRY_KEYS) == provider["top"][2:]
     assert list(providers.ALLOW_KEYS) == provider["allow[]"] and list(providers.KEY_KEYS) == provider["key"]
-    assert [*providers.PRICE_KEYS, *manifest.CACHE_WRITE_PRICES] == provider["prices.<model>"]
+    assert list(providers.PRICE_ORDER) == provider["prices.<model>"]
     grader = keys["rgym/grader/v1"]
     assert list(grade_mod.GRADER_FILE_KEYS) == grader["top"] and list(grade_mod._ENTRY_KEYS) == grader["data[]"]
 

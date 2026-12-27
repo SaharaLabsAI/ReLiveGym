@@ -1,12 +1,12 @@
 # Tasks
 
 A [task](concepts.md#task) is a world, the files an agent starts with, commitments, a grader and variants. This page
-lists the tasks that ship with rgym, says what data each needs and which we have run, and shows how to run one and
-how to write your own. Read the [quick start](quickstart.md) and [Concepts](concepts.md) first.
+lists the tasks that ship with rgym, says where each gets its data, and shows how to run one and how to write your
+own. Read the [quick start](quickstart.md) and [Concepts](concepts.md) first.
 
-## The eight tasks
+## The 8 tasks in the ReLiveGym paper
 
-The eight tasks are the tasks of the [ReLiveGym paper](https://arxiv.org/abs/2610.00710). Each has a task card, its
+These are the 8 tasks in the [ReLiveGym paper](https://arxiv.org/abs/2610.00710). Each has a task card, its
 `README.md`, with what it measures, how it is scored, its data, its variants and its known limits.
 
 | task | the paper's name | what it measures |
@@ -20,66 +20,43 @@ The eight tasks are the tasks of the [ReLiveGym paper](https://arxiv.org/abs/261
 | [relivegym/forecast-portfolio](../tasks/relivegym/forecast-portfolio/README.md) | forecast portfolio | keep a standing probability forecast on every question of a roster of real prediction-market questions, updated from the news |
 | [relivegym/resolution-detection](../tasks/relivegym/resolution-detection/README.md) | resolution detection | watch sixty standing real-world questions and the news, and claim each outcome as soon as it is decided, not before |
 
-| task | its environments | default variant | data on a fresh machine | longer variants |
+| task | its environments | default variant | data | longer variants |
 |---|---|---|---|---|
-| `relivegym/price-check` | `relivegym/exchanges`, `pricedesk` | `quickstart`, 2026-03-01 to 03-03 | built on your machine by the candle recipe: two days of candles (0.5 MB from the exchanges in 8 requests, 3.8 s when we measured it once on 2026-12-05), the incident traces (17.7 MB, no network) and the grader's truth | `s001` (14 days) |
-| `relivegym/broker-ops` | `broker` | `quickstart`, 2026-04-01 to 04-03 | fetched from Hugging Face: 15 MB of Binance candles, and the grader's truth (35 KB) when the run is graded; built from Binance's public endpoint when the copy cannot be fetched (see below) | `apr` (14 days) |
-| `relivegym/filing-tracking` | `relivegym/edgar`, `portfolio` | `quickstart`, 2026-04-01 to 04-03 | fetched from Hugging Face: a 179 MB snapshot, and a small truth set when the run is graded; built by the SEC recipe from the SEC's public API when the copy cannot be fetched, which needs `SEC_USER_AGENT` (71 requests, about two minutes, estimated) | `q1s` (61 days) |
-| `relivegym/popularity-prediction` | `relivegym/reddit` | `quickstart`, 2026-04-01 to 04-03 | built on your machine from a community archive of public Reddit posts, from 2026-03-01 to the run's end: 33 days for the `quickstart`, about 2 h 45 min at five requests a second (estimated) | `apr` (30 days) |
-| `relivegym/daily-digest` | `relivegym/reddit` | `quickstart`, 2026-04-01 to 04-03 | as popularity prediction; one build serves both | `apr` (30 days) |
-| `relivegym/breakout-news` | `relivegym/newswire`, `markets` | `quickstart`, 2026-03-01 to 03-03 | fetched from Hugging Face: the 33.7 GB news index, whole, and the 74 MB Polymarket store; the grader's truth when the run is graded. No recipe: fetching is the only route | `w10`, `w13`, `w17` (27 days each), and their `-crawl` forms |
-| `relivegym/forecast-portfolio` | `relivegym/newswire`, `forecasts` | `quickstart`, 2026-03-01 to 03-03 | fetched from Hugging Face: the 33.7 GB news index, whole, and the 74 MB Polymarket store; the grader's truth when the run is graded. No recipe: fetching is the only route | `mar` (31 days) |
-| `relivegym/resolution-detection` | `relivegym/newswire`, `questions` | `quickstart`, 2026-03-01 to 03-03 | fetched from Hugging Face: the 33.7 GB news index, whole, and the 74 MB Polymarket store; the grader's truth when the run is graded. No recipe: fetching is the only route | `e1`, `e2`, `e3` (45 days each) |
+| `relivegym/price-check` | `relivegym/exchanges`, `pricedesk` | `quickstart`, 2026-03-01 to 03-03 | built on your machine in seconds, from three exchanges' public candles | `s001` (14 days) |
+| `relivegym/broker-ops` | `broker` | `quickstart`, 2026-04-01 to 04-03 | downloaded | `apr` (14 days) |
+| `relivegym/filing-tracking` | `relivegym/edgar`, `portfolio` | `quickstart`, 2026-04-01 to 04-03 | downloaded | `q1s` (61 days) |
+| `relivegym/popularity-prediction` | `relivegym/reddit` | `quickstart`, 2026-04-01 to 04-03 | built on your machine from a public Reddit archive, in about three hours | `apr` (30 days) |
+| `relivegym/daily-digest` | `relivegym/reddit` | `quickstart`, 2026-04-01 to 04-03 | the same build as popularity prediction | `apr` (30 days) |
+| `relivegym/breakout-news` | `relivegym/newswire`, `markets` | `quickstart`, 2026-03-01 to 03-03 | downloaded, with the news index (about 34 GB) | `w10`, `w13`, `w17` (27 days each), and their `-crawl` forms |
+| `relivegym/forecast-portfolio` | `relivegym/newswire`, `forecasts` | `quickstart`, 2026-03-01 to 03-03 | downloaded, with the same news index | `mar` (31 days) |
+| `relivegym/resolution-detection` | `relivegym/newswire`, `questions` | `quickstart`, 2026-03-01 to 03-03 | downloaded, with the same news index | `e1`, `e2`, `e3` (45 days each) |
 
 Every world also holds `usage`, `packages`, `code` and `web`. Windows are UTC, ends exclusive; test-only variants are
 on the cards.
 
 ### Data
 
-Five tasks fetch their data from Hugging Face: breakout-news, forecast-portfolio, resolution-detection,
-filing-tracking and broker-ops. Price-check and the two Reddit tasks build theirs on your machine. Each published
-copy carries its source's terms on its dataset card ([Sources and licences](data.md#sources-and-licences)).
+Five tasks download their data from Hugging Face; price check and the two Reddit tasks build theirs on your machine,
+because their sources' terms restrict passing the data on. A run lists what it needs and asks before it starts.
 
-- **Fetched.** A run fetches a published copy by default and hashes every file against the committed manifest.
-  Fetching needs the `hf` extra (`pip install "huggingface_hub>=1.2"` adds it to any install). The news index is
-  33.7 GB and is fetched whole, once, for all three news tasks: it came down in 130 s on a machine in AWS
-  (2026-12-16); at home it takes as long as your connection does.
-- **Built on your machine.** A recipe builds the data from the environment's first day up to the run's end, and the
-  grader's truth with it. Such a local build has its own digest, the run's record marks it, and its score is not a
-  benchmark score ([Local builds](data.md#local-builds)). Measured build times: the candle recipe built the price
-  check's two `quickstart` days of candles in 3.8 s with 8 requests (once, on 2026-12-05, on one machine of ours,
-  through the recipe's own command line).
-- **Built in place of a published copy.** When the copy of broker-ops' or filing-tracking's data cannot be fetched,
-  the run says why and asks whether to build it instead (the SEC recipe needs `SEC_USER_AGENT`, your name and a
-  contact address, which the SEC asks of every client). The three news tasks have no recipe: when their copy cannot
-  be fetched, the run is refused with the reason.
-- **broker-ops on a local build.** The broker runs its two-week account, 2026-04-01 to 2026-04-15, also in the
-  two-day `quickstart`, and reads the candles of the whole two weeks. So when a run's window ends inside those two
-  weeks, the recipe builds the candles to 2026-04-15 and the broker's truth with them, although the run's list says
-  the build is for the days to the run's end. A later run whose window that build holds takes it. This is tested
-  with made-up candles; no build from the exchanges has been run with it.
+- **Downloaded.** Every file is checked against the manifest in the repository. The news index is fetched once and
+  serves all three news tasks.
+- **Built on your machine.** A recipe collects the data from its source, from the environment's first day to the run's
+  end, and makes the grader's truth with it. The run's record marks such a local build, and its score is not a
+  benchmark score ([Local builds](data.md#local-builds)).
+- **When a download fails,** broker ops and filing tracking offer to build the data instead (filing tracking needs
+  `SEC_USER_AGENT`, your name and a contact address, which the SEC asks of every client). The three news tasks have no
+  recipe, so their run stops and says why.
 
-What a first run asks, where data lives, the hosts each recipe calls and the sources' terms are on [Data](data.md).
+Where data lives, the hosts each recipe calls and the sources' terms are on [Data](data.md).
 
 ### Image builds
 
-A run builds the images of its task that are missing: the task's layer on the run's harness, the images of its own
-environments, and its grader. `rgym build --task TASK` builds them ahead, with the layer for every harness the task's
-configs name. We timed `rgym build --only core --task TASK`, which builds the core image and the task's images, for
-each task on 2026-12-06, with a development version just before the release, on an AWS m7i.4xlarge (amd64) and an
-m7g.4xlarge (arm64), with the harness images already built and Docker's build cache warm from earlier builds:
+A run also builds the images of its task that are missing: the task's layer on the harness, its environments and its
+grader. `rgym build --task TASK` builds them ahead. Most take seconds. Broker ops and filing tracking install a headless
+browser, which takes one to two minutes per harness.
 
-| task | amd64 | arm64 | what takes the time |
-|---|---|---|---|
-| `relivegym/broker-ops` | 7 min 0 s | 6 min 22 s | five layers (one per harness), each installing a headless browser, about 80 s each; the broker's image |
-| `relivegym/filing-tracking` | 6 min 38 s | 6 min 24 s | five layers, each installing a headless browser |
-| `probes/browser` | 4 min 27 s | 3 min 43 s | three layers, each installing a headless browser |
-| `relivegym/breakout-news` | 1 min 55 s | 2 min 17 s | the news environment's image and five layers |
-| each of the other eight | 4 s or less | 4 s or less | |
-
-A run on one harness builds one of those layers, so its builds take a fraction of these times.
-
-### What the eight have in common
+### What the 8 tasks have in common
 
 - Each states the clock preset `instant-model-call` in its defaults, with short waits coalesced to 5 s, so a model
   call takes almost no time on the run's clock ([Time](time.md#presets)).
@@ -90,9 +67,9 @@ A run on one harness builds one of those layers, so its builds take a fraction o
 - Each ships the run configs `quickstart`, `codex`, `claude-code`, `opencode`, `hermes` and `command`. The `quickstart`
   config runs Codex with `gpt-5.6-luna` on the `quickstart` variant; the four harness configs run a longer variant; the
   `command` config is a template for your own program ([Your own agent](your-own-agent.md)).
-- Each card has a `run by us` column and a section on what a run cost us, such as the
-  [price check's](../tasks/relivegym/price-check/README.md#what-a-run-cost-us); [Harnesses](harnesses.md#what-we-have-run)
-  gathers the first into one table.
+- Each card says what a run costs and how long it takes, such as the
+  [price check's](../tasks/relivegym/price-check/README.md#cost-and-time). [Harnesses](harnesses.md#tested-pairings) says
+  which harness is tested on which task.
 - A `quickstart` run checks that everything works. Several instructions describe the longer window; each card says
   how a two-day grade reads.
 
@@ -109,7 +86,7 @@ not a score.
 | [probes/browser](../tasks/probes/browser/README.md) | a headless browser works in the agent's container on the run's clock, driven by a script or by a harness's browser tool | `codex`, `claude-code`; the `script` config under `command` | not for the `script` config | `rgym run probes/browser --config script` |
 | [probes/codex-time](../tasks/probes/codex-time/README.md) | Codex's own timers follow the run's clock | `codex` | yes | its driver script, `run.py`, from a checkout of the repository |
 
-This release has no command that runs a probe with a harness and then its check. Each probe is run this way:
+Each probe is run this way:
 
 - `probes/time` runs by one of its configs (`rgym run probes/time --config codex --name demo-run`); its check script,
   `check.py` beside its card, reads the finished run's folder. In a checkout of the repository that is
@@ -124,8 +101,7 @@ This release has no command that runs a probe with a harness and then its check.
 The differential probe, which runs one world twice, once in `real` mode and once in `sim`, and compares what the
 agent's container observes, is not a probe task: it is `rgym debug probe REAL.yaml SIM.yaml`
 ([rgym debug](reference/cli.md#rgym-debug)). It is experimental, since it uses `real` mode
-([sim and real](time.md#sim-and-real)). On the two test configs of `probes/time-smoke` it reported `equal` on
-2026-12-06, on amd64 and arm64 Linux machines, with a development version just before the release.
+([sim and real](time.md#sim-and-real)).
 
 ## Running a task
 
@@ -268,8 +244,8 @@ your machine. After you change `agent/`, `grader/` or an environment's `Dockerfi
 before the next run: `rgym build --task ./tasks/mygroup/mytask` ([rgym build](reference/cli.md#rgym-build) says
 which layers it builds). Each row of the run's `scores.jsonl` records the id of the grader's image that gave it.
 
-Every key is on [the task.yaml reference](reference/task-yaml.md). `rgym new` is not in this release; start from a
-copy of a task folder.
+Every key is on [the task.yaml reference](reference/task-yaml.md). To start one, copy a task
+folder.
 
 ## See also
 

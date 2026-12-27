@@ -41,7 +41,7 @@ from typing import Any, Mapping, Sequence
 import yaml
 
 from rgym import discovery, manifest, roots
-from rgym.driver import datacommands, datafetch, rundata, worldinfo
+from rgym.driver import datacommands, datafetch, images, rundata, worldinfo
 from rgym.driver.episode import EpisodeError
 
 __all__ = ["tasks_list", "tasks_show", "envs_list", "envs_show", "harnesses_list", "harnesses_show", "origin_text",
@@ -477,7 +477,8 @@ def harnesses_show(name: str, as_json: bool = False) -> int:
     """`rgym harnesses show NAME [--json]`: what the harness runs, the providers it can call, its features, its
     instruction file, its run command, and its image with whether that image is on this machine. With `--json`
     the card of worldinfo.describe_harness is printed as one JSON object, with `image_here` (true, false, or
-    null when Docker cannot be asked) and, when it is null, `image_not_checked`, the reason."""
+    null when Docker cannot be asked), `image_version`, the release of the CLI that image holds (null when it does
+    not say), and, when `image_here` is null, `image_not_checked`, the reason."""
     names = list(discovery.harness_names())
     if name not in names:
         return _not_found(name, f"no harness {name} (the harnesses: {', '.join(names)})", names,
@@ -485,6 +486,7 @@ def harnesses_show(name: str, as_json: bool = False) -> int:
     card = worldinfo.describe_harness(name)
     here, why = image_here(card["image"])
     card["image_here"] = here
+    card["image_version"] = holds = images.label(card["image"], images.VERSION_LABEL) if here else None
     if why is not None:
         card["image_not_checked"] = why
     if as_json:
@@ -492,7 +494,7 @@ def harnesses_show(name: str, as_json: bool = False) -> int:
         return 0
     providers = card["providers"]
     build = f"rgym build --harness {name}" if name in _image_names() else "rgym build"
-    image = card["image"] + (": on this machine" if here else
+    image = card["image"] + (": on this machine" + (f", with {name} {holds}" if holds else "") if here else
                              f": not on this machine; `{build}` builds it" if here is False else
                              f": not checked ({why})")
     rows = [["providers", "any provider of the task (rgym passes the program no model)" if providers is None else
@@ -504,6 +506,8 @@ def harnesses_show(name: str, as_json: bool = False) -> int:
             ["run command", card["run_command"] or "the run config's own (agent.run_command)"],
             ["resume command", card["resume_command"] or "the run config's own (agent.resume_command)"],
             ["image", image]]
+    if card["version"] is not None:
+        rows.append(["version", f"tested with {card['version']}; `rgym build --harness {name}@VERSION` installs another"])
     print("\n".join([f"{name}   {card['origin']}", f"  {card['summary']}", *_table(rows, "  ")]))
     return 0
 

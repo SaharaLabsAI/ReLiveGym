@@ -50,6 +50,8 @@ def test_every_contract_name_with_its_type(name):
     # one naming rule for every CLI: its image is rgym-agent-<name>, a task's layer on it rgym-agent-<task>-<name>
     assert p.IMAGE == f"rgym-agent-{name}:dev" and p.TASK_IMAGE_SUFFIX == f"-{name}"
     assert isinstance(p.BUILD_HINTS, dict) and set(p.BUILD_HINTS) <= set(p.BUILD_NEEDS)
+    if hasattr(p, "VERSION"):       # what BUILD_NEEDS says is what release() gives for the tested version
+        assert (p.release().needs, p.release().build_args) == (p.BUILD_NEEDS[0], ())
     assert isinstance(p.PROVIDERS, dict) and all(isinstance(v, str) for v in p.PROVIDERS.values())
     # the CLI's own instruction file in /workspace, where boot installs the world's instruction (seeded as
     # /etc/rgym/seed/<its name>, compose.seed_configs); a wake's own goes to <workdir>/<its name>
